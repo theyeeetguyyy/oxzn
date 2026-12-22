@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+            <group android:name="a" android:pivotX="32" android:pivotY="32">
+                <path android:name="pa" android:pathData="M32,6 a26,26 0 1,1 0,52 a26,26 0 1,1 0,-52" android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:fillColor="#00000000" />
+            </group>
+            <group android:name="b" android:pivotX="32" android:pivotY="32">
+                <path android:name="pb" android:pathData="M32,6 a26,26 0 1,1 0,52 a26,26 0 1,1 0,-52" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:fillColor="#00000000" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="a">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.35" android:valueTo="1" android:duration="750" android:startOffset="0" android:repeatCount="infinite" android:interpolator="@android:anim/decelerate_interpolator" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.35" android:valueTo="1" android:duration="750" android:startOffset="0" android:repeatCount="infinite" android:interpolator="@android:anim/decelerate_interpolator" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="pa">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="1" android:valueTo="0" android:duration="750" android:startOffset="0" android:repeatCount="infinite" android:interpolator="@android:anim/decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="b">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.35" android:valueTo="1" android:duration="750" android:startOffset="375" android:repeatCount="infinite" android:interpolator="@android:anim/decelerate_interpolator" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.35" android:valueTo="1" android:duration="750" android:startOffset="375" android:repeatCount="infinite" android:interpolator="@android:anim/decelerate_interpolator" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="pb">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="1" android:valueTo="0" android:duration="750" android:startOffset="375" android:repeatCount="infinite" android:interpolator="@android:anim/decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+</animated-vector>

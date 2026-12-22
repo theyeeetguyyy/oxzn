@@ -78,6 +78,8 @@ class PlayerService : MediaSessionService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         live = LivePlayer(player)
+        live.autoStill = prefs.liveArt
+        setMediaNotificationProvider(Deck.Provider(this))
         session = MediaSession.Builder(this, live).setSessionActivity(open).build()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CH_STRIP, "Live visual strip", NotificationManager.IMPORTANCE_LOW).apply {
@@ -158,11 +160,25 @@ class PlayerService : MediaSessionService() {
         var lastLog = 0L
         var fails = 0
         var nowWidgets: IntArray? = null
+        var deckKey = ""
+        var deckAt = 0L
         var widgetCheck = 0L
         while (scope.isActive) {
             try {
                 val has = player.mediaItemCount > 0 && player.playbackState != Player.STATE_IDLE
                 if (nowWidgets == null || System.currentTimeMillis() - widgetCheck > 10_000) { nowWidgets = OxWidget.ids(this@PlayerService); widgetCheck = System.currentTimeMillis() }
+                if (has && Deck.enabled(this@PlayerService)) {
+                    if (shown) { cancelStrip(); shown = false }
+                    val playing = player.isPlaying
+                    withContext(Dispatchers.Default) { Pulse.analyze(frame, playing, prefs.calm); Deck.listen(frame) }
+                    val key = "${Deck.tempo}|${Deck.hype}|$playing|${player.currentMediaItem?.mediaId}|${Deck.bpm / 4}"
+                    val nowMs = System.currentTimeMillis()
+                    if (key != deckKey || nowMs - deckAt > 1500) {
+                        deckKey = key; deckAt = nowMs
+                        getSystemService(NotificationManager::class.java).notify(Deck.ID, Deck.build(this@PlayerService, live))
+                    }
+                    delay(350); continue
+                }
                 val wantStrip = prefs.liveStrip
                 if ((!wantStrip && nowWidgets!!.isEmpty()) || !has) {
                     if (shown) { cancelStrip(); shown = false }
@@ -304,7 +320,8 @@ class PlayerService : MediaSessionService() {
         var pushes = 0
         while (scope.isActive) {
             try {
-                val on = prefs.liveArt && player.isPlaying && player.mediaItemCount > 0
+                live.autoStill = prefs.liveArt
+                val on = prefs.liveArt && prefs.liveFrames && !Deck.enabled(this@PlayerService) && player.isPlaying && player.mediaItemCount > 0
                 if (!on) {
                     if (wasOn) { live.clear(); live.push(null, null); live.clear(); wasOn = false }
                     delay(700); continue

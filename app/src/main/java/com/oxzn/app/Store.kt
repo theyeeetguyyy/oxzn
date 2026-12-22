@@ -85,6 +85,12 @@ class Prefs(ctx: Context) {
     var liveCardText: Boolean
         get() = p.getBoolean("liveCardText", true)
         set(v) = p.edit().putBoolean("liveCardText", v).apply()
+    var deck: Boolean
+        get() = p.getBoolean("deck", true)
+        set(v) = p.edit().putBoolean("deck", v).apply()
+    var liveFrames: Boolean
+        get() = p.getBoolean("liveFrames", false)
+        set(v) = p.edit().putBoolean("liveFrames", v).apply()
     var liveArt: Boolean
         get() = p.getBoolean("liveart", true)
         set(v) = p.edit().putBoolean("liveart", v).apply()

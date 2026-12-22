@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="360dp" android:height="40dp" android:viewportWidth="360" android:viewportHeight="40">
+            <group android:name="g">
+                <path android:pathData="M-180,20 q22.5,-14 45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0 t45.0,0" android:strokeColor="#FFFFFFFF" android:strokeAlpha="1"
+                    android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="g">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="translateX" android:valueFrom="0" android:valueTo="90"
+                android:duration="900" android:repeatCount="infinite" android:interpolator="@android:anim/linear_interpolator" />
+        </aapt:attr>
+    </target>
+</animated-vector>

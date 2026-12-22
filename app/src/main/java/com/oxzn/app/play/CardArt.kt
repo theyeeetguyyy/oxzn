@@ -67,7 +67,7 @@ object CardArt {
     fun lookName(look: Int) = names[((look % names.size) + names.size) % names.size]
 
     @Synchronized
-    fun render(out: Bitmap, f: Pulse.Frame, pal: List<Int>, t: Float, cover: Bitmap?, title: String, look: Int, calm: Boolean) {
+    fun render(out: Bitmap, f: Pulse.Frame, pal: List<Int>, t: Float, cover: Bitmap?, title: String, look: Int, calm: Boolean, badge: Boolean = true) {
         val c = Canvas(out)
         val w = out.width.toFloat(); val h = out.height.toFloat()
         val vivid = pal[0]; val deep = mix(Color.BLACK, pal[1], 0.55f); val light = pal[2]
@@ -275,6 +275,7 @@ object CardArt {
         repeat(220) { p.alpha = rnd.nextInt(15, 70); c.drawCircle(rnd.nextFloat() * w, rnd.nextFloat() * h, rnd.nextFloat() * 1.7f, p) }
         p.alpha = 255
         // a small live readout in the top-right, where Android leaves the art visible
+        if (!badge) return
         p.typeface = monoTf; p.textSize = 15f; p.color = Color.BLACK
         val tag = "● ${if (f.bpm > 0) "${f.bpm.toInt()} BPM" else "LIVE"} · ${lookName(look)}"
         val tw = p.measureText(tag)
@@ -285,6 +286,21 @@ object CardArt {
         p.typeface = null
         // kick: hard frame
         if (k > 0.25f) { p.style = Paint.Style.STROKE; p.strokeWidth = 14f * k; p.color = vivid; c.drawRect(0f, 0f, w, h, p); p.style = Paint.Style.FILL }
+    }
+
+    /** one designed frame per song (no audio needed): used where a still reads better than a slideshow */
+    fun still(out: Bitmap, pal: List<Int>, cover: Bitmap?, title: String, seed: Int) {
+        val f = Pulse.Frame()
+        val rnd = Random(seed)
+        for (i in 0 until Pulse.BANDS) {
+            val v = (0.55f - i / 120f + 0.25f * sin(i * 0.45f + seed % 7)).coerceIn(0.05f, 0.95f)
+            f.bands[i] = v; f.peaks[i] = (v + 0.08f).coerceAtMost(1f)
+        }
+        for (i in 0 until 256) { val w = 0.25f * sin(i * 0.11f + seed) * sin(i * 0.027f); f.wave[i] = w; f.left[i] = w; f.right[i] = 0.25f * cos(i * 0.09f + seed) }
+        for (i in 0 until 6) f.six[i] = 0.3f + rnd.nextFloat() * 0.5f
+        f.bass = 0.5f; f.mid = 0.4f; f.high = 0.35f; f.level = 0.5f; f.energy = 0.3f
+        val looks = intArrayOf(0, 1, 2, 6, 7)
+        render(out, f, pal, (seed and 0xff) / 10f, cover, title, looks[((seed % looks.size) + looks.size) % looks.size], calm = true, badge = false)
     }
 
     /** a text spectrum for the subtitle line, e.g. ▁▃▆█▆▃ */

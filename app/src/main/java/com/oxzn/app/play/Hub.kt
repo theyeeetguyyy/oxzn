@@ -65,7 +65,6 @@ object Hub {
             MediaMetadata.Builder()
                 .setTitle(ti)
                 .setArtist(ar.ifBlank { "oxzn" })
-                .setArtworkUri(t.cover?.let { Uri.fromFile(File(it)) })
                 .setExtras(Bundle().apply {
                     putString("cover", t.cover)
                     putIntArray("pal", t.pal.toIntArray())

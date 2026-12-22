@@ -17,6 +17,9 @@ class LivePlayer(private val real: Player) : ForwardingPlayer(real) {
     @Volatile private var art: ByteArray? = null
     @Volatile private var subtitle: String? = null
     private val ls = CopyOnWriteArraySet<Player.Listener>()
+    private val stills = LinkedHashMap<String, ByteArray>()
+    /** give every song a designed still instead of its plain cover */
+    @Volatile var autoStill = true
 
     override fun addListener(listener: Player.Listener) { super.addListener(listener); ls += listener }
     override fun removeListener(listener: Player.Listener) { super.removeListener(listener); ls -= listener }
@@ -25,7 +28,25 @@ class LivePlayer(private val real: Player) : ForwardingPlayer(real) {
         val base = super.getMediaMetadata()
         val a = art
         val s = subtitle
-        if (a == null && s == null) return base
+        if (a == null && s == null) {
+            val item = real.currentMediaItem ?: return base
+            val ex = item.mediaMetadata.extras
+            if (autoStill) {
+                // one designed frame per song, made before Android ever sees the plain cover
+                val bytes = synchronized(stills) {
+                    stills[item.mediaId] ?: runCatching {
+                        val b = android.graphics.Bitmap.createBitmap(CardArt.W, CardArt.H, android.graphics.Bitmap.Config.ARGB_8888)
+                        val pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL
+                        val title = Track.split(ex?.getString("title") ?: item.mediaMetadata.title?.toString() ?: "oxzn", "").first
+                        CardArt.still(b, pal, Art.cover(ex?.getString("cover")), title, item.mediaId.hashCode())
+                        Art.jpeg(b, 88).also { b.recycle() }
+                    }.getOrNull()?.also { stills[item.mediaId] = it; if (stills.size > 12) stills.remove(stills.keys.first()) }
+                }
+                if (bytes != null) return base.buildUpon().setArtworkData(bytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER).setArtworkUri(null).build()
+            }
+            val cover = ex?.getString("cover") ?: return base
+            return base.buildUpon().setArtworkUri(android.net.Uri.fromFile(java.io.File(cover))).build()
+        }
         return base.buildUpon().apply {
             if (a != null) { setArtworkData(a, MediaMetadata.PICTURE_TYPE_FRONT_COVER); setArtworkUri(null) }
             if (s != null) { setArtist(s); setSubtitle(s) }

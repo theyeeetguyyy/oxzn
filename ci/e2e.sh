@@ -104,6 +104,7 @@ tap_text "QUEUE"; sleep 3; shot 31-queue
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell input swipe $((SW/2)) 2 $((SW/2)) $((SH*7/10)) 300; sleep 1
 adb shell input swipe $((SW/2)) 2 $((SW/2)) $((SH*7/10)) 300; sleep 3; shot 27-shade
+sleep 1; shot 27b-shade
 adb shell input keyevent KEYCODE_BACK; sleep 1
 # grab overlay + archive still reachable
 tap_text "+ GRAB"; sleep 2; shot 28-grab

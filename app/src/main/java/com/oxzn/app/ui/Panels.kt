@@ -290,7 +290,11 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
                 BasicText("SET ↗", style = display(16.sp, Ox.Acid, w = 900), modifier = Modifier.background(Ox.Ink).padding(horizontal = 8.dp, vertical = 5.dp))
             }
             BasicText("WIDGET: long-press your home screen → widgets → oxzn", style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)), modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            Toggle("LIVE MEDIA CARD", "the phone's own media player card gets a new picture drawn from the music about every second, in eight rotating looks", liveArt) { liveArt = it; prefs.liveArt = it }
+            var deckOn by remember { mutableStateOf(prefs.deck) }
+            Toggle("OXZN DECK", "oxzn's own now-playing notification: smooth waves, beat rings and EQ that follow the song's tempo. off = android's standard media card", deckOn) { deckOn = it; prefs.deck = it }
+            Toggle("DESIGNED CARD ART", "android's media card shows an oxzn-made frame for each song instead of the plain cover", liveArt) { liveArt = it; prefs.liveArt = it }
+            var frames by remember { mutableStateOf(prefs.liveFrames) }
+            Toggle("CARD FRAMES", "redraw android's media card from the music about once a second. it can't go faster, so it looks like a slideshow", frames) { frames = it; prefs.liveFrames = it }
             Toggle("SHARE = INSTANT", "share a link to oxzn and it downloads with your last pick, no screens", instant) { instant = it; prefs.instantShare = it }
 
             Spacer(Modifier.height(18.dp))

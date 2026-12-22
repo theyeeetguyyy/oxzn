@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="70dp" android:height="40dp" android:viewportWidth="70" android:viewportHeight="40">
+            <group android:name="e0" android:pivotX="6" android:pivotY="40">
+                <path android:pathData="M3,4 h6 v36 h-6 z" android:fillColor="#FFFFFFFF" />
+            </group>
+            <group android:name="e1" android:pivotX="16" android:pivotY="40">
+                <path android:pathData="M13,4 h6 v36 h-6 z" android:fillColor="#FFFFFFFF" />
+            </group>
+            <group android:name="e2" android:pivotX="26" android:pivotY="40">
+                <path android:pathData="M23,4 h6 v36 h-6 z" android:fillColor="#FFFFFFFF" />
+            </group>
+            <group android:name="e3" android:pivotX="36" android:pivotY="40">
+                <path android:pathData="M33,4 h6 v36 h-6 z" android:fillColor="#FFFFFFFF" />
+            </group>
+            <group android:name="e4" android:pivotX="46" android:pivotY="40">
+                <path android:pathData="M43,4 h6 v36 h-6 z" android:fillColor="#FFFFFFFF" />
+            </group>
+            <group android:name="e5" android:pivotX="56" android:pivotY="40">
+                <path android:pathData="M53,4 h6 v36 h-6 z" android:fillColor="#FFFFFFFF" />
+            </group>
+            <group android:name="e6" android:pivotX="66" android:pivotY="40">
+                <path android:pathData="M63,4 h6 v36 h-6 z" android:fillColor="#FFFFFFFF" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="e0">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="scaleY" android:valueFrom="0.17" android:valueTo="0.6" android:duration="562" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="e1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="scaleY" android:valueFrom="0.3" android:valueTo="0.58" android:duration="752" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="e2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="scaleY" android:valueFrom="0.26" android:valueTo="0.69" android:duration="864" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="e3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="scaleY" android:valueFrom="0.24" android:valueTo="0.68" android:duration="963" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="e4">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="scaleY" android:valueFrom="0.28" android:valueTo="0.56" android:duration="709" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="e5">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="scaleY" android:valueFrom="0.15" android:valueTo="0.55" android:duration="729" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="e6">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="scaleY" android:valueFrom="0.3" android:valueTo="0.7" android:duration="677" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+        </aapt:attr>
+    </target>
+</animated-vector>

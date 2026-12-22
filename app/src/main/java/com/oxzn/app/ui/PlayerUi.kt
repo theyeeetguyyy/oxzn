@@ -518,23 +518,46 @@ internal fun Sticker(text: String, bg: Color, fg: Color, tilt: Float, onClick: (
     )
 }
 
-/** Progress as a sprayed line: the played part drips. Drag to seek. */
+/**
+ * The seek line is a live wave. The played part is a thick curve whose height follows the bass
+ * and whose ripples run at the song's tempo; a thin counter-wave rides the mids; the unplayed
+ * part is a dotted rail that shivers with the air band. The head is a blob that swells on kicks.
+ * Drag or tap anywhere to seek; while you drag, the wave flattens so you can aim.
+ */
 @Composable
 private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Float) -> Unit) {
     var drag by remember { mutableStateOf<Float?>(null) }
-    val frac = drag ?: if (dur > 0) (pos / dur.toFloat()).coerceIn(0f, 1f) else 0f
-    val t = rememberInfiniteTransition(label = "drip")
-    val wob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "w")
+    val lp = rememberLivePulse()
+    val playing by Hub.playing.collectAsState()
+    // smooth the 200ms position ticks into a continuously moving head
+    var anchorPos by remember { mutableLongStateOf(pos) }
+    var anchorAt by remember { mutableLongStateOf(System.nanoTime()) }
+    LaunchedEffect(pos) { anchorPos = pos; anchorAt = System.nanoTime() }
+    var flat by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(drag != null) {
+        val target = if (drag != null) 1f else 0f
+        val from = flat
+        val t0 = System.nanoTime()
+        while (true) {
+            val k = ((System.nanoTime() - t0) / 2.5e8f).coerceIn(0f, 1f)
+            flat = from + (target - from) * k
+            if (k >= 1f) break
+            kotlinx.coroutines.delay(16)
+        }
+    }
     Column(Modifier.padding(horizontal = 14.dp)) {
         Row {
-            BasicText(fmtDur(((frac * dur) / 1000).toLong()), style = mono(10.sp, Color.White, w = 700))
+            lp.tick
+            val livePos = if (playing && drag == null) anchorPos + (System.nanoTime() - anchorAt) / 1_000_000 else anchorPos
+            val shown = drag?.let { (it * dur).toLong() } ?: livePos.coerceAtMost(dur)
+            BasicText(fmtDur(shown / 1000), style = mono(10.sp, Color.White, w = 700))
             Spacer(Modifier.weight(1f))
-            BasicText("-" + fmtDur(((dur - frac * dur) / 1000).toLong().coerceAtLeast(0)), style = mono(10.sp, Color.White.copy(alpha = 0.7f)))
+            BasicText("-" + fmtDur(((dur - shown) / 1000).coerceAtLeast(0)), style = mono(10.sp, Color.White.copy(alpha = 0.7f)))
         }
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .height(52.dp)
                 .pointerInput(dur) {
                     detectHorizontalDragGestures(
                         onDragStart = { o -> drag = (o.x / size.width).coerceIn(0f, 1f) },
@@ -543,20 +566,60 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Fl
                         onDragCancel = { drag = null },
                     )
                 }
+                .pointerInput(dur) {
+                    androidx.compose.foundation.gestures.detectTapGestures { o -> onSeek((o.x / size.width).coerceIn(0f, 1f)) }
+                }
         ) {
-            val y = 10f
-            drawLine(Color.White.copy(alpha = 0.25f), Offset(0f, y), Offset(size.width, y), 3f)
+            lp.tick
+            val f = lp.f
+            val livePos = if (playing && drag == null) anchorPos + (System.nanoTime() - anchorAt) / 1_000_000 else anchorPos
+            val frac = drag ?: if (dur > 0) (livePos / dur.toFloat()).coerceIn(0f, 1f) else 0f
+            val t = System.nanoTime() / 1e9f
+            val cy = size.height / 2
             val x = size.width * frac
-            drawLine(ink.vivid, Offset(0f, y), Offset(x, y), 9f, cap = StrokeCap.Round)
-            val rnd = Random(7)
-            var dx = 0f
-            while (dx < x) {
-                val len = (8f + rnd.nextFloat() * 50f) * (0.7f + 0.3f * wob) * ((x - dx) / size.width + 0.3f)
-                drawLine(ink.vivid, Offset(dx, y), Offset(dx, y + len), 4f, cap = StrokeCap.Round)
-                drawCircle(ink.vivid, 4.5f, Offset(dx, y + len))
-                dx += 20f + rnd.nextFloat() * 70f
+            val still = 1f - flat
+            val bpm = if (f.bpm > 0) f.bpm else 100f
+            val speed = bpm / 60f * 2f * PI.toFloat()   // one ripple per beat
+            val amp = (5f + f.six[1] * 22f + f.kick * 10f) * still
+            val amp2 = (3f + f.six[3] * 12f) * still
+
+            // unplayed rail: dots that shiver with the air band
+            var dx = x + 10f
+            var n = 0
+            while (dx < size.width) {
+                val jy = sin(dx * 0.09f + t * 9f) * f.six[5] * 6f * still
+                drawCircle(Color.White.copy(alpha = 0.35f), if (n % 4 == 0) 2.6f else 1.6f, Offset(dx, cy + jy))
+                dx += 9f; n++
             }
-            drawCircle(Color.White, if (drag != null) 14f else 9f, Offset(x, y))
+            if (x > 2f) {
+                // main wave: tapers to calm at the start and swells near the head
+                val path = androidx.compose.ui.graphics.Path()
+                val path2 = androidx.compose.ui.graphics.Path()
+                var px = 0f
+                while (px <= x) {
+                    val env = (px / x).let { it * it } * 0.85f + 0.15f
+                    val y = cy + sin(px * 0.045f - t * speed) * amp * env + sin(px * 0.013f + t * 1.3f) * 3f * still
+                    val y2 = cy + sin(px * 0.11f + t * speed * 1.7f) * amp2 * env
+                    if (px == 0f) { path.moveTo(px, y); path2.moveTo(px, y2) } else { path.lineTo(px, y); path2.lineTo(px, y2) }
+                    px += 3f
+                }
+                // glow under, then the stroke, then the counter-wave
+                drawPath(path, ink.vivid.copy(alpha = 0.25f), style = Stroke(width = 14f + f.kick * 10f, cap = StrokeCap.Round))
+                drawPath(path, ink.vivid, style = Stroke(width = 5f, cap = StrokeCap.Round))
+                drawPath(path2, ink.light.copy(alpha = 0.8f), style = Stroke(width = 2f, cap = StrokeCap.Round))
+                // snare: a little burst of sparks behind the head
+                if (f.snare > 0.3f) {
+                    val rnd = Random((t * 20).toInt())
+                    repeat(6) { drawCircle(ink.light, 2f + rnd.nextFloat() * 2f, Offset(x - rnd.nextFloat() * 60f, cy + (rnd.nextFloat() - 0.5f) * 40f * f.snare)) }
+                }
+            }
+            // the head: a blob that swells on kicks, with a ring while you drag
+            val hy = cy + if (x > 2f) sin(x * 0.045f - t * speed) * amp else 0f
+            val r = 9f + f.kick * 9f + flat * 4f
+            drawCircle(ink.vivid.copy(alpha = 0.3f), r * 1.9f, Offset(x, hy))
+            drawCircle(Color.White, r, Offset(x, hy))
+            drawCircle(ink.deep, r * 0.4f, Offset(x, hy))
+            if (drag != null) drawCircle(Color.White, r * 2.6f, Offset(x, hy), style = Stroke(width = 2f))
         }
     }
 }
