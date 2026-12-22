@@ -42,8 +42,21 @@ object Deck {
     @Volatile var hype = false
     @Volatile var bpm = 0
 
-    fun enabled(ctx: Context): Boolean =
-        Prefs(ctx).deck && androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+    fun enabled(ctx: Context): Boolean {
+        val p = Prefs(ctx)
+        return p.deck && !p.deckBroken && androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+    }
+
+    @Volatile private var proven = false
+    /** the first time the deck goes up, remember we're trying; clear it once it has survived a few seconds */
+    fun guard(ctx: Context) {
+        if (proven) return
+        val p = Prefs(ctx)
+        if (!p.deckPending) {
+            p.deckPending = true
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ p.deckPending = false; proven = true }, 5000)
+        }
+    }
 
     fun channel(ctx: Context) {
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
@@ -164,7 +177,7 @@ object Deck {
             actionFactory: MediaNotification.ActionFactory,
             onNotificationChangedCallback: MediaNotification.Provider.Callback,
         ): MediaNotification =
-            if (enabled(ctx)) MediaNotification(ID, build(ctx, mediaSession.player))
+            if (enabled(ctx)) { guard(ctx); MediaNotification(ID, build(ctx, mediaSession.player)) }
             else fallback.createNotification(mediaSession, customLayout, actionFactory, onNotificationChangedCallback)
 
         override fun handleCustomCommand(session: MediaSession, action: String, extras: Bundle): Boolean =

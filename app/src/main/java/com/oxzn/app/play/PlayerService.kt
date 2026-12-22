@@ -77,6 +77,11 @@ class PlayerService : MediaSessionService() {
             Intent(this, MainActivity::class.java).setAction("com.oxzn.app.PLAYER").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        if (prefs.deckPending) {
+            // the deck was going up when oxzn last died: this phone can't draw it, use Android's card
+            prefs.deckBroken = true; prefs.deckPending = false
+            android.util.Log.w("oxzn", "deck notification disabled after a crash")
+        }
         live = LivePlayer(player)
         live.autoStill = prefs.liveArt
         setMediaNotificationProvider(Deck.Provider(this))
@@ -176,6 +181,7 @@ class PlayerService : MediaSessionService() {
                     val nowMs = System.currentTimeMillis()
                     if (key != deckKey || nowMs - deckAt > 1500) {
                         deckKey = key; deckAt = nowMs
+                        Deck.guard(this@PlayerService)
                         getSystemService(NotificationManager::class.java).notify(Deck.ID, Deck.build(this@PlayerService, live))
                     }
                     delay(350); continue

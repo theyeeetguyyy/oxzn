@@ -88,6 +88,13 @@ class Prefs(ctx: Context) {
     var shake: Boolean
         get() = p.getBoolean("shake", true)
         set(v) = p.edit().putBoolean("shake", v).apply()
+    /** set while the deck is first being shown; if the app dies with it still set, the deck is turned off */
+    var deckPending: Boolean
+        get() = p.getBoolean("deckPending", false)
+        set(v) = p.edit().putBoolean("deckPending", v).commit().let { }
+    var deckBroken: Boolean
+        get() = p.getBoolean("deckBroken", false)
+        set(v) = p.edit().putBoolean("deckBroken", v).apply()
     var deck: Boolean
         get() = p.getBoolean("deck", true)
         set(v) = p.edit().putBoolean("deck", v).apply()

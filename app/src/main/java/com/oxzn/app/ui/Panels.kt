@@ -292,7 +292,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             }
             BasicText("WIDGET: long-press your home screen → widgets → oxzn", style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)), modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             var deckOn by remember { mutableStateOf(prefs.deck) }
-            Toggle("OXZN DECK", "oxzn's own now-playing notification: smooth waves, beat rings and EQ that follow the song's tempo. off = android's standard media card", deckOn) { deckOn = it; prefs.deck = it }
+            Toggle("OXZN DECK", if (prefs.deckBroken) "this phone couldn't draw the deck once, so oxzn switched back to android's card. turn on to try again" else "oxzn's own now-playing notification: smooth waves, beat rings and EQ that follow the song's tempo. off = android's standard media card", deckOn && !prefs.deckBroken) { deckOn = it; prefs.deck = it; if (it) prefs.deckBroken = false }
             Toggle("DESIGNED CARD ART", "android's media card shows an oxzn-made frame for each song instead of the plain cover", liveArt) { liveArt = it; prefs.liveArt = it }
             var frames by remember { mutableStateOf(prefs.liveFrames) }
             Toggle("CARD FRAMES", "redraw android's media card from the music about once a second. it can't go faster, so it looks like a slideshow", frames) { frames = it; prefs.liveFrames = it }
