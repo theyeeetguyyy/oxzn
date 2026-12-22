@@ -60,6 +60,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -151,13 +155,49 @@ fun Wall(vm: OxVm, bottomInset: Int) {
     LaunchedEffect(changes) { if (changes > 0) { swap.snapTo(1f); swap.animateTo(0f, tween(700)) } }
 
     var lastTap by remember { mutableLongStateOf(0L) }
-    val density = LocalDensity.current
+    var tapAt by remember { mutableStateOf(Offset.Unspecified) }
+
+    // engine-to-engine transitions: the new engine is cut into the old one with a mask
+    var shown by remember { mutableStateOf(preset) }
+    var prev by remember { mutableStateOf<Preset?>(null) }
+    val tr = remember { Animatable(1f) }
+    var trType by remember { mutableIntStateOf(0) }
+    LaunchedEffect(vm.vizIndex) {
+        val np = presetAt(vm.vizIndex)
+        if (np.id != shown.id) {
+            prev = shown; shown = np
+            trType = if (vm.calm) 0 else Random.nextInt(Masks.COUNT)
+            tr.snapTo(0f)
+            tr.animateTo(1f, tween(if (vm.calm) 1500 else 1000, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            prev = null
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
+        prev?.let { old ->
+            VizView(
+                old, now, playing, vm.calm,
+                Modifier.fillMaxSize().graphicsLayer {
+                    val k = tr.value
+                    // the outgoing engine gets shoved and dimmed as it's cut away
+                    translationX = -k * 50f * (if (trType % 2 == 0) 1 else -1)
+                    scaleX = 1f + k * 0.12f; scaleY = scaleX
+                    alpha = 1f - k * 0.4f
+                },
+            )
+        }
         VizView(
-            preset, now, playing, vm.calm,
+            shown, now, playing, vm.calm,
             Modifier
                 .fillMaxSize()
+                .then(
+                    if (prev != null) Modifier.drawWithContent {
+                        val path = Masks.path(trType, tr.value, size, if (tapAt.isSpecified) tapAt else center)
+                        clipPath(path) { this@drawWithContent.drawContent() }
+                        // a hot edge where the cut is happening
+                        drawPath(path, ink.vivid, style = Stroke(width = 6f * (1f - tr.value) + 1f))
+                    } else Modifier
+                )
                 .graphicsLayer {
                     // track change: a smear + squash
                     val k = swap.value
@@ -176,6 +216,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        tapAt = down.position
                         var end = down.position
                         val result = withTimeoutOrNull(380L) {
                             while (true) {

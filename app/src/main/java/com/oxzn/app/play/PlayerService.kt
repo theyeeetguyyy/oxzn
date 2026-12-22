@@ -128,26 +128,42 @@ class PlayerService : MediaSessionService() {
         val bmp = Bitmap.createBitmap(560, 168, Bitmap.Config.RGB_565)
         val t0 = System.nanoTime()
         var shown = false
+        var lastLog = 0L
+        var fails = 0
         while (scope.isActive) {
-            val has = player.mediaItemCount > 0 && player.playbackState != Player.STATE_IDLE
-            if (!prefs.liveStrip || !has) {
-                if (shown) { cancelStrip(); shown = false }
-                delay(800); continue
+            try {
+                val has = player.mediaItemCount > 0 && player.playbackState != Player.STATE_IDLE
+                if (!prefs.liveStrip || !has) {
+                    if (shown) { cancelStrip(); shown = false }
+                    delay(800); continue
+                }
+                val playing = player.isPlaying
+                val t = (System.nanoTime() - t0) / 1e9f
+                val calm = prefs.calm
+                val pal = palOf()
+                val cover = coverOf()
+                val title = player.mediaMetadata.title?.toString() ?: "oxzn"
+                val artist = player.mediaMetadata.artist?.toString() ?: ""
+                withContext(Dispatchers.Default) {
+                    Pulse.analyze(frame, playing, calm)
+                    Art.strip(bmp, frame, pal, t, Art.cover(cover), calm)
+                }
+                postStrip(bmp, title, artist, playing)
+                if (!shown) android.util.Log.i("oxzn", "live strip posted")
+                shown = true
+                val nowMs = System.currentTimeMillis()
+                if (nowMs - lastLog > 5000) {
+                    lastLog = nowMs
+                    android.util.Log.i("oxzn", "pulse written=${Pulse.written} silent=${frame.silent} playing=$playing kick=${frame.kicks} snare=${frame.snares} hat=${frame.hats} bpm=${frame.bpm.toInt()}")
+                }
+                fails = 0
+                delay(if (playing) 400 else 1500)
+            } catch (c: kotlinx.coroutines.CancellationException) {
+                throw c
+            } catch (e: Throwable) {
+                android.util.Log.e("oxzn", "live strip failed", e)
+                if (++fails > 5) { delay(10_000); fails = 0 } else delay(1000)
             }
-            val playing = player.isPlaying
-            val t = (System.nanoTime() - t0) / 1e9f
-            val calm = prefs.calm
-            val pal = palOf()
-            val cover = coverOf()
-            val title = player.mediaMetadata.title?.toString() ?: "oxzn"
-            val artist = player.mediaMetadata.artist?.toString() ?: ""
-            withContext(Dispatchers.Default) {
-                Pulse.analyze(frame, playing, calm)
-                Art.strip(bmp, frame, pal, t, Art.cover(cover), calm)
-            }
-            runCatching { postStrip(bmp, title, artist, playing) }
-            shown = true
-            delay(if (playing) 400 else 1500)
         }
     }
 

@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextLayoutResult
@@ -55,6 +56,10 @@ object CanvasViz {
     ) = with(s) {
         drawRect(ink.deep)
         val kick = if (calm) f.beat * 0.3f else f.beat
+        val c = if (calm) 0.3f else 1f
+        // kick punches the whole picture in, sub-bass sways it
+        scale(1f + f.kick * 0.06f * c, center) {
+        rotate(sin(t * 0.6f) * f.six[0] * 2.5f * c, center) {
         when (p.base) {
             Base.RBARS -> rbars(p, f, t, ink, kick)
             Base.LISSA -> lissa(p, f, t, ink)
@@ -68,6 +73,28 @@ object CanvasViz {
             Base.DRIPS -> drips(p, f, t, ink, st)
             Base.POLYTUN -> polytun(p, f, t, ink, kick)
             else -> rbars(p, f, t, ink, kick) // fallback for GPU presets on older phones
+        }
+        }
+        }
+        // hats: sparkles
+        val n = ((f.hat * 70f + f.six[5] * 12f) * c).toInt()
+        if (n > 0) {
+            val rnd = Random((t * 60).toInt())
+            repeat(n) {
+                val o = Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height)
+                val r = 1.5f + rnd.nextFloat() * 3f
+                drawLine(ink.light, o - Offset(r * 2, 0f), o + Offset(r * 2, 0f), 1.5f)
+                drawLine(ink.light, o - Offset(0f, r * 2), o + Offset(0f, r * 2), 1.5f)
+            }
+        }
+        // snare: torn rows flipped to the light ink
+        if (f.snare > 0.25f && !calm) {
+            val rnd = Random((t * 24).toInt())
+            repeat(3) {
+                val y = rnd.nextFloat() * size.height
+                val h = size.height * (0.01f + rnd.nextFloat() * 0.04f)
+                drawRect(ink.light.copy(alpha = 0.6f * f.snare), Offset(0f, y), Size(size.width, h), blendMode = BlendMode.Difference)
+            }
         }
     }
 

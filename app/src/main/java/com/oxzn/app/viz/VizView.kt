@@ -131,6 +131,8 @@ private object GpuDraw {
         u("cC", ink.light.red, ink.light.green, ink.light.blue)
         u("k1", preset.k1); u("k2", preset.k2); u("k3", preset.k3); u("sym", preset.sym)
         u("calm", if (calm) 1f else 0f)
+        u("sub", frame.six[0]); u("lowmid", frame.six[2]); u("himid", frame.six[4]); u("air", frame.six[5])
+        u("kickI", frame.kick); u("snareI", frame.snare); u("hatI", frame.hat); u("phase", frame.phase)
         if (cb !== lastBmp) {
             lastBmp = cb
             lastShader = BitmapShader(cb, android.graphics.Shader.TileMode.MIRROR, android.graphics.Shader.TileMode.MIRROR)

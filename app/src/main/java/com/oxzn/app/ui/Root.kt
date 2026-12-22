@@ -63,6 +63,15 @@ import kotlinx.coroutines.delay
 fun OxRoot(vm: OxVm) {
     val ctx = LocalContext.current
     val stage by vm.stage.collectAsState()
+
+    // theme engine: every change of theme, invert or (in COVER) track melts the whole app into new colours
+    val nowT by com.oxzn.app.play.Hub.now.collectAsState()
+    LaunchedEffect(vm.theme, vm.invert, if (vm.theme == "COVER") nowT?.pal else null) {
+        val from = Themes.skin
+        val to = Themes.target(vm.theme, vm.invert, nowT?.pal)
+        val a = androidx.compose.animation.core.Animatable(0f)
+        a.animateTo(1f, tween(if (vm.calm) 1400 else 750)) { Themes.skin = from.lerp(to, value) }
+    }
     val jobs by Store.jobs.collectAsState()
     val saved by Store.saved.collectAsState()
     val ready by Store.engineReady.collectAsState()

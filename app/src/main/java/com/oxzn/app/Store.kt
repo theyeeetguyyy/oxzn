@@ -65,6 +65,12 @@ class Prefs(ctx: Context) {
     var calm: Boolean
         get() = p.getBoolean("calm", false)
         set(v) = p.edit().putBoolean("calm", v).apply()
+    var theme: String
+        get() = p.getString("theme", "ACID") ?: "ACID"
+        set(v) = p.edit().putString("theme", v).apply()
+    var invert: Boolean
+        get() = p.getBoolean("invert", false)
+        set(v) = p.edit().putBoolean("invert", v).apply()
 
     var liveStrip: Boolean
         get() = p.getBoolean("strip", true)

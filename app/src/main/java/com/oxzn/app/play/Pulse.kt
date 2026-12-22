@@ -3,6 +3,7 @@ package com.oxzn.app.play
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.max
@@ -19,7 +20,8 @@ object Pulse {
     private const val RING = 1 shl 15
     private val ringL = FloatArray(RING)
     private val ringR = FloatArray(RING)
-    @Volatile private var written = 0L
+    @Volatile var written = 0L
+        private set
     @Volatile var sampleRate = 44100
     @Volatile private var lastFeedNanos = 0L
 
@@ -80,6 +82,108 @@ object Pulse {
         var beats = 0
         var energy = 0f // slow loudness envelope 0..1
         var silent = true
+
+        // ---- six-band split, each with its own envelope and its own loudness memory
+        /** sub, bass, low-mid, mid, high-mid, air: 0..1, normalised per song */
+        val six = FloatArray(6)
+        internal val sixMax = FloatArray(6) { 1e-4f }
+        internal val sixPrev = FloatArray(6)
+        internal val fluxAvg = FloatArray(3)
+        internal val fluxVar = FloatArray(3) { 0.01f }
+        internal val lastOnset = LongArray(3)
+        /** onset impulses that jump to 1 and decay: kick, snare, hat */
+        var kick = 0f; var snare = 0f; var hat = 0f
+        var kicks = 0; var snares = 0; var hats = 0
+        /** tempo from the spacing of kicks, and where we are inside the current beat (0..1) */
+        var bpm = 0f; var phase = 0f
+        internal val kickTimes = LongArray(16)
+        internal var kickHead = 0
+        internal var lastKickNanos = 0L
+    }
+
+    // band edges in Hz for the six-way split
+    private val sixEdges = floatArrayOf(20f, 60f, 250f, 500f, 2000f, 6000f, 16000f)
+    // attack (rise) and release (fall) per band: lows move heavy, highs move fast
+    private val atk = floatArrayOf(0.55f, 0.6f, 0.6f, 0.65f, 0.75f, 0.85f)
+    private val rel = floatArrayOf(0.06f, 0.08f, 0.1f, 0.12f, 0.18f, 0.25f)
+
+    private fun sixBands(f: Frame, now: Long, calm: Boolean) {
+        val nyq = sampleRate / 2f
+        val raw = FloatArray(6)
+        for (b in 0 until 6) {
+            val k0 = (sixEdges[b] / nyq * (N / 2)).toInt().coerceIn(1, N / 2 - 1)
+            val k1 = max(k0 + 1, (sixEdges[b + 1] / nyq * (N / 2)).toInt().coerceIn(2, N / 2))
+            var e = 0f
+            for (k in k0 until k1) e += mag[k] * mag[k]
+            raw[b] = sqrt(e / (k1 - k0))
+        }
+        val norm = FloatArray(6)
+        for (b in 0 until 6) {
+            // adaptive normalisation: remember this song's loudest moments, slowly forget
+            f.sixMax[b] = max(raw[b], f.sixMax[b] * 0.9993f).coerceAtLeast(1e-4f)
+            norm[b] = (raw[b] / f.sixMax[b]).coerceIn(0f, 1f)
+            val prev = f.six[b]
+            f.six[b] = if (norm[b] > prev) prev + (norm[b] - prev) * atk[b] else prev + (norm[b] - prev) * rel[b]
+        }
+        // onsets from positive spectral flux, each against its own running mean + deviation
+        val flux = floatArrayOf(
+            max(0f, norm[0] - f.sixPrev[0]) + max(0f, norm[1] - f.sixPrev[1]),          // kick: sub + bass
+            max(0f, norm[2] - f.sixPrev[2]) + max(0f, norm[3] - f.sixPrev[3]) * 1.2f +
+                max(0f, norm[4] - f.sixPrev[4]) * 0.8f,                                        // snare: body + crack
+            max(0f, norm[5] - f.sixPrev[5]) * 1.5f + max(0f, norm[4] - f.sixPrev[4]) * 0.3f, // hats: air
+        )
+        for (b in 0 until 6) f.sixPrev[b] = norm[b]
+        val gaps = longArrayOf(210_000_000L, 140_000_000L, 70_000_000L)
+        val k = floatArrayOf(1.6f, 1.8f, 1.7f)
+        for (i in 0 until 3) {
+            val d = flux[i] - f.fluxAvg[i]
+            val hit = d > k[i] * sqrt(f.fluxVar[i]) + 0.04f && now - f.lastOnset[i] > gaps[i]
+            f.fluxAvg[i] += (flux[i] - f.fluxAvg[i]) * 0.05f
+            f.fluxVar[i] += (d * d - f.fluxVar[i]) * 0.05f
+            if (hit) {
+                f.lastOnset[i] = now
+                val amp = if (calm) 0.35f else 1f
+                when (i) {
+                    0 -> { f.kick = amp; f.kicks++; tempo(f, now) }
+                    1 -> { f.snare = amp; f.snares++ }
+                    else -> { f.hat = amp; f.hats++ }
+                }
+            }
+        }
+        f.kick *= if (calm) 0.85f else 0.88f
+        f.snare *= 0.84f
+        f.hat *= 0.75f
+        if (f.bpm > 0f) {
+            val period = 60f / f.bpm
+            f.phase = (((now - f.lastKickNanos) / 1e9f) / period) % 1f
+        }
+    }
+
+    private fun tempo(f: Frame, now: Long) {
+        f.lastKickNanos = now
+        f.kickTimes[f.kickHead % 16] = now
+        f.kickHead++
+        if (f.kickHead < 6) return
+        // histogram of inter-onset intervals folded into 70..180 BPM
+        val votes = FloatArray(111)
+        val n = min(16, f.kickHead)
+        for (a in 0 until n) for (b in a + 1 until n) {
+            val dt = abs(f.kickTimes[a] - f.kickTimes[b]) / 1e9f
+            if (dt <= 0.2f || dt > 4f) continue
+            var bpm = 60f / dt
+            while (bpm < 70f) bpm *= 2f
+            while (bpm > 180f) bpm /= 2f
+            val i = (bpm - 70f).toInt().coerceIn(0, 110)
+            votes[i] += 1f
+            if (i > 0) votes[i - 1] += 0.5f
+            if (i < 110) votes[i + 1] += 0.5f
+        }
+        var best = 0
+        for (i in votes.indices) if (votes[i] > votes[best]) best = i
+        if (votes[best] >= 2f) {
+            val est = 70f + best
+            f.bpm = if (f.bpm == 0f) est else f.bpm * 0.8f + est * 0.2f
+        }
     }
 
     /** Fill [f] with the features of what is audible right now. */
@@ -139,22 +243,19 @@ object Pulse {
         f.level = f.level * 0.6f + lvl * 0.4f
         f.energy = f.energy * 0.985f + lvl * 0.015f
 
-        // beat: bass jumping clearly above its running average, with a refractory gap
-        avgBass = avgBass * 0.96f + bass * 0.04f
-        val gapOk = now - lastBeatNanos > 230_000_000L
-        if (gapOk && bass > avgBass * 1.28f + 0.035f && bass > 0.22f) {
-            lastBeatNanos = now
-            f.beats++
-            f.beat = if (calm) 0.35f else 1f
-        } else {
-            f.beat *= if (calm) 0.82f else 0.88f
-        }
+        sixBands(f, now, calm)
+        // "beat" stays as the kick impulse for everything that already listens to it
+        f.beat = f.kick
+        f.beats = f.kicks
+        f.high = f.high * 0.5f + (f.six[4] + f.six[5]) * 0.25f
     }
 
     private fun decay(f: Frame, k: Float) {
         for (i in 0 until BANDS) { f.bands[i] *= k; f.peaks[i] = max(0f, f.peaks[i] - 0.01f) }
         for (i in 0 until 256) { f.wave[i] *= k; f.left[i] *= k; f.right[i] *= k }
         f.bass *= k; f.mid *= k; f.high *= k; f.level *= k; f.beat *= k; f.energy *= 0.995f
+        for (i in 0 until 6) f.six[i] *= k
+        f.kick *= k; f.snare *= k; f.hat *= k
     }
 
     private fun fft(x: FloatArray, y: FloatArray) {

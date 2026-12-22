@@ -1,5 +1,10 @@
 package com.oxzn.app.ui
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -246,6 +251,8 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             Toggle("SQUARE COVERS", "crops youtube thumbnails to square for mp3s", square) { square = it; prefs.squareArt = it }
             Toggle("SKIP SPONSORS", "cuts sponsor reads out of youtube videos (sponsorblock)", sponsor) { sponsor = it; prefs.sponsorDefault = it }
             Toggle("TURBO", "pulls 6 chunks at once", turbo) { turbo = it; prefs.turbo = it }
+            ThemeRack(vm)
+            Toggle("INVERT", "flip the whole app light-for-dark. stacks with any theme", vm.invert) { vm.useInvert(it) }
             Toggle("SOUND", "synthesized clicks, thumps and chimes. quiet when your phone is on silent", sound) {
                 sound = it; prefs.sound = it; com.oxzn.app.Sfx.enabled = it
             }
@@ -315,5 +322,45 @@ private fun Toggle(label: String, hint: String, on: Boolean, onFlip: (Boolean) -
                 .background(if (on) Ox.Ink else Color.Transparent)
                 .padding(horizontal = 8.dp, vertical = 5.dp),
         )
+    }
+}
+
+
+/** Theme swatches: each one is a little slab of that theme's colours. */
+@Composable
+private fun ThemeRack(vm: OxVm) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+        BasicText("THEME", style = display(18.sp, Ox.Ink, w = 800, track = (-0.03).em), modifier = Modifier.padding(horizontal = 16.dp))
+        BasicText("recolours every screen. COVER follows the art of whatever's playing", style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)), modifier = Modifier.padding(horizontal = 16.dp))
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Themes.names.forEachIndexed { i, n ->
+                val sk = if (n == "COVER") null else Themes.base(n)
+                val picked = vm.theme == n
+                Column(
+                    Modifier
+                        .padding(end = 10.dp)
+                        .graphicsLayer { rotationZ = if (picked) (if (i % 2 == 0) -4f else 4f) else 0f; scaleX = if (picked) 1.08f else 1f; scaleY = scaleX }
+                        .border(if (picked) 3.dp else 1.dp, Ox.Ink)
+                        .clickable { com.oxzn.app.Sfx.play("chip"); vm.useTheme(n) }
+                        .width(86.dp)
+                ) {
+                    Box(
+                        Modifier.fillMaxWidth().height(56.dp).drawBehind {
+                            if (sk == null) {
+                                // COVER: a rainbow smear standing in for "any cover"
+                                drawRect(Brush.sweepGradient(listOf(Color(0xFFFF2E63), Color(0xFFFFB000), Color(0xFF05FFA1), Color(0xFF01CDFE), Color(0xFFB026FF), Color(0xFFFF2E63))))
+                            } else {
+                                drawRect(sk.ink)
+                                drawRect(sk.acid, Offset(0f, size.height * 0.55f), Size(size.width * 0.6f, size.height * 0.2f))
+                                drawRect(sk.flare, Offset(size.width * 0.35f, size.height * 0.78f), Size(size.width * 0.65f, size.height * 0.22f))
+                                drawRect(sk.bone, Offset(size.width * 0.1f, size.height * 0.15f), Size(size.width * 0.3f, size.height * 0.12f))
+                            }
+                        }
+                    )
+                    BasicText(n, style = mono(9.sp, if (picked) Ox.Bone else Ox.Ink, w = 800), modifier = Modifier.fillMaxWidth().background(if (picked) Ox.Ink else Color.Transparent).padding(5.dp))
+                }
+            }
+        }
     }
 }

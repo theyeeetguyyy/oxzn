@@ -70,6 +70,10 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     }
     fun useAuto(on: Boolean) { autoViz = on; prefs.autoViz = on }
     fun useCalm(on: Boolean) { calm = on; prefs.calm = on }
+    var theme by mutableStateOf(prefs.theme); private set
+    var invert by mutableStateOf(prefs.invert); private set
+    fun useTheme(n: String) { theme = n; prefs.theme = n }
+    fun useInvert(on: Boolean) { invert = on; prefs.invert = on }
     private var probeJob: kotlinx.coroutines.Job? = null
 
     private val ctx: Context get() = getApplication()
@@ -117,7 +121,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
             // 1) instant peek (oEmbed) so the card appears in well under a second
             val peek = async(kotlinx.coroutines.Dispatchers.IO) { com.oxzn.app.Peek.oembed(url) }
             // 2) the real read of every format, streaming yt-dlp's chatter into probeLog
-            val full = async {
+            val full = async { runCatching {
                 if (!Store.engineReady.value) {
                     logLine("[oxzn] warming the engine (first launch unpacks python + ffmpeg)")
                     if (Store.engineError.value != null) error("engine failed to start: ${Store.engineError.value}")
@@ -125,7 +129,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
                     logLine("[oxzn] engine ready")
                 }
                 Engine.probe(url) { line -> viewModelScope.launch { logLine(line) } }
-            }
+            } }
             val quick = peek.await()
             if (quick != null && (stage.value as? Stage.Probing)?.url == url) {
                 extras = Extras(playlist = quick.isPlaylist, sponsorSkip = prefs.sponsorDefault && quick.isYoutube && !quick.isPlaylist)
@@ -133,7 +137,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
                 Sfx.play("whoosh", 0.6f)
             }
             try {
-                val p = full.await()
+                val p = full.await().getOrThrow()
                 val cur = stage.value
                 if (cur is Stage.Probing && cur.url == url) {
                     extras = Extras(playlist = p.isPlaylist, sponsorSkip = prefs.sponsorDefault && p.isYoutube && !p.isPlaylist)
