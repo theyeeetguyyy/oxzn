@@ -1,0 +1,235 @@
+package com.oxzn.app.ui
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.oxzn.app.Store
+import kotlinx.coroutines.delay
+
+@Composable
+fun OxRoot(vm: OxVm) {
+    val ctx = LocalContext.current
+    val stage by vm.stage.collectAsState()
+    val jobs by Store.jobs.collectAsState()
+    val saved by Store.saved.collectAsState()
+    val ready by Store.engineReady.collectAsState()
+    val version by Store.engineVersion.collectAsState()
+
+    // Clipboard sniffing whenever we regain focus (no read, just "is it a URL?").
+    val focused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(focused) { if (focused) vm.sniffClipboard() }
+
+    // Ask for notification permission the first time something gets queued.
+    var askedNotif by rememberSaveable { mutableStateOf(false) }
+    val notifAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(jobs.isNotEmpty()) {
+        if (jobs.isNotEmpty() && !askedNotif && Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            askedNotif = true
+            notifAsk.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching {
+                ctx.contentResolver.takePersistableUriPermission(
+                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }
+            vm.prefs.folderUri = uri.toString()
+            vm.folder = uri.toString()
+            vm.say("saving to ${com.oxzn.app.Saver.folderLabel(ctx, uri.toString())}")
+        }
+    }
+
+    BackHandler(enabled = vm.settingsOpen || vm.archiveOpen || vm.typing || stage !is Stage.Idle) {
+        when {
+            vm.typing -> vm.typing = false
+            vm.settingsOpen -> vm.settingsOpen = false
+            vm.archiveOpen -> vm.archiveOpen = false
+            else -> vm.reset()
+        }
+    }
+
+    // Toasts as falling ticker lines in the top-right.
+    val toasts = remember { mutableStateListOf<Pair<Long, String>>() }
+    LaunchedEffect(Unit) {
+        vm.toast.collect { msg ->
+            val k = System.nanoTime()
+            toasts.add(k to msg)
+            if (toasts.size > 3) toasts.removeAt(0)
+        }
+    }
+    LaunchedEffect(toasts.size) {
+        if (toasts.isNotEmpty()) { delay(2600); if (toasts.isNotEmpty()) toasts.removeAt(0) }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Ox.Ink)
+    ) {
+        AnimatedContent(
+            targetState = stage,
+            contentKey = { it::class },
+            transitionSpec = {
+                (fadeIn(tween(260)) + scaleIn(tween(320), initialScale = 1.06f)) togetherWith fadeOut(tween(160))
+            },
+            label = "stage",
+            modifier = Modifier.fillMaxSize(),
+        ) { s ->
+            when (s) {
+                Stage.Idle -> IdleScreen(vm, hasJobs = jobs.isNotEmpty())
+                is Stage.Probing -> ProbeScreen(s.url, engineReady = ready, onAbort = vm::reset)
+                is Stage.Ready -> DeckScreen(vm, s.probe)
+                is Stage.Oops -> OopsScreen(vm, s)
+            }
+        }
+
+        // Corner furniture: wordmark (settings) top-left, archive counter top-right.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(
+                Modifier.clickable(remember { MutableInteractionSource() }, null) { vm.settingsOpen = !vm.settingsOpen }
+            ) {
+                BasicText("oxzn", style = display(26.sp, Ox.Bone, w = 900, track = (-0.02).sp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val b = Blink()
+                    Box(
+                        Modifier
+                            .size(6.dp)
+                            .alpha(if (ready) 1f else b)
+                            .background(if (ready) Ox.Acid else Ox.Ice)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    BasicText(
+                        if (ready) "YT-DLP ${version ?: ""}".trim() else "WARMING ENGINE",
+                        style = mono(8.sp, Ox.Dim),
+                    )
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Column(
+                Modifier.clickable(remember { MutableInteractionSource() }, null) { vm.archiveOpen = true },
+                horizontalAlignment = Alignment.End,
+            ) {
+                Odometer("%02d".format(saved.size.coerceAtMost(99)), display(26.sp, Ox.Bone))
+                BasicText("ARCHIVE ↗", style = mono(8.sp, Ox.Dim))
+            }
+        }
+
+        // The queue lives at the bottom of every screen.
+        Tapes(
+            jobs = jobs,
+            onCancel = vm::cancel,
+            onRetry = vm::retry,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 6.dp),
+        )
+
+        // Toast ticker
+        Column(
+            Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(top = 62.dp, end = 18.dp),
+            horizontalAlignment = Alignment.End,
+        ) {
+            toasts.forEach { (k, msg) ->
+                androidx.compose.runtime.key(k) {
+                    val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
+                    AnimatedVisibility(
+                        visibleState = vis,
+                        enter = slideInHorizontally(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) { it } + fadeIn(),
+                    ) {
+                        BasicText(
+                            "▌$msg",
+                            style = mono(10.sp, Ox.Ink, w = 700),
+                            modifier = Modifier
+                                .padding(top = 4.dp)
+                                .background(Ox.Ice)
+                                .padding(horizontal = 6.dp, vertical = 3.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = vm.archiveOpen,
+            enter = slideInVertically(spring(dampingRatio = 0.82f, stiffness = 420f)) { it },
+            exit = slideOutVertically(tween(240)) { it },
+        ) { ArchiveScreen(vm, saved) }
+
+        AnimatedVisibility(
+            visible = vm.settingsOpen,
+            enter = slideInVertically(spring(dampingRatio = 0.78f, stiffness = 380f)) { -it },
+            exit = slideOutVertically(tween(220)) { -it },
+        ) { SettingsScreen(vm, onPickFolder = { pickFolder.launch(null) }) }
+
+        AnimatedVisibility(visible = vm.typing, enter = fadeIn(), exit = fadeOut()) {
+            TypeScreen(vm)
+        }
+
+        Box(Modifier.fillMaxSize().graphicsLayer { }) { Grain() }
+    }
+}

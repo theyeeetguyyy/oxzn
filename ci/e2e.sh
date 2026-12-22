@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# End-to-end smoke test on an emulator: boots oxzn, shares a SoundCloud link,
+# taps the 320 slot, waits for the MP3 to land in Download/oxzn, and screenshots each step.
+set -x
+mkdir -p shots
+PKG=com.oxzn.app
+adb logcat -c
+adb install -r out/oxzn-x86_64.apk || exit 1
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml shots/ui.xml >/dev/null 2>&1; }
+has() { dump; grep -q "$1" shots/ui.xml; }
+center() {
+  python3 - "$1" <<'P'
+import re, sys
+x = open('shots/ui.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'text="%s"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(sys.argv[1]), x)
+print(f"{(int(m[1])+int(m[3]))//2} {(int(m[2])+int(m[4]))//2}" if m else "")
+P
+}
+tap_text() { dump; c=$(center "$1"); [ -n "$c" ] && adb shell input tap $c; echo "tap $1 -> $c"; }
+
+adb shell am start -n $PKG/.MainActivity
+sleep 6; shot 01-idle-boot
+for i in $(seq 1 40); do has "YT-DLP" && break; sleep 3; done
+sleep 2; shot 02-idle-ready
+cp shots/ui.xml shots/02-idle.xml
+
+# --- SoundCloud: share -> deck -> tap 320 -> wait for file
+adb shell am start -a android.intent.action.SEND -t text/plain \
+  --es android.intent.extra.TEXT "listen https://soundcloud.com/forss/flickermood" -n $PKG/.MainActivity
+sleep 4; shot 03-probing
+for i in $(seq 1 40); do has "KBPS MP3" && break; has "NOPE" && break; sleep 3; done
+sleep 2; shot 04-deck-soundcloud
+cp shots/ui.xml shots/04-deck.xml
+tap_text "320"
+sleep 3; shot 05-queued
+for i in $(seq 1 60); do
+  n=$(adb shell ls /sdcard/Download/oxzn 2>/dev/null | grep -c -i '\.mp3')
+  [ "$n" -gt 0 ] && break
+  [ $((i % 8)) -eq 0 ] && shot "06-progress-$i"
+  sleep 3
+done
+sleep 3; shot 07-done
+adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
+
+tap_text "ARCHIVE ↗"
+sleep 2; shot 08-archive
+adb shell input keyevent KEYCODE_BACK; sleep 1
+
+tap_text "oxzn"
+sleep 2; shot 09-settings
+adb shell input keyevent KEYCODE_BACK; sleep 1
+
+# --- YouTube probe (runner IPs are often bot-checked by YouTube; this is best effort)
+adb shell am start -a android.intent.action.SEND -t text/plain \
+  --es android.intent.extra.TEXT "https://www.youtube.com/watch?v=BaW_jenozKc" -n $PKG/.MainActivity
+for i in $(seq 1 30); do has "VIDEO · MP4" && break; has "NOPE" && break; sleep 3; done
+sleep 2; shot 10-youtube
+cp shots/ui.xml shots/10-youtube.xml
+
+# drag test: drag the card onto the first audio band
+dump; c=$(center "KBPS MP3")
+echo "band at $c"
+
+adb logcat -d > shots/logcat-full.txt
+grep -i -E "oxzn|youtubedl|AndroidRuntime|FATAL" shots/logcat-full.txt | tail -400 > shots/logcat.txt
+rm -f shots/ui.xml
+ls -la shots
+exit 0

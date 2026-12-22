@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- thick ring -->
+    <path android:fillColor="#CCFF00"
+        android:pathData="M54,30 A24,24 0 1,1 53.99,30 Z M54,41 A13,13 0 1,0 54.01,41 Z"
+        android:fillType="evenOdd" />
+    <!-- slash cut -->
+    <path android:fillColor="#0A0A0B"
+        android:pathData="M30,74 L74,30 L80,36 L36,80 Z" />
+    <path android:fillColor="#CCFF00"
+        android:pathData="M33,71 L71,33 L74,36 L36,74 Z" />
+    <!-- drop arrow under -->
+    <path android:fillColor="#EDE9E0"
+        android:pathData="M47,82 L61,82 L54,89 Z" />
+</vector>

@@ -1,0 +1,113 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      tag: ${{ steps.rel.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Fonts (Unbounded, JetBrains Mono, Instrument Serif - all OFL)
+        run: |
+          set -e
+          d=app/src/main/res/font; mkdir -p $d
+          g=https://github.com/google/fonts/raw/main/ofl
+          curl -fsSL -o $d/unbounded.ttf "$g/unbounded/Unbounded%5Bwght%5D.ttf"
+          curl -fsSL -o $d/jetbrains_mono.ttf "$g/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+          curl -fsSL -o $d/instrument_serif_italic.ttf "$g/instrumentserif/InstrumentSerif-Italic.ttf"
+          ls -la $d
+
+      - name: Build
+        env:
+          OXZN_BUILD: ${{ github.run_number }}
+        run: gradle assembleRelease --stacktrace --no-daemon
+
+      - name: Collect
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk out/oxzn-arm64.apk
+          cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk out/oxzn-arm32.apk
+          cp app/build/outputs/apk/release/app-x86_64-release.apk out/oxzn-x86_64.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: out/*.apk
+
+      - name: Release
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v1.0.${{ github.run_number }}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gh release create "$tag" out/oxzn-arm64.apk out/oxzn-arm32.apk \
+            --title "oxzn $tag" \
+            --notes "Install oxzn-arm64.apk on any phone from the last ~7 years. oxzn-arm32.apk is only for very old phones." \
+            --latest
+
+  e2e:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: out
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/e2e.sh
+
+      - name: Publish screenshots
+        if: always()
+        run: |
+          set -e
+          [ -d shots ] || exit 0
+          git config user.name "oxzn-ci"
+          git config user.email "oxzn-ci@users.noreply.github.com"
+          git checkout --orphan ci-shots
+          git rm -rf --cached . >/dev/null
+          find . -maxdepth 1 ! -name shots ! -name .git ! -name . -exec rm -rf {} +
+          git add shots
+          git commit -m "e2e shots run ${{ github.run_number }}" >/dev/null
+          git push -f origin ci-shots

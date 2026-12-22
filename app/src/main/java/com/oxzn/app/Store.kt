@@ -1,0 +1,114 @@
+package com.oxzn.app
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import org.json.JSONArray
+import java.io.File
+import java.util.concurrent.atomic.AtomicLong
+
+class Prefs(ctx: Context) {
+    private val p: SharedPreferences = ctx.getSharedPreferences("oxzn", Context.MODE_PRIVATE)
+
+    var folderUri: String?
+        get() = p.getString("folder", null)
+        set(v) = p.edit().putString("folder", v).apply()
+
+    var embedArt: Boolean
+        get() = p.getBoolean("embed", true)
+        set(v) = p.edit().putBoolean("embed", v).apply()
+
+    var squareArt: Boolean
+        get() = p.getBoolean("square", true)
+        set(v) = p.edit().putBoolean("square", v).apply()
+
+    var sponsorDefault: Boolean
+        get() = p.getBoolean("sponsor", true)
+        set(v) = p.edit().putBoolean("sponsor", v).apply()
+
+    var turbo: Boolean
+        get() = p.getBoolean("turbo", true)
+        set(v) = p.edit().putBoolean("turbo", v).apply()
+
+    var instantShare: Boolean
+        get() = p.getBoolean("instant", false)
+        set(v) = p.edit().putBoolean("instant", v).apply()
+
+    var nightly: Boolean
+        get() = p.getBoolean("nightly", false)
+        set(v) = p.edit().putBoolean("nightly", v).apply()
+
+    var autoUpdate: Boolean
+        get() = p.getBoolean("autoupdate", true)
+        set(v) = p.edit().putBoolean("autoupdate", v).apply()
+
+    var lastUpdateCheck: Long
+        get() = p.getLong("lastcheck", 0L)
+        set(v) = p.edit().putLong("lastcheck", v).apply()
+
+    var lastKind: Kind
+        get() = runCatching { Kind.valueOf(p.getString("lastkind", "AUDIO")!!) }.getOrDefault(Kind.AUDIO)
+        set(v) = p.edit().putString("lastkind", v.name).apply()
+
+    var lastKey: String
+        get() = p.getString("lastkey", "320")!!
+        set(v) = p.edit().putString("lastkey", v).apply()
+
+    var hapticsOn: Boolean
+        get() = p.getBoolean("haptics", true)
+        set(v) = p.edit().putBoolean("haptics", v).apply()
+}
+
+/** Single source of truth for the queue and the archive. */
+object Store {
+    private val ids = AtomicLong(System.currentTimeMillis())
+    fun nextId() = ids.incrementAndGet()
+
+    private val _jobs = MutableStateFlow<List<Job>>(emptyList())
+    val jobs: StateFlow<List<Job>> = _jobs.asStateFlow()
+
+    private val _saved = MutableStateFlow<List<Saved>>(emptyList())
+    val saved: StateFlow<List<Saved>> = _saved.asStateFlow()
+
+    /** yt-dlp version string, null while the engine boots. */
+    val engineVersion = MutableStateFlow<String?>(null)
+    val engineReady = MutableStateFlow(false)
+    val engineError = MutableStateFlow<String?>(null)
+    val updating = MutableStateFlow(false)
+
+    private var file: File? = null
+
+    fun load(ctx: Context) {
+        val f = File(ctx.filesDir, "archive.json")
+        file = f
+        if (f.exists()) _saved.value = Saved.listFromJson(f.readText())
+    }
+
+    private fun persist() {
+        val f = file ?: return
+        val a = JSONArray()
+        _saved.value.forEach { a.put(it.toJson()) }
+        runCatching { f.writeText(a.toString()) }
+    }
+
+    fun add(job: Job) = _jobs.update { it + job }
+
+    fun edit(id: Long, fn: (Job) -> Job) = _jobs.update { list -> list.map { if (it.id == id) fn(it) else it } }
+
+    fun job(id: Long): Job? = _jobs.value.firstOrNull { it.id == id }
+
+    fun remove(id: Long) = _jobs.update { list -> list.filterNot { it.id == id } }
+
+    fun archive(items: List<Saved>) {
+        _saved.update { (items + it).take(500) }
+        persist()
+    }
+
+    fun forget(id: Long) {
+        _saved.update { list -> list.filterNot { it.id == id } }
+        persist()
+    }
+}

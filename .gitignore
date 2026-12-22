@@ -1,0 +1,5 @@
+.gradle/
+build/
+local.properties
+.idea/
+app/src/main/res/font/*.ttf
