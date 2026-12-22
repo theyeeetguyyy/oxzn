@@ -411,14 +411,13 @@ private fun UpdateRow() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val up by com.oxzn.app.play.AppUpdate.state.collectAsState()
-    val S = com.oxzn.app.play.AppUpdate.State
     val (line, btn) = when (val u = up) {
-        is S.Checking -> "checking GitHub…" to ""
-        is S.UpToDate -> "you're on the newest version" to "CHECK"
-        is S.Available -> "${u.tag} is out" to "GET IT"
-        is S.Downloading -> "downloading ${u.tag} · ${(u.frac * 100).toInt()}%" to ""
-        is S.Ready -> "${u.tag} downloaded" to "INSTALL"
-        is S.Failed -> u.why to "TRY AGAIN"
+        is com.oxzn.app.play.AppUpdate.State.Checking -> "checking GitHub…" to ""
+        is com.oxzn.app.play.AppUpdate.State.UpToDate -> "you're on the newest version" to "CHECK"
+        is com.oxzn.app.play.AppUpdate.State.Available -> "${u.tag} is out" to "GET IT"
+        is com.oxzn.app.play.AppUpdate.State.Downloading -> "downloading ${u.tag} · ${(u.frac * 100).toInt()}%" to ""
+        is com.oxzn.app.play.AppUpdate.State.Ready -> "${u.tag} downloaded" to "INSTALL"
+        is com.oxzn.app.play.AppUpdate.State.Failed -> u.why to "TRY AGAIN"
         else -> "oxzn checks GitHub for new versions when it opens" to "CHECK"
     }
     Row(
@@ -433,8 +432,8 @@ private fun UpdateRow() {
             btn, style = display(16.sp, Ox.Acid, w = 900),
             modifier = Modifier.background(Ox.Ink).clickable {
                 when (val u = up) {
-                    is S.Available -> scope.launch { com.oxzn.app.play.AppUpdate.download(ctx, u) }
-                    is S.Ready -> com.oxzn.app.play.AppUpdate.install(ctx, u.file)
+                    is com.oxzn.app.play.AppUpdate.State.Available -> scope.launch { com.oxzn.app.play.AppUpdate.download(ctx, u) }
+                    is com.oxzn.app.play.AppUpdate.State.Ready -> com.oxzn.app.play.AppUpdate.install(ctx, u.file)
                     else -> scope.launch { com.oxzn.app.play.AppUpdate.check(ctx) }
                 }
             }.padding(horizontal = 8.dp, vertical = 5.dp),
