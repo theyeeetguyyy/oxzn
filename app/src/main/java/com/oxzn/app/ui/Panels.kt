@@ -89,7 +89,7 @@ fun ArchiveScreen(vm: OxVm, items: List<Saved>) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
-                    BasicText("ARCHIVE", style = display(46.sp, Ox.Ink, w = 900, track = (-0.05).em))
+                    FitText("ARCHIVE", display(46.sp, Ox.Ink, w = 900, track = (-0.05).em), fill = 0.98f, maxSp = 64f)
                     BasicText(
                         "${items.size} THINGS · SAVED TO ${Saver.folderLabel(ctx, vm.folder).uppercase()}",
                         style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)),
@@ -228,7 +228,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
         ) {
             Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
-                    BasicText("KNOBS", style = display(46.sp, Ox.Ink, w = 900, track = (-0.05).em))
+                    FitText("KNOBS", display(46.sp, Ox.Ink, w = 900, track = (-0.05).em), fill = 0.75f, maxSp = 64f)
                     BasicText("everything here sticks.", style = serif(22.sp, Ox.Ink))
                 }
                 BasicText("✕", style = display(26.sp, Ox.Ink), modifier = Modifier.clickable { vm.settingsOpen = false }.padding(6.dp))

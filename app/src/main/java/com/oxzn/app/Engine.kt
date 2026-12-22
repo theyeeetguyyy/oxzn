@@ -18,12 +18,17 @@ object Engine {
         try {
             yt.init(ctx)
             FFmpeg.getInstance().init(ctx)
-            Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: "?"
             Store.engineReady.value = true
+            Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: cliVersion()
         } catch (t: Throwable) {
             Store.engineError.value = t.message ?: t.javaClass.simpleName
         }
     }
+
+    private fun cliVersion(): String = runCatching {
+        val r = YoutubeDLRequest(emptyList<String>()).apply { addOption("--version") }
+        yt.execute(r, "ver-${System.nanoTime()}").out.trim().lines().last().trim()
+    }.getOrNull()?.ifBlank { null } ?: "?"
 
     /** Returns a status line for the user. */
     suspend fun update(ctx: Context, nightly: Boolean): String = withContext(Dispatchers.IO) {
@@ -31,7 +36,7 @@ object Engine {
         try {
             val ch = if (nightly) YoutubeDL.UpdateChannel.NIGHTLY else YoutubeDL.UpdateChannel.STABLE
             val st = yt.updateYoutubeDL(ctx, ch)
-            Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: Store.engineVersion.value
+            Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: cliVersion()
             Prefs(ctx).lastUpdateCheck = System.currentTimeMillis()
             when (st) {
                 YoutubeDL.UpdateStatus.DONE -> "updated to ${Store.engineVersion.value}"
@@ -78,9 +83,9 @@ object Engine {
         val audio = mutableListOf<Slot>()
         listOf(320, 256, 192, 128).forEach { k ->
             val sz = if (duration > 0 && !isList) k * 1000L / 8 * duration else null
-            audio += Slot(Kind.AUDIO, "$k", "$k", "KBPS MP3", sz)
+            audio += Slot(Kind.AUDIO, "$k", "$k", "KBPS", sz)
         }
-        audio += Slot(Kind.AUDIO, "orig", "RAW", "NO RE-ENCODE", if (isList) null else bestAudioBytes)
+        audio += Slot(Kind.AUDIO, "orig", "RAW", "ORIGINAL", if (isList) null else bestAudioBytes)
 
         val video = mutableListOf<Slot>()
         if (!isAudioSite) {

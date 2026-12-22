@@ -31,7 +31,7 @@ cp shots/ui.xml shots/02-idle.xml
 adb shell am start -a android.intent.action.SEND -t text/plain \
   --es android.intent.extra.TEXT "'listen to this https://soundcloud.com/forss/flickermood'" -n $PKG/.MainActivity
 sleep 4; shot 03-probing
-for i in $(seq 1 40); do has "KBPS MP3" && break; has "NOPE" && break; sleep 3; done
+for i in $(seq 1 40); do has 'text="KBPS"' && break; has "NOPE" && break; sleep 3; done
 sleep 2; shot 04-deck-soundcloud
 cp shots/ui.xml shots/04-deck.xml
 tap_text "320"
@@ -44,6 +44,26 @@ for i in $(seq 1 60); do
 done
 sleep 3; shot 07-done
 adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
+
+# --- same track again, this time by dragging the card onto RAW
+adb shell am start -a android.intent.action.SEND -t text/plain \
+  --es android.intent.extra.TEXT "https://soundcloud.com/forss/flickermood" -n $PKG/.MainActivity
+for i in $(seq 1 40); do has "RAW" && break; has "NOPE" && break; sleep 3; done
+sleep 2; dump
+from=$(center "SOUNDCLOUD"); to=$(center "RAW")
+echo "drag $from -> $to"
+if [ -n "$from" ] && [ -n "$to" ]; then
+  set -- $from; fx=$(( $1 + 60 )); fy=$(( $2 + 60 ))
+  set -- $to
+  adb shell input swipe $fx $fy $1 $2 1500
+  sleep 3; shot 07b-dragged
+  for i in $(seq 1 50); do
+    n=$(adb shell ls /sdcard/Download/oxzn 2>/dev/null | grep -c -v -i '\.mp3')
+    [ "$n" -gt 0 ] && break
+    sleep 3
+  done
+  sleep 3; shot 07c-raw-done
+fi
 
 tap_text "ARCHIVE ↗"
 sleep 2; shot 08-archive
