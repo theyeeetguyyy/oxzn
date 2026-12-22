@@ -304,7 +304,6 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                                 val d = end - down.position
                                 if (kotlin.math.abs(d.x) > kotlin.math.abs(d.y)) {
                                     if (d.x < 0) { Hub.next(ctx); pop(end, "NEXT →") } else { Hub.prev(ctx); pop(end, "← BACK") }
-                                    Sfx.play("whoosh", 0.8f)
                                 } else {
                                     vm.pickViz(vm.vizIndex + if (d.y < 0) 1 else -1)
                                     Sfx.play("chip")
@@ -551,8 +550,8 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                     if (Hub.now.value == null && tracks.isNotEmpty()) Hub.play(ctx, tracks, 0) else Hub.toggle(ctx)
                     Sfx.play("tap", 0.6f)
                 }
-                Sticker("◀◀", Color.White, Color.Black, 2f) { Hub.prev(ctx); Sfx.play("chip") }
-                Sticker("▶▶", Color.White, Color.Black, -2f) { Hub.next(ctx); Sfx.play("chip") }
+                Sticker("◀◀", Color.White, Color.Black, 2f) { Hub.prev(ctx) }
+                Sticker("▶▶", Color.White, Color.Black, -2f) { Hub.next(ctx) }
                 Sticker("+ GRAB", Ox.Acid, Color.Black, 3f) { vm.grabOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker("CRATE ↑ ${tracks.size}", Ox.Bone, Color.Black, -4f) { vm.crateOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker(if (shuffle) "SHUFFLE ■" else "SHUFFLE □", if (shuffle) ink.vivid else Color.Black, if (shuffle) Color.Black else Color.White, 3f) { Hub.setShuffle(ctx, !shuffle); Sfx.play(if (shuffle) "off" else "on") }

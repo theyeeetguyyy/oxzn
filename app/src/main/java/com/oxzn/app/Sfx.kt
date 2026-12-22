@@ -72,10 +72,13 @@ object Sfx {
     /** Respects the in-app switch and the phone's silent / vibrate mode. */
     fun play(name: String, vol: Float = 1f, rate: Float = 1f) {
         if (!enabled) return
+        if (name == "whoosh") return  // retired: too loud and annoying
         if (audio?.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
         val p = pool ?: return
         val id = ids[name] ?: return
-        p.play(id, vol, vol, 1, 0, rate.coerceIn(0.5f, 2f))
+        // quiet by design: UI sounds sit far under the music, quieter still while a song plays
+        val v = vol * (if (com.oxzn.app.play.Hub.playing.value) 0.12f else 0.3f)
+        p.play(id, v, v, 1, 0, rate.coerceIn(0.5f, 2f))
     }
 
     /** Slot hover: position in the column picks the note; video sits a fifth higher. */
