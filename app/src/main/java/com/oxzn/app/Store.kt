@@ -82,6 +82,9 @@ class Prefs(ctx: Context) {
         get() = p.getBoolean("strip", true)
         set(v) = p.edit().putBoolean("strip", v).apply()
 
+    var liveCardText: Boolean
+        get() = p.getBoolean("liveCardText", true)
+        set(v) = p.edit().putBoolean("liveCardText", v).apply()
     var liveArt: Boolean
         get() = p.getBoolean("liveart", true)
         set(v) = p.edit().putBoolean("liveart", v).apply()

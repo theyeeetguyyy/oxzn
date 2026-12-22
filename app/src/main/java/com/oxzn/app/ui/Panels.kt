@@ -257,6 +257,21 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
                 sound = it; prefs.sound = it; com.oxzn.app.Sfx.enabled = it
             }
             Toggle("REDUCE FLASHING", "softer beat hits, no strobing, slower visuals. on for photosensitive eyes", vm.calm) { vm.useCalm(it) }
+            val notifOn = remember { androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled() }
+            if (!notifOn) {
+                BasicText(
+                    "NOTIFICATIONS ARE OFF FOR OXZN, SO THE LIVE STRIP CAN'T SHOW. TAP TO ALLOW THEM →",
+                    style = mono(10.sp, Color.White, w = 800),
+                    modifier = Modifier.fillMaxWidth().background(Ox.Flare).clickable {
+                        runCatching {
+                            ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    }.padding(14.dp),
+                )
+            }
+            var cardText by remember { mutableStateOf(prefs.liveCardText) }
+            Toggle("LIVE CARD TEXT", "the artist line on the phone's media card turns into a moving six-band meter", cardText) { cardText = it; prefs.liveCardText = it }
             Toggle("LIVE NOTIFICATION STRIP", "a moving visual strip with controls in your notification shade while music plays", strip) { strip = it; prefs.liveStrip = it }
             Toggle("FIND LYRICS ONLINE", "when a song has no .lrc file, ask LRCLIB once for synced lyrics and keep them for offline", vm.lyricsOnline) { vm.useLyricsOnline(it) }
             Row(
@@ -275,7 +290,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
                 BasicText("SET ↗", style = display(16.sp, Ox.Acid, w = 900), modifier = Modifier.background(Ox.Ink).padding(horizontal = 8.dp, vertical = 5.dp))
             }
             BasicText("WIDGET: long-press your home screen → widgets → oxzn", style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)), modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            Toggle("LIVE LOCK-SCREEN ART", "swaps the media card's artwork for a fresh generated poster every few seconds", liveArt) { liveArt = it; prefs.liveArt = it }
+            Toggle("LIVE MEDIA CARD", "the phone's own media player card gets a new picture drawn from the music about every second, in eight rotating looks", liveArt) { liveArt = it; prefs.liveArt = it }
             Toggle("SHARE = INSTANT", "share a link to oxzn and it downloads with your last pick, no screens", instant) { instant = it; prefs.instantShare = it }
 
             Spacer(Modifier.height(18.dp))

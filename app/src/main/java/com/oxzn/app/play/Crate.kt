@@ -44,6 +44,14 @@ data class Track(
             o.optLong("dur"), o.optLong("size"), o.optLong("mod"), o.optString("cover").ifBlank { null },
             o.optJSONArray("pal")?.let { a -> (0 until a.length()).map { a.optInt(it) } } ?: DEFAULT_PAL,
         )
+        /** "Artist - Song (Official Video)" -> ("Song", "Artist") when the file has no artist tag */
+        fun split(title: String, artist: String): Pair<String, String> {
+            var t = title; var a = artist
+            if ((a.isBlank() || a.equals("unknown", true) || a == "oxzn") && " - " in t) { a = t.substringBefore(" - ").trim(); t = t.substringAfter(" - ").trim() }
+            t = t.replace(Regex("""\s*[(\[][^)\]]*(official|video|audio|lyric|visuali[sz]er|hd|4k|mv)[^)\]]*[)\]]""", RegexOption.IGNORE_CASE), "").trim()
+            a = a.removeSuffix(" - Topic").trim()
+            return t.ifBlank { title } to a
+        }
         val DEFAULT_PAL = listOf(0xFFCCFF00.toInt(), 0xFF141416.toInt(), 0xFFEDE9E0.toInt())
     }
 }

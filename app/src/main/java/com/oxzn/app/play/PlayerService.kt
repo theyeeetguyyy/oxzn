@@ -49,9 +49,9 @@ class PlayerService : MediaSessionService() {
 
     private var session: MediaSession? = null
     private lateinit var player: ExoPlayer
+    private lateinit var live: LivePlayer
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var prefs: Prefs
-    private var liveArtBroken = false
 
     override fun onCreate() {
         super.onCreate()
@@ -77,7 +77,8 @@ class PlayerService : MediaSessionService() {
             Intent(this, MainActivity::class.java).setAction("com.oxzn.app.PLAYER").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, player).setSessionActivity(open).build()
+        live = LivePlayer(player)
+        session = MediaSession.Builder(this, live).setSessionActivity(open).build()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CH_STRIP, "Live visual strip", NotificationManager.IMPORTANCE_LOW).apply {
                 setShowBadge(false); setSound(null, null); enableVibration(false)
@@ -152,7 +153,7 @@ class PlayerService : MediaSessionService() {
     /** The live strip: a CPU-drawn generative frame pushed ~2.5x a second. */
     private suspend fun stripLoop() {
         val frame = Pulse.Frame()
-        val bmp = Bitmap.createBitmap(560, 168, Bitmap.Config.RGB_565)
+        val bmp = Bitmap.createBitmap(640, 200, Bitmap.Config.ARGB_8888)
         val t0 = System.nanoTime()
         var shown = false
         var lastLog = 0L
@@ -177,7 +178,7 @@ class PlayerService : MediaSessionService() {
                 val artist = player.mediaMetadata.artist?.toString() ?: ""
                 withContext(Dispatchers.Default) {
                     Pulse.analyze(frame, playing, calm)
-                    Art.strip(bmp, frame, pal, t, Art.cover(cover), calm)
+                    CardArt.render(bmp, frame, pal, t, Art.cover(cover), title, (t / 6f).toInt() + 3, calm)
                 }
                 if (wantStrip) postStrip(bmp, title, artist, playing) else if (shown) cancelStrip()
                 OxWidget.push(this@PlayerService, nowWidgets!!, bmp, title, artist, playing)
@@ -288,38 +289,57 @@ class PlayerService : MediaSessionService() {
      * Android draws the media card itself, so the closest we can get to live
      * visuals there is to swap its artwork for a freshly generated poster.
      */
+    /**
+     * The system media card: Android draws it, we can only hand it a picture.
+     * So we render a new frame from the live audio about once a second (faster on loud
+     * passages) and swap it in through [LivePlayer], which never touches playback.
+     */
     private suspend fun artLoop() {
         val frame = Pulse.Frame()
-        var seed = 0
+        val bmp = Bitmap.createBitmap(CardArt.W, CardArt.H, Bitmap.Config.ARGB_8888)
+        val t0 = System.nanoTime()
+        var look = 0
+        var lookSince = System.nanoTime()
+        var lastKicks = 0
+        var wasOn = false
+        var pushes = 0
         while (scope.isActive) {
-            delay(9000)
-            if (!prefs.liveArt || liveArtBroken || !player.isPlaying) continue
-            val idx = player.currentMediaItemIndex
-            val item = player.currentMediaItem ?: continue
-            val ex = item.mediaMetadata.extras ?: continue
-            val track = Track(
-                uri = item.mediaId, name = "", title = ex.getString("title") ?: "", artist = "",
-                durationMs = 0, size = 0, modified = 0, cover = ex.getString("cover"),
-                pal = ex.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL,
-            )
-            val bytes = withContext(Dispatchers.Default) {
-                Pulse.analyze(frame, true, prefs.calm)
-                Art.jpeg(Art.poster(track, frame, seed++))
-            }
-            if (player.currentMediaItemIndex != idx || player.currentMediaItem?.mediaId != item.mediaId) continue
-            val before = player.currentPosition
-            val md = item.mediaMetadata.buildUpon().setArtworkData(bytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER).build()
-            runCatching { player.replaceMediaItem(idx, item.buildUpon().setMediaMetadata(md).build()) }
-            delay(400)
-            val wasPlaying = player.playWhenReady
-            delay(1600)
-            // If swapping the item made playback stutter or stop on this phone, undo the harm and stop doing it.
-            if (player.playbackState == Player.STATE_BUFFERING || player.currentPosition + 200 < before || (wasPlaying && !player.isPlaying)) {
-                liveArtBroken = true
-                android.util.Log.w("oxzn", "live artwork disabled: replacing the item interrupted playback")
-            } else {
-                android.util.Log.i("oxzn", "live artwork swapped at ${player.currentPosition}ms")
+            try {
+                val on = prefs.liveArt && player.isPlaying && player.mediaItemCount > 0
+                if (!on) {
+                    if (wasOn) { live.clear(); live.push(null, null); live.clear(); wasOn = false }
+                    delay(700); continue
+                }
+                wasOn = true
+                val t = (System.nanoTime() - t0) / 1e9f
+                val ex = player.currentMediaItem?.mediaMetadata?.extras
+                val pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL
+                val cover = Art.cover(ex?.getString("cover"))
+                val md = player.mediaMetadata
+                val title = md.title?.toString() ?: "oxzn"
+                val artist = md.artist?.toString() ?: ""
+                val calm = prefs.calm
+                val bytes = withContext(Dispatchers.Default) {
+                    Pulse.analyze(frame, true, calm)
+                    // change look every ~8s, or on every 16th kick when the beat is strong
+                    val now = System.nanoTime()
+                    if (now - lookSince > 8_000_000_000L || (frame.kicks - lastKicks >= 16 && now - lookSince > 4_000_000_000L)) {
+                        look++; lookSince = now; lastKicks = frame.kicks
+                    }
+                    CardArt.render(bmp, frame, pal, t, cover, title, look, calm)
+                    Art.jpeg(bmp, 82)
+                }
+                val sub = if (prefs.liveCardText) "${artist.ifBlank { "oxzn" }}  ${CardArt.textMeter(frame)}" else null
+                live.push(bytes, sub)
+                if (pushes++ % 30 == 0) android.util.Log.i("oxzn", "live card frame #$pushes look=${CardArt.lookName(look)} bytes=${bytes.size}")
+                // louder music, faster frames; Android drops updates that come too fast
+                delay(if (calm) 2200L else (1400L - (frame.energy * 600f).toLong()).coerceIn(800L, 1400L))
+            } catch (c: kotlinx.coroutines.CancellationException) {
+                throw c
+            } catch (e: Throwable) {
+                android.util.Log.w("oxzn", "live card frame failed", e)
+                delay(2000)
             }
         }
-    }
+}
 }

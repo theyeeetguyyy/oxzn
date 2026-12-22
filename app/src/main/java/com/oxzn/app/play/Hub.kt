@@ -56,13 +56,15 @@ object Hub {
         if (c != null) block(c) else { pending += block; connect(ctx) }
     }
 
-    fun item(t: Track): MediaItem = MediaItem.Builder()
+    fun item(t: Track): MediaItem {
+        val (ti, ar) = Track.split(t.title, t.artist)
+        return MediaItem.Builder()
         .setMediaId(t.uri)
         .setUri(t.uri)
         .setMediaMetadata(
             MediaMetadata.Builder()
-                .setTitle(t.title)
-                .setArtist(t.artist.ifBlank { "oxzn" })
+                .setTitle(ti)
+                .setArtist(ar.ifBlank { "oxzn" })
                 .setArtworkUri(t.cover?.let { Uri.fromFile(File(it)) })
                 .setExtras(Bundle().apply {
                     putString("cover", t.cover)
@@ -71,6 +73,7 @@ object Hub {
                 })
                 .build()
         ).build()
+    }
 
     fun play(ctx: Context, list: List<Track>, start: Int) {
         list.forEach { byId[it.uri] = it }

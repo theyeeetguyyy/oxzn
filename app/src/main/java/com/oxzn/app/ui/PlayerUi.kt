@@ -355,10 +355,11 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 LyricLayer(now, pos, vm.lyricsOnline, Modifier.padding(bottom = 12.dp))
             }
             if (now != null) {
-                Tag(now!!.title, ink)
+                val (tTitle, tArtist) = com.oxzn.app.play.Track.split(now!!.title, now!!.artist)
+                Tag(tTitle, ink)
                 Spacer(Modifier.height(6.dp))
                 BasicText(
-                    now!!.artist.ifBlank { "unknown artist" },
+                    tArtist.ifBlank { "unknown artist" },
                     style = serif(26.sp, Color.White),
                     modifier = Modifier.graphicsLayer { rotationZ = -3f },
                 )
