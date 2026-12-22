@@ -86,7 +86,7 @@ fun QueueScreen(vm: OxVm) {
                 Spacer(Modifier.width(6.dp))
                 Chip("✕ CLEAR REST", Ox.Ink) { Hub.clearUpcoming(ctx); Sfx.play("cancel") }
                 Spacer(Modifier.width(6.dp))
-                Chip("◉ SAVE AS PLAYLIST", Ox.Ink, filled = true) { naming = !naming }
+                Chip("◉ SAVE AS PLAYLIST", Ox.Flare, filled = true) { naming = !naming }
             }
             if (naming) {
                 Row(Modifier.padding(16.dp).fillMaxWidth().background(Ox.Ink).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
