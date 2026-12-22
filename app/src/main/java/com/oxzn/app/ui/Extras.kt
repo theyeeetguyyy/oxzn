@@ -205,6 +205,29 @@ fun DeskScreen(vm: OxVm) {
             BasicText("winds the song down like a turntable losing power, then pauses.", style = mono(9.sp, Ox.Dim))
 
             Spacer(Modifier.height(20.dp))
+            BasicText("FEEL IT", style = display(22.sp, Ox.Bone))
+            BasicText("these follow the kick drum, even with the screen off.", style = mono(9.sp, Ox.Dim))
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                Chip(if (Fx.feel) "BUZZ ON KICKS ■" else "BUZZ ON KICKS □", Ox.Acid, filled = Fx.feel) { Fx.feel = !Fx.feel; changed(); Sfx.play(if (Fx.feel) "on" else "off") }
+                Spacer(Modifier.width(6.dp))
+                Chip(if (Fx.torch) "PARTY TORCH ■" else "PARTY TORCH □", Ox.Flare, filled = Fx.torch) {
+                    if (vm.calm) { vm.say("party torch is off while REDUCE FLASHING is on"); Sfx.play("nope") }
+                    else { Fx.torch = !Fx.torch; changed(); Sfx.play(if (Fx.torch) "on" else "off") }
+                }
+            }
+            BasicText("party torch flashes your camera light on every kick. it stays off while REDUCE FLASHING is on.", style = mono(9.sp, Ox.Dim))
+            Spacer(Modifier.height(14.dp))
+            BasicText("FADE BETWEEN SONGS", style = mono(10.sp, Ox.Bone, w = 800))
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                listOf(0, 3, 6, 10).forEach { sec ->
+                    Chip(if (sec == 0) "OFF" else "${sec}s", Ox.Ice, filled = Fx.fade == sec) { Fx.fade = sec; changed(); Sfx.play("chip") }
+                    Spacer(Modifier.width(6.dp))
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
             BasicText("LOOP A → B", style = display(22.sp, Ox.Bone))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Chip(if (la >= 0) "A ${fmtDur(la / 1000)}" else "SET A", Ox.Acid, filled = la >= 0) { Fx.loopA.value = Hub.position(); if (lb in 0..Fx.loopA.value) Fx.loopB.value = -1; Sfx.play("on") }

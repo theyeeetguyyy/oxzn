@@ -21,6 +21,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -137,6 +139,48 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             delay(20_000L + Random.nextLong(15_000L))
             vm.pickViz(Random.nextInt(presetsHere.size))
         }
+    }
+
+    // DROP: when the music slams back in after a quieter stretch, the wall cuts to a new engine on that hit
+    val dropPulse = rememberLivePulse()
+    var calmAvg by remember { mutableFloatStateOf(0.3f) }
+    var lastDrop by remember { mutableLongStateOf(0L) }
+    var dropFlash by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(dropPulse.tick) {
+        val f = dropPulse.f
+        if (f.silent) return@LaunchedEffect
+        calmAvg = calmAvg * 0.995f + f.level * 0.005f
+        val now = System.currentTimeMillis()
+        if (vm.autoViz && f.kick > 0.85f && f.level > calmAvg * 1.9f && f.level > 0.35f && now - lastDrop > 12_000) {
+            lastDrop = now
+            vm.pickViz(Random.nextInt(presetsHere.size))
+            if (!vm.calm) dropFlash = 1f
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+        dropFlash = (dropFlash - 0.04f).coerceAtLeast(0f)
+    }
+
+    // shake the phone: CHAOS
+    val shakeCtx = LocalContext.current
+    androidx.compose.runtime.DisposableEffect(vm.shake) {
+        if (!vm.shake) return@DisposableEffect onDispose { }
+        val sm = shakeCtx.getSystemService(android.hardware.SensorManager::class.java)
+        val acc = sm?.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)
+        var last = 0L
+        val l = object : android.hardware.SensorEventListener {
+            override fun onSensorChanged(e: android.hardware.SensorEvent) {
+                val g = kotlin.math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]) / 9.81f
+                val now = System.currentTimeMillis()
+                if (g > 2.7f && now - last > 1200) {
+                    last = now
+                    vm.pickViz(Random.nextInt(presetsHere.size)); Sfx.play("drop", 0.8f)
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+            }
+            override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
+        }
+        if (acc != null) sm.registerListener(l, acc, android.hardware.SensorManager.SENSOR_DELAY_GAME)
+        onDispose { sm?.unregisterListener(l) }
     }
 
     // little stamps that pop where you tap
@@ -283,6 +327,15 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 }
         )
 
+        if (dropFlash > 0.01f) {
+            Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = dropFlash * 0.55f)))
+            BasicText(
+                "DROP",
+                style = display(120.sp, Color.Black, w = 900),
+                modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = dropFlash; scaleX = 2f - dropFlash; scaleY = scaleX; rotationZ = -8f },
+            )
+        }
+
         // sleep timer: the visuals sink into black along with the sound
         val sleepAt by com.oxzn.app.fx.Fx.sleepAt.collectAsState()
         if (sleepAt > 0) {
@@ -349,7 +402,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             Modifier
                 .align(Alignment.BottomStart)
                 .navigationBarsPadding()
-                .padding(start = 14.dp, end = 14.dp, bottom = (166 + bottomInset).dp)
+                .padding(start = 14.dp, end = 14.dp, bottom = (186 + bottomInset).dp)
         ) {
             if (now != null && vm.lyrics) {
                 LyricLayer(now, pos, vm.lyricsOnline, Modifier.padding(bottom = 12.dp))
@@ -557,17 +610,18 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Fl
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(72.dp)
                 .pointerInput(dur) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { o -> drag = (o.x / size.width).coerceIn(0f, 1f) },
-                        onHorizontalDrag = { ch, _ -> drag = (ch.position.x / size.width).coerceIn(0f, 1f) },
-                        onDragEnd = { drag?.let(onSeek); drag = null },
+                    // any direction counts, so a slightly diagonal grab still seeks
+                    detectDragGestures(
+                        onDragStart = { o -> drag = (o.x / size.width).coerceIn(0f, 1f); Sfx.play("grab", 0.5f) },
+                        onDrag = { ch, _ -> drag = (ch.position.x / size.width).coerceIn(0f, 1f); ch.consume() },
+                        onDragEnd = { drag?.let(onSeek); drag = null; Sfx.play("drop", 0.5f) },
                         onDragCancel = { drag = null },
                     )
                 }
                 .pointerInput(dur) {
-                    androidx.compose.foundation.gestures.detectTapGestures { o -> onSeek((o.x / size.width).coerceIn(0f, 1f)) }
+                    detectTapGestures { o -> onSeek((o.x / size.width).coerceIn(0f, 1f)) }
                 }
         ) {
             lp.tick

@@ -20,6 +20,15 @@ object Fx {
     @Volatile var space = 0f     // a small room / hall
     @Volatile var master = 1f    // used by the sleep timer fade
 
+    /** phone buzzes on every kick */
+    @Volatile var feel = false
+    /** camera light flashes on every kick (party mode) */
+    @Volatile var torch = false
+    /** seconds to fade out the end of a song and fade the next one in (0 = off) */
+    @Volatile var fade = 0
+    /** gain from the song-to-song fade, multiplied with the sleep timer's */
+    @Volatile var fadeGain = 1f
+
     val speed = MutableStateFlow(1f)
     val pitch = MutableStateFlow(1f)
 
@@ -51,6 +60,7 @@ object Fx {
             putBoolean("eqOn", eqOn)
             putFloat("wide", wide); putFloat("orbit", orbit); putFloat("crush", crush); putFloat("space", space)
             putFloat("speed", speed.value); putFloat("pitch", pitch.value)
+            putBoolean("feel", feel); putInt("fade", fade)
         }.apply()
     }
 
@@ -60,6 +70,7 @@ object Fx {
         eqOn = p.getBoolean("eqOn", true)
         wide = p.getFloat("wide", 0f); orbit = p.getFloat("orbit", 0f); crush = p.getFloat("crush", 0f); space = p.getFloat("space", 0f)
         speed.value = p.getFloat("speed", 1f); pitch.value = p.getFloat("pitch", 1f)
+        feel = p.getBoolean("feel", false); fade = p.getInt("fade", 0)
         eqVersion++
     }
 

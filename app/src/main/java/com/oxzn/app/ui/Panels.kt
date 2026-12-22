@@ -256,6 +256,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             Toggle("SOUND", "synthesized clicks, thumps and chimes. quiet when your phone is on silent", sound) {
                 sound = it; prefs.sound = it; com.oxzn.app.Sfx.enabled = it
             }
+            Toggle("SHAKE = CHAOS", "shake the phone to jump to a random visual engine", vm.shake) { vm.useShake(it) }
             Toggle("REDUCE FLASHING", "softer beat hits, no strobing, slower visuals. on for photosensitive eyes", vm.calm) { vm.useCalm(it) }
             val notifOn = remember { androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled() }
             if (!notifOn) {

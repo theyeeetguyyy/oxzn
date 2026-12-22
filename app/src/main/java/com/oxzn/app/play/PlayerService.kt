@@ -113,6 +113,7 @@ class PlayerService : MediaSessionService() {
         })
         scope.launch { stripLoop() }
         scope.launch { deskLoop() }
+        scope.launch { beatLoop() }
         scope.launch { artLoop() }
     }
 
@@ -253,14 +254,60 @@ class PlayerService : MediaSessionService() {
                 if (at > 0) {
                     val left = at - System.currentTimeMillis()
                     // fade the last 30 seconds out
-                    Fx.master = (left / 30_000f).coerceIn(0f, 1f)
+                    Fx.master = (left / 30_000f).coerceIn(0f, 1f) * Fx.fadeGain
                     if (left <= 0) {
                         player.pause(); Fx.sleepAt.value = 0; Fx.sleepTotal.value = 0
                         delay(400); Fx.master = 1f
                     }
-                } else if (Fx.master != 1f) Fx.master = 1f
+                } else Fx.master = Fx.fadeGain
+                // song-to-song fade: ease out the tail, ease the next song in
+                val fadeMs = Fx.fade * 1000L
+                if (fadeMs > 0 && player.isPlaying) {
+                    val d = player.duration
+                    val p = player.currentPosition
+                    Fx.fadeGain = when {
+                        d > fadeMs * 3 && player.hasNextMediaItem() && d - p < fadeMs -> ((d - p) / fadeMs.toFloat()).coerceIn(0.05f, 1f)
+                        p < fadeMs / 2 && player.currentMediaItemIndex > 0 -> (0.05f + p / (fadeMs / 2f)).coerceIn(0.05f, 1f)
+                        else -> 1f
+                    }
+                } else Fx.fadeGain = 1f
             } catch (e: Throwable) { android.util.Log.w("oxzn", "desk loop", e) }
             delay(if (Fx.loopB.value > 0) 40 else 250)
+        }
+    }
+
+    /** Buzz and/or flash the camera light on every kick, while playing. Works with the screen off. */
+    private suspend fun beatLoop() {
+        val Fx = com.oxzn.app.fx.Fx
+        val frame = Pulse.Frame()
+        val vib = if (android.os.Build.VERSION.SDK_INT >= 31) getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+            else @Suppress("DEPRECATION") getSystemService(android.os.Vibrator::class.java)
+        val cam = getSystemService(android.hardware.camera2.CameraManager::class.java)
+        val torchId = runCatching {
+            cam.cameraIdList.firstOrNull { cam.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
+        }.getOrNull()
+        var lastKicks = -1
+        var torchOn = false
+        while (scope.isActive) {
+            val want = (Fx.feel || (Fx.torch && !prefs.calm)) && player.isPlaying
+            if (!want) {
+                if (torchOn && torchId != null) { runCatching { cam.setTorchMode(torchId, false) }; torchOn = false }
+                lastKicks = -1
+                delay(500); continue
+            }
+            withContext(Dispatchers.Default) { Pulse.analyze(frame, true, false) }
+            if (lastKicks >= 0 && frame.kicks > lastKicks) {
+                val strength = frame.kick.coerceIn(0.3f, 1f)
+                if (Fx.feel && vib != null) runCatching {
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(28L, (strength * 255).toInt().coerceIn(40, 255)))
+                }
+                if (Fx.torch && !prefs.calm && torchId != null) {
+                    runCatching { cam.setTorchMode(torchId, true) }; torchOn = true
+                    scope.launch { delay(70); runCatching { cam.setTorchMode(torchId, false) }; torchOn = false }
+                }
+            }
+            lastKicks = frame.kicks
+            delay(16)
         }
     }
 
