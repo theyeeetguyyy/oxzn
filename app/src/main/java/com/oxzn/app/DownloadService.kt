@@ -117,7 +117,8 @@ class DownloadService : Service() {
                 cur = Store.job(id) ?: return
             }
             val req = Engine.buildRequest(cur, work, prefs)
-            YoutubeDL.getInstance().execute(req, id.toString(), false) { p, eta, line ->
+            if (Store.updating.value) Store.edit(id) { it.copy(phase = "engine updating") }
+            Engine.using { YoutubeDL.getInstance().execute(req, id.toString(), false) { p, eta, line ->
                 Store.edit(id) { j ->
                     j.copy(
                         progress = if (p >= 0f) (p / 100f).coerceIn(0f, 1f) else j.progress,
@@ -126,7 +127,7 @@ class DownloadService : Service() {
                     )
                 }
                 Store.job(id)?.let { j -> noteProgress(j) }
-            }
+            } }
             if (Store.job(id)?.state == JobState.CANCELED) throw YoutubeDL.CanceledException()
             val junk = setOf("jpg", "jpeg", "png", "webp", "part", "ytdl", "json", "temp", "vtt", "srt")
             val files = work.walkTopDown()
@@ -150,6 +151,7 @@ class DownloadService : Service() {
             delay(700)
             Store.remove(id)
         } catch (t: Throwable) {
+            android.util.Log.w("oxzn", "job $id failed", t)
             if (Store.job(id)?.state == JobState.CANCELED) {
                 delay(700); Store.remove(id)
             } else {
@@ -162,7 +164,7 @@ class DownloadService : Service() {
 
     private fun clean(msg: String?): String {
         if (msg.isNullOrBlank()) return "something broke"
-        val err = msg.lines().lastOrNull { it.contains("ERROR", true) } ?: msg.lines().last { it.isNotBlank() }
+        val err = msg.lines().lastOrNull { it.contains("ERROR", true) } ?: msg.lines().lastOrNull { it.isNotBlank() } ?: msg
         return err.substringAfter("ERROR:").trim().take(160)
     }
 

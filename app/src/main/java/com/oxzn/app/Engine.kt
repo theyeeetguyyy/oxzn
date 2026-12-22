@@ -5,6 +5,7 @@ import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -13,6 +14,34 @@ import java.io.File
 /** Thin layer over yt-dlp (via youtubedl-android). */
 object Engine {
     private val yt get() = YoutubeDL.getInstance()
+
+    // Probes and downloads are "readers"; a yt-dlp update is the single "writer".
+    // An update waits for running work to finish, and new work waits for the update,
+    // so yt-dlp is never swapped out from under a running process.
+    private val gate = kotlinx.coroutines.sync.Mutex()
+    private val readers = java.util.concurrent.atomic.AtomicInteger(0)
+    private val idle = kotlinx.coroutines.flow.MutableStateFlow(true)
+
+    suspend fun <T> using(block: suspend () -> T): T {
+        gate.lock()
+        readers.incrementAndGet(); idle.value = false
+        gate.unlock()
+        try {
+            return block()
+        } finally {
+            if (readers.decrementAndGet() == 0) idle.value = true
+        }
+    }
+
+    private suspend fun <T> exclusive(block: suspend () -> T): T {
+        gate.lock()
+        try {
+            idle.first { it }
+            return block()
+        } finally {
+            gate.unlock()
+        }
+    }
 
     suspend fun boot(ctx: Context) = withContext(Dispatchers.IO) {
         try {
@@ -33,7 +62,7 @@ object Engine {
     /** Returns a status line for the user. */
     suspend fun update(ctx: Context, nightly: Boolean): String = withContext(Dispatchers.IO) {
         Store.updating.value = true
-        try {
+        try { exclusive {
             val ch = if (nightly) YoutubeDL.UpdateChannel.NIGHTLY else YoutubeDL.UpdateChannel.STABLE
             val st = yt.updateYoutubeDL(ctx, ch)
             Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: cliVersion()
@@ -43,7 +72,7 @@ object Engine {
                 YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE -> "already fresh"
                 else -> "done"
             }
-        } catch (t: Throwable) {
+        } } catch (t: Throwable) {
             "update failed: ${t.message?.take(80)}"
         } finally {
             Store.updating.value = false
@@ -59,7 +88,7 @@ object Engine {
             addOption("--no-warnings")
             if (!pureList) addOption("--no-playlist")
         }
-        val res = yt.execute(req, "probe-${System.nanoTime()}")
+        val res = using { yt.execute(req, "probe-${System.nanoTime()}") }
         parse(url, JSONObject(res.out.trim().lines().last { it.startsWith("{") }), playlistUrl)
     }
 

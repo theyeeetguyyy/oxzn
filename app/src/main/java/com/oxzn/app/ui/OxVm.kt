@@ -88,8 +88,10 @@ class OxVm(app: Application) : AndroidViewModel(app) {
             } catch (c: kotlinx.coroutines.CancellationException) {
                 throw c
             } catch (t: Throwable) {
+                android.util.Log.w("oxzn", "probe failed: $url", t)
                 val raw = t.message ?: "couldn't read that link"
-                val line = raw.lines().lastOrNull { it.contains("ERROR") }?.substringAfter("ERROR:")?.trim() ?: raw.lines().first()
+                val line = raw.lines().lastOrNull { it.contains("ERROR") }?.substringAfter("ERROR:")?.trim()
+                    ?: raw.lines().lastOrNull { it.isNotBlank() }?.trim() ?: raw
                 val friendly = when {
                     line.contains("confirm you", true) && line.contains("bot", true) ->
                         "YouTube wants proof you're human on this network. Flip between Wi-Fi and mobile data, then try again."
