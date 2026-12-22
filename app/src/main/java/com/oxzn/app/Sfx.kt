@@ -26,7 +26,7 @@ object Sfx {
     private const val SR = 44100
     private const val VERSION = 3
     private var pool: SoundPool? = null
-    private val ids = HashMap<String, Int>()
+    private val ids = java.util.concurrent.ConcurrentHashMap<String, Int>()
     @Volatile var enabled = true
     private var audio: AudioManager? = null
 
@@ -56,6 +56,14 @@ object Sfx {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build()
                 ).build()
+            // A cold device can time out decoding the first file; retry any that fail.
+            val retried = HashSet<String>()
+            p.setOnLoadCompleteListener { sp, sampleId, status ->
+                if (status != 0) {
+                    val name = ids.entries.firstOrNull { it.value == sampleId }?.key ?: return@setOnLoadCompleteListener
+                    if (retried.add(name)) ids[name] = sp.load(File(dir, "$name.wav").absolutePath, 1)
+                }
+            }
             for (name in sounds.keys) ids[name] = p.load(File(dir, "$name.wav").absolutePath, 1)
             pool = p
         }
