@@ -26,6 +26,8 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -273,7 +275,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
 
         // gestures: tap = play/pause, double tap = chaos, swipe ← → = tracks, swipe ↑ ↓ = engines, hold = scrub ring
-        val navPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(LocalDensity.current)
+        val navPx = WindowInsets.navigationBars.getBottom(LocalDensity.current)
         Box(
             Modifier
                 .fillMaxSize()
