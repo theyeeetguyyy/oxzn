@@ -191,8 +191,9 @@ fun OxRoot(vm: OxVm) {
     var folderCard by remember { mutableStateOf(!vm.prefs.folderAsked && vm.folder == null) }
     LaunchedEffect(vm.folder) { if (vm.folder != null) folderCard = false }
 
-    BackHandler(enabled = vm.digOpen || vm.tunerOpen || vm.gesturesOpen || vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
+    BackHandler(enabled = vm.skyOpen || vm.digOpen || vm.tunerOpen || vm.gesturesOpen || vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
         when {
+            vm.skyOpen -> vm.skyOpen = false
             vm.digOpen -> vm.digOpen = false
             vm.tunerOpen -> { com.oxzn.app.fx.Fx.radio = 0f; vm.tunerOpen = false }
             vm.gesturesOpen -> vm.gesturesOpen = false
@@ -359,6 +360,11 @@ fun OxRoot(vm: OxVm) {
             visible = vm.crateOpen,
             enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
         ) { Entrance(Way.DROP) { CrateScreen(vm) } }
+
+        AnimatedVisibility(
+            visible = vm.skyOpen,
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
+        ) { Entrance(Way.LENS) { SkyMapScreen(vm) } }
 
         AnimatedVisibility(
             visible = vm.digOpen,

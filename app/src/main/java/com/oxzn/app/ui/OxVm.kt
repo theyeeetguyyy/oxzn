@@ -85,6 +85,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var gesturesOpen by mutableStateOf(false)
     var tunerOpen by mutableStateOf(false)
     var digOpen by mutableStateOf(false)
+    var skyOpen by mutableStateOf(false)
     var lovedViz by mutableStateOf(prefs.lovedViz); private set
     fun toggleLoved(id: Int) { lovedViz = if (id in lovedViz) lovedViz - id else lovedViz + id; prefs.lovedViz = lovedViz }
     var lovedOnly by mutableStateOf(prefs.lovedOnly); private set

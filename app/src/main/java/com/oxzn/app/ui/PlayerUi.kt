@@ -1133,6 +1133,8 @@ fun CrateScreen(vm: OxVm) {
                 Spacer(Modifier.width(6.dp))
                 Chip("⧉ DIG", Ox.Flare, filled = true) { vm.crateOpen = false; vm.digOpen = true }
                 Spacer(Modifier.width(6.dp))
+                Chip("✶ SKY MAP", Ox.Ice) { vm.crateOpen = false; vm.skyOpen = true }
+                Spacer(Modifier.width(6.dp))
                 Chip("◉ TUNER", Ox.Flare) { vm.crateOpen = false; vm.tunerOpen = true }
                 Spacer(Modifier.width(6.dp))
                 Chip("▶ BEST PARTS REEL", Ox.Ice) {

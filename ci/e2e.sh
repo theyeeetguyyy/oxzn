@@ -130,6 +130,10 @@ tap_text "CRATE"; sleep 2
 tap_text "◉ TUNER"; sleep 3; shot 35-tuner
 adb shell input swipe $((SW/5)) $((SH*3/4)) $((SW*4/5)) $((SH*3/4)) 900; sleep 3; shot 35b-tuner-turned
 adb shell input keyevent KEYCODE_BACK; sleep 1
+tap_text "CRATE"; sleep 2
+tap_text "✶ SKY MAP"; sleep 3; shot 36-sky
+adb shell input tap $((SW/2)) $((SH/2)); sleep 3; shot 36b-sky-touched
+adb shell input keyevent KEYCODE_BACK; sleep 1
 # grab overlay + archive still reachable
 tap_text "+ GRAB"; sleep 2; shot 28-grab
 tap_text "ARCHIVE ↗"; sleep 2; shot 08-archive
