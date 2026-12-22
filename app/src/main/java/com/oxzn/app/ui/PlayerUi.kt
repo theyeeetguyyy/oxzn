@@ -1111,6 +1111,8 @@ fun CrateScreen(vm: OxVm) {
                     if (tracks.isNotEmpty()) { val l = tracks.shuffled(); Hub.play(ctx, l, 0); vm.crateOpen = false }
                 }
                 Spacer(Modifier.width(6.dp))
+                Chip("⧉ DIG", Ox.Flare, filled = true) { vm.crateOpen = false; vm.digOpen = true }
+                Spacer(Modifier.width(6.dp))
                 Chip("◉ TUNER", Ox.Flare) { vm.crateOpen = false; vm.tunerOpen = true }
                 Spacer(Modifier.width(6.dp))
                 Chip("▶ BEST PARTS REEL", Ox.Ice) {
@@ -1516,7 +1518,13 @@ private fun GestureSheet(vm: OxVm) {
             BasicText("all of these work anywhere on the visual, above the buttons. tap anywhere to close.", style = mono(9.sp, Ox.Dim))
             Spacer(Modifier.height(14.dp))
             rows.forEachIndexed { i, (g, what) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                // dealt onto the table one by one, each landing a little crooked
+                val deal = remember { Animatable(0f) }
+                LaunchedEffect(Unit) { delay(i * 45L); deal.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 320f)) }
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).graphicsLayer {
+                    translationX = (1f - deal.value) * (if (i % 2 == 0) -900f else 900f)
+                    rotationZ = (1f - deal.value) * (if (i % 2 == 0) -25f else 25f)
+                }, verticalAlignment = Alignment.CenterVertically) {
                     BasicText(
                         g,
                         style = mono(10.sp, Color.Black, w = 800),

@@ -191,8 +191,9 @@ fun OxRoot(vm: OxVm) {
     var folderCard by remember { mutableStateOf(!vm.prefs.folderAsked && vm.folder == null) }
     LaunchedEffect(vm.folder) { if (vm.folder != null) folderCard = false }
 
-    BackHandler(enabled = vm.tunerOpen || vm.gesturesOpen || vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
+    BackHandler(enabled = vm.digOpen || vm.tunerOpen || vm.gesturesOpen || vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
         when {
+            vm.digOpen -> vm.digOpen = false
             vm.tunerOpen -> { com.oxzn.app.fx.Fx.radio = 0f; vm.tunerOpen = false }
             vm.gesturesOpen -> vm.gesturesOpen = false
             vm.typing -> vm.typing = false
@@ -356,39 +357,38 @@ fun OxRoot(vm: OxVm) {
 
         AnimatedVisibility(
             visible = vm.crateOpen,
-            enter = slideInVertically(spring(dampingRatio = 0.82f, stiffness = 420f)) { it },
-            exit = slideOutVertically(tween(240)) { it },
-        ) { CrateScreen(vm) }
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
+        ) { Entrance(Way.DROP) { CrateScreen(vm) } }
+
+        AnimatedVisibility(
+            visible = vm.digOpen,
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
+        ) { Entrance(Way.DROP) { DigScreen(vm) } }
 
         AnimatedVisibility(
             visible = vm.tunerOpen,
-            enter = fadeIn(tween(240)) + scaleIn(tween(300), initialScale = 0.92f),
-            exit = fadeOut(tween(180)),
-        ) { TunerScreen(vm) }
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 380)),
+        ) { Entrance(Way.CRT) { TunerScreen(vm) } }
 
         AnimatedVisibility(
             visible = vm.pickerOpen,
-            enter = fadeIn(tween(200)) + scaleIn(tween(260), initialScale = 1.1f),
-            exit = fadeOut(tween(180)),
-        ) { PickerScreen(vm) }
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
+        ) { Entrance(Way.LENS) { PickerScreen(vm) } }
 
         AnimatedVisibility(
             visible = vm.queueOpen,
-            enter = slideInVertically(spring(dampingRatio = 0.7f, stiffness = 420f)) { -it },
-            exit = slideOutVertically(tween(240)) { -it },
-        ) { QueueScreen(vm) }
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
+        ) { Entrance(Way.UNROLL) { QueueScreen(vm) } }
 
         AnimatedVisibility(
             visible = vm.deskOpen,
-            enter = slideInHorizontally(spring(dampingRatio = 0.8f, stiffness = 380f)) { it },
-            exit = slideOutVertically(tween(260)) { it },
-        ) { DeskScreen(vm) }
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
+        ) { Entrance(Way.HINGE) { DeskScreen(vm) } }
 
         AnimatedVisibility(
             visible = vm.statsOpen,
-            enter = fadeIn(tween(160)) + scaleIn(spring(dampingRatio = 0.6f, stiffness = 300f), initialScale = 0.3f),
-            exit = fadeOut(tween(200)) + androidx.compose.animation.scaleOut(tween(220), targetScale = 1.6f),
-        ) { StatsScreen(vm) }
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
+        ) { Entrance(Way.FLIP) { StatsScreen(vm) } }
 
         // first launch: give oxzn its folder
         if (folderCard && vm.folder == null && !grabVisible && !vm.deskOpen && !vm.statsOpen && !vm.queueOpen && !vm.crateOpen && !vm.pickerOpen) {
@@ -424,9 +424,8 @@ fun OxRoot(vm: OxVm) {
 
         AnimatedVisibility(
             visible = vm.settingsOpen,
-            enter = slideInVertically(spring(dampingRatio = 0.78f, stiffness = 380f)) { -it },
-            exit = slideOutVertically(tween(220)) { -it },
-        ) { SettingsScreen(vm, onPickFolder = { pickFolder.launch(null) }) }
+            enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
+        ) { Entrance(Way.SHUTTER) { SettingsScreen(vm, onPickFolder = { pickFolder.launch(null) }) } }
 
         AnimatedVisibility(visible = vm.typing, enter = fadeIn(), exit = fadeOut()) {
             TypeScreen(vm)

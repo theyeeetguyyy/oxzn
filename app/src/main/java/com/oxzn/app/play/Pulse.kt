@@ -193,13 +193,19 @@ object Pulse {
 
     /** Fill [f] with the features of what is audible right now. */
     @Synchronized
+    /** the sample position the shared spectrum was last computed for; callers in the same few ms reuse it */
+    private var magHead = Long.MIN_VALUE
+
+    // the player service, the screen, the notification and the Glyphs all ask for frames, from different
+    // threads; the FFT buffers are shared, so one caller at a time, and the spectrum is reused within a block
+    @Synchronized
     fun analyze(f: Frame, playing: Boolean, calm: Boolean) {
         val now = System.nanoTime()
         val w = written
         // Decoder writes in bursts; follow it with a wall-clock estimate.
         if (w != anchorWritten) { anchorWritten = w; anchorNanos = lastFeedNanos }
         val since = ((now - anchorNanos) / 1e9 * sampleRate).toLong().coerceIn(0, sampleRate / 4L)
-        val head = anchorWritten + since - (latencySec * sampleRate).toLong()
+        val head = (anchorWritten + since - (latencySec * sampleRate).toLong()) and 255L.inv()
         val fresh = playing && now - lastFeedNanos < 1_500_000_000L && head > N
         if (!fresh) {
             decay(f, 0.86f)
@@ -209,10 +215,11 @@ object Pulse {
         f.silent = false
         val start = head - N
         var rms = 0f
+        val reuse = head == magHead
         for (i in 0 until N) {
             val idx = ((start + i) and (RING - 1).toLong()).toInt()
             val m = (ringL[idx] + ringR[idx]) * 0.5f
-            re[i] = m * win[i]; im[i] = 0f
+            if (!reuse) { re[i] = m * win[i]; im[i] = 0f }
             rms += m * m
         }
         for (i in 0 until 256) {
@@ -220,8 +227,11 @@ object Pulse {
             f.left[i] = ringL[idx]; f.right[i] = ringR[idx]
             f.wave[i] = (ringL[idx] + ringR[idx]) * 0.5f
         }
-        fft(re, im)
-        for (k in 0 until N / 2) mag[k] = sqrt(re[k] * re[k] + im[k] * im[k])
+        if (!reuse) {
+            fft(re, im)
+            for (k in 0 until N / 2) mag[k] = sqrt(re[k] * re[k] + im[k] * im[k])
+            magHead = head
+        }
 
         // log-spaced bands from ~35 Hz to ~16 kHz
         val nyq = sampleRate / 2f

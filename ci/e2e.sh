@@ -118,6 +118,15 @@ adb shell "input motionevent DOWN $((CX+R)) $CY; \
   input motionevent MOVE $((CX+R*7/10)) $((CY-R*7/10)); input motionevent MOVE $((CX+R)) $((CY+R/10)); \
   input motionevent MOVE $((CX+R*7/10)) $((CY+R*7/10)); input motionevent UP $((CX+R*7/10)) $((CY+R*7/10))" || true
 sleep 0.4; shot 33-circle
+# new rooms: dig the crate, the tuner, the visuals page addons
+tap_text "CRATE"; sleep 2
+tap_text "⧉ DIG"; sleep 4; shot 34-dig
+adb shell input swipe $((SW*3/4)) $((SH/2)) $((SW/8)) $((SH/2)) 250; sleep 3; shot 34b-dig-flick
+adb shell input keyevent KEYCODE_BACK; sleep 1
+tap_text "CRATE"; sleep 2
+tap_text "◉ TUNER"; sleep 3; shot 35-tuner
+adb shell input swipe $((SW/5)) $((SH*3/4)) $((SW*4/5)) $((SH*3/4)) 900; sleep 3; shot 35b-tuner-turned
+adb shell input keyevent KEYCODE_BACK; sleep 1
 # grab overlay + archive still reachable
 tap_text "+ GRAB"; sleep 2; shot 28-grab
 tap_text "ARCHIVE ↗"; sleep 2; shot 08-archive
