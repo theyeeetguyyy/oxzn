@@ -221,7 +221,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                         val result = withTimeoutOrNull(380L) {
                             while (true) {
                                 val ch = awaitPointerEvent().changes.first()
-                                if (!ch.pressed) return@withTimeoutOrNull 0
+                                if (!ch.pressed) { end = ch.position; return@withTimeoutOrNull if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop * 1.5f) 2 else 0 }
                                 if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop * 1.5f) { end = ch.position; return@withTimeoutOrNull 1 }
                             }
                             @Suppress("UNREACHABLE_CODE") 0
@@ -240,8 +240,8 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                                 lastTap = t
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             }
-                            1 -> {
-                                while (true) {
+                            1, 2 -> {
+                                while (result == 1) {
                                     val ch = awaitPointerEvent().changes.first()
                                     if (!ch.pressed) break
                                     end = ch.position; ch.consume()
@@ -349,7 +349,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             Modifier
                 .align(Alignment.BottomStart)
                 .navigationBarsPadding()
-                .padding(start = 14.dp, end = 14.dp, bottom = (118 + bottomInset).dp)
+                .padding(start = 14.dp, end = 14.dp, bottom = (166 + bottomInset).dp)
         ) {
             if (now != null && vm.lyrics) {
                 LyricLayer(now, pos, vm.lyricsOnline, Modifier.padding(bottom = 12.dp))
@@ -387,6 +387,20 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         ) {
             DripBar(pos, dur, ink, onSeek = { f -> Hub.seek(ctx, (f * dur).toLong()) })
             Spacer(Modifier.height(8.dp))
+            // tools row
+            Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                val qn by Hub.queue.collectAsState()
+                val qi by Hub.index.collectAsState()
+                Sticker("QUEUE ${(qn.size - qi - 1).coerceAtLeast(0)}", Color.White, Color.Black, -3f) { vm.queueOpen = true; Sfx.play("whoosh", 0.6f) }
+                Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
+                Sticker("STATS", Ox.Ice, Color.Black, 4f) { vm.statsOpen = true; Sfx.play("whoosh", 0.6f) }
+                Sticker(if (vm.lyrics) "LYRICS ■" else "LYRICS □", if (vm.lyrics) Color.White else Color.Black, if (vm.lyrics) Color.Black else Color.White, -3f) { vm.useLyrics(!vm.lyrics); Sfx.play(if (vm.lyrics) "on" else "off") }
+                Sticker("ZEN", Color.Black, Color.White, -2f) { vm.zen = true; Sfx.play("whoosh", 0.4f) }
+                Sticker("BRAKE", Color.Black, Ox.Flare, 2f) { com.oxzn.app.fx.Fx.brake.value++; Sfx.play("cancel") }
+                Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.useAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
+                if (now != null) Sticker("POSTER ↗", Color.White, Color.Black, -3f) { scope.launch { runCatching { sharePoster(ctx, now!!) } }; Sfx.play("ping") }
+            }
+            Spacer(Modifier.height(6.dp))
             Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                 Sticker(if (playing) "❚❚" else "▶", ink.vivid, Color.Black, -3f) {
                     if (Hub.now.value == null && tracks.isNotEmpty()) Hub.play(ctx, tracks, 0) else Hub.toggle(ctx)
@@ -394,20 +408,10 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 }
                 Sticker("◀◀", Color.White, Color.Black, 2f) { Hub.prev(ctx); Sfx.play("chip") }
                 Sticker("▶▶", Color.White, Color.Black, -2f) { Hub.next(ctx); Sfx.play("chip") }
+                Sticker("+ GRAB", Ox.Acid, Color.Black, 3f) { vm.grabOpen = true; Sfx.play("whoosh", 0.6f) }
+                Sticker("CRATE ↑ ${tracks.size}", Ox.Bone, Color.Black, -4f) { vm.crateOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker(if (shuffle) "SHUFFLE ■" else "SHUFFLE □", if (shuffle) ink.vivid else Color.Black, if (shuffle) Color.Black else Color.White, 3f) { Hub.setShuffle(ctx, !shuffle); Sfx.play(if (shuffle) "off" else "on") }
                 Sticker(when (repeat) { 1 -> "REPEAT 1"; 2 -> "REPEAT ALL"; else -> "REPEAT —" }, Color.Black, Color.White, -2f) { Hub.cycleRepeat(ctx); Sfx.play("chip") }
-                Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.useAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
-                Sticker("CRATE ↑ ${tracks.size}", Ox.Bone, Color.Black, -4f) { vm.crateOpen = true; Sfx.play("whoosh", 0.6f) }
-                val qn by Hub.queue.collectAsState()
-                val qi by Hub.index.collectAsState()
-                Sticker("QUEUE ${(qn.size - qi - 1).coerceAtLeast(0)}", Color.White, Color.Black, -3f) { vm.queueOpen = true; Sfx.play("whoosh", 0.6f) }
-                Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
-                Sticker(if (vm.lyrics) "LYRICS ■" else "LYRICS □", if (vm.lyrics) Color.White else Color.Black, if (vm.lyrics) Color.Black else Color.White, -3f) { vm.useLyrics(!vm.lyrics); Sfx.play(if (vm.lyrics) "on" else "off") }
-                Sticker("BRAKE", Color.Black, Ox.Flare, 2f) { com.oxzn.app.fx.Fx.brake.value++; Sfx.play("cancel") }
-                Sticker("ZEN", Color.Black, Color.White, -2f) { vm.zen = true; Sfx.play("whoosh", 0.4f) }
-                Sticker("STATS", Ox.Ice, Color.Black, 4f) { vm.statsOpen = true; Sfx.play("whoosh", 0.6f) }
-                if (now != null) Sticker("POSTER ↗", Color.White, Color.Black, -3f) { scope.launch { runCatching { sharePoster(ctx, now!!) } }; Sfx.play("ping") }
-                Sticker("+ GRAB", Ox.Acid, Color.Black, 3f) { vm.grabOpen = true; Sfx.play("whoosh", 0.6f) }
             }
         }
 
@@ -479,12 +483,22 @@ fun Wall(vm: OxVm, bottomInset: Int) {
 /** Title rendered as a tag: offset shadow, black outline, coloured fill, drips. */
 @Composable
 private fun Tag(title: String, ink: com.oxzn.app.viz.Ink) {
-    val style = display(44.sp, ink.vivid, w = 900, track = (-0.05).em)
+    androidx.compose.foundation.layout.BoxWithConstraints {
+    val measurer = rememberTextMeasurer()
+    val maxW = constraints.maxWidth * 0.94f
+    val sizeSp = remember(title, maxW) {
+        val base = display(44.sp, Color.White, w = 900, track = (-0.05).em)
+        val longest = title.uppercase().split(' ').maxByOrNull { it.length } ?: ""
+        val w = measurer.measure(longest, base, softWrap = false, maxLines = 1).size.width
+        if (w <= 0 || w <= maxW) 44f else (44f * maxW / w).coerceAtLeast(20f)
+    }
+    val style = display(sizeSp.sp, ink.vivid, w = 900, track = (-0.05).em)
     Box(Modifier.graphicsLayer { rotationZ = -5f }) {
         BasicText(title.uppercase(), style = style.copy(color = Color.Black), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.offset(5.dp, 5.dp))
         BasicText(title.uppercase(), style = style, maxLines = 3, overflow = TextOverflow.Ellipsis)
         BasicText(title.uppercase(), style = style.copy(color = Color.Black, drawStyle = Stroke(width = 5f)), maxLines = 3, overflow = TextOverflow.Ellipsis)
         BasicText(title.uppercase(), style = style.copy(color = Color.White, drawStyle = Stroke(width = 1.5f)), maxLines = 3, overflow = TextOverflow.Ellipsis)
+    }
     }
 }
 
