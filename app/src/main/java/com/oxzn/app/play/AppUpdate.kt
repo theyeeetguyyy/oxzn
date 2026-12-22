@@ -47,7 +47,7 @@ object AppUpdate {
             c.setRequestProperty("Accept", "application/vnd.github+json")
             c.setRequestProperty("User-Agent", "oxzn-updater")
             val code = c.responseCode
-            if (code == 404) { state.value = if (quiet) State.Idle else State.Failed("updates go live once the oxzn page on GitHub is public"); return@withContext }
+            if (code == 404) { state.value = if (quiet) State.Idle else State.Failed("oxzn is private on GitHub, so grab new versions from its Releases page"); return@withContext }
             if (code != 200) { state.value = if (quiet) State.Idle else State.Failed("GitHub said $code"); return@withContext }
             val o = JSONObject(c.inputStream.use { it.readBytes().decodeToString() })
             val tag = o.getString("tag_name")
