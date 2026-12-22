@@ -74,10 +74,10 @@ object Hub {
         ).build()
     }
 
-    fun play(ctx: Context, list: List<Track>, start: Int) {
+    fun play(ctx: Context, list: List<Track>, start: Int, atMs: Long = 0L) {
         list.forEach { byId[it.uri] = it }
         with(ctx) { c ->
-            c.setMediaItems(list.map(::item), start.coerceIn(0, (list.size - 1).coerceAtLeast(0)), 0L)
+            c.setMediaItems(list.map(::item), start.coerceIn(0, (list.size - 1).coerceAtLeast(0)), atMs.coerceAtLeast(0L))
             c.prepare()
             c.play()
         }

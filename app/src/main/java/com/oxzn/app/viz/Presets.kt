@@ -8,6 +8,8 @@ enum class Base(val gpu: Boolean, val usesCover: Boolean = false) {
     // Canvas (every phone)
     RBARS(false), LISSA(false), RIDGE(false), HARMONO(false), SUPERF(false), ATTRACT(false), PHYLLO(false),
     EPI(false), WILD(false, true), DRIPS(false), POLYTUN(false),
+    // second wave: engines that show time, not just the moment
+    SPECTRO(false), SLIT(false), VSCOPE(false), BEATGRID(false), ORRERY(false), LETTERS(false),
 }
 
 /** Fixed palettes (vivid, deep, light). Index 0 means "pull it from the cover". */
@@ -73,6 +75,12 @@ object Presets {
         Base.WILD to listOf("WILDSTYLE", "THROW-UP"),
         Base.DRIPS to listOf("DRIP BARS", "OVERSPRAY"),
         Base.POLYTUN to listOf("POLYGON TUNNEL", "BAUHAUS"),
+        Base.SPECTRO to listOf("SPECTROGRAM", "WATERFALL"),
+        Base.SLIT to listOf("SLIT-SCAN", "TIME SMEAR"),
+        Base.VSCOPE to listOf("VECTORSCOPE", "PHOSPHOR DUST"),
+        Base.BEATGRID to listOf("BEAT GRID", "ONSET SPARKS"),
+        Base.ORRERY to listOf("ORRERY", "SIX BODIES"),
+        Base.LETTERS to listOf("TYPE QUAKE", "LETTER RIOT"),
     )
 
     private val syms = floatArrayOf(6f, 8f, 12f, 4f, 5f, 3f, 10f, 7f)

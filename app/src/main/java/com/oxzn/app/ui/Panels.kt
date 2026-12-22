@@ -255,6 +255,8 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             Toggle("SKIP SPONSORS", "cuts sponsor reads out of youtube videos (sponsorblock)", sponsor) { sponsor = it; prefs.sponsorDefault = it }
             Toggle("TURBO", "pulls 6 chunks at once", turbo) { turbo = it; prefs.turbo = it }
             UpdateRow()
+            Spacer(Modifier.height(10.dp))
+            BasicText("oxzn · made by theyeetguy", style = display(16.sp, Ox.Acid, w = 800, track = (-0.02).em))
             ThemeRack(vm)
             Toggle("INVERT", "flip the whole app light-for-dark. stacks with any theme", vm.invert) { vm.useInvert(it) }
             Toggle("SOUND", "synthesized clicks, thumps and chimes. quiet when your phone is on silent", sound) {

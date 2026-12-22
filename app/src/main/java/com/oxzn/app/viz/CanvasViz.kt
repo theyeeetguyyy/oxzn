@@ -43,6 +43,7 @@ class VizState {
     val drops = ArrayList<FloatArray>() // x, y, vy, size
     val glyphs = HashMap<String, TextLayoutResult>()
     var lastBeats = 0
+    val more = MoreState()
 }
 
 class Ink(val vivid: Color, val deep: Color, val light: Color)
@@ -72,6 +73,12 @@ object CanvasViz {
             Base.WILD -> wild(p, f, t, ink, st, title, measurer, display, cover, kick)
             Base.DRIPS -> drips(p, f, t, ink, st)
             Base.POLYTUN -> polytun(p, f, t, ink, kick)
+            Base.SPECTRO -> with(MoreViz) { spectro(p, f, ink, st.more) }
+            Base.SLIT -> with(MoreViz) { slit(p, f, ink, st.more) }
+            Base.VSCOPE -> with(MoreViz) { vscope(p, f, ink, st.more) }
+            Base.BEATGRID -> with(MoreViz) { beatgrid(p, f, ink, st.more) }
+            Base.ORRERY -> with(MoreViz) { orrery(p, f, ink, st.more) }
+            Base.LETTERS -> with(MoreViz) { letters(p, f, t, ink, title, measurer, display) }
             else -> rbars(p, f, t, ink, kick) // fallback for GPU presets on older phones
         }
         }

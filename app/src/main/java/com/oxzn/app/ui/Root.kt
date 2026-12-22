@@ -71,6 +71,7 @@ fun OxRoot(vm: OxVm) {
         if (allTracks.isNotEmpty()) com.oxzn.app.play.Sonic.readAll(ctx.applicationContext, allTracks, com.oxzn.app.play.Hub.now.value?.uri)
     }
 
+    LaunchedEffect(Unit) { com.oxzn.app.play.Reel.load(ctx.applicationContext) }
     // look for a newer oxzn quietly at launch
     val uctx = LocalContext.current
     LaunchedEffect(Unit) { com.oxzn.app.play.AppUpdate.check(uctx, quiet = true) }
@@ -179,8 +180,9 @@ fun OxRoot(vm: OxVm) {
     var folderCard by remember { mutableStateOf(!vm.prefs.folderAsked && vm.folder == null) }
     LaunchedEffect(vm.folder) { if (vm.folder != null) folderCard = false }
 
-    BackHandler(enabled = vm.gesturesOpen || vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
+    BackHandler(enabled = vm.tunerOpen || vm.gesturesOpen || vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
         when {
+            vm.tunerOpen -> { com.oxzn.app.fx.Fx.radio = 0f; vm.tunerOpen = false }
             vm.gesturesOpen -> vm.gesturesOpen = false
             vm.typing -> vm.typing = false
             vm.settingsOpen -> vm.settingsOpen = false
@@ -269,10 +271,8 @@ fun OxRoot(vm: OxVm) {
                             .background(if (ready) Ox.Acid else Ox.Ice)
                     )
                     Spacer(Modifier.width(6.dp))
-                    BasicText(
-                        if (ready) "YT-DLP ${version ?: ""}".trim() else "WARMING ENGINE",
-                        style = mono(8.sp, Ox.Dim),
-                    )
+                    // the dot still shows the download engine waking up; the words are the maker's
+                    BasicText("made by theyeetguy", style = mono(8.sp, Ox.Dim))
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -348,6 +348,12 @@ fun OxRoot(vm: OxVm) {
             enter = slideInVertically(spring(dampingRatio = 0.82f, stiffness = 420f)) { it },
             exit = slideOutVertically(tween(240)) { it },
         ) { CrateScreen(vm) }
+
+        AnimatedVisibility(
+            visible = vm.tunerOpen,
+            enter = fadeIn(tween(240)) + scaleIn(tween(300), initialScale = 0.92f),
+            exit = fadeOut(tween(180)),
+        ) { TunerScreen(vm) }
 
         AnimatedVisibility(
             visible = vm.pickerOpen,

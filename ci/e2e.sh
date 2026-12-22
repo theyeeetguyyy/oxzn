@@ -23,7 +23,7 @@ tap_text() { dump; c=$(center "$1"); [ -n "$c" ] && adb shell input tap $c; echo
 
 adb shell am start -n $PKG/.MainActivity
 sleep 6; shot 01-idle-boot
-for i in $(seq 1 40); do has "YT-DLP" && break; sleep 3; done
+for i in $(seq 1 40); do has "made by theyeetguy" && break; sleep 3; done; sleep 15
 sleep 2; shot 02-idle-ready
 cp shots/ui.xml shots/02-idle.xml
 

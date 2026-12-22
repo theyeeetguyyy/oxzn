@@ -99,6 +99,13 @@ class Prefs(ctx: Context) {
     var deckStyle: Int
         get() = p.getInt("deckStyle", -1)
         set(v) = p.edit().putInt("deckStyle", v).apply()
+    /** preset ids marked as loved in the visuals page */
+    var lovedViz: Set<Int>
+        get() = (p.getStringSet("lovedViz", emptySet()) ?: emptySet()).mapNotNull { it.toIntOrNull() }.toSet()
+        set(v) = p.edit().putStringSet("lovedViz", v.map { it.toString() }.toSet()).apply()
+    var lovedOnly: Boolean
+        get() = p.getBoolean("lovedOnly", false)
+        set(v) = p.edit().putBoolean("lovedOnly", v).apply()
     var deckFix31: Boolean
         get() = p.getBoolean("deckFix31", false)
         set(v) = p.edit().putBoolean("deckFix31", v).apply()

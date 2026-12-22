@@ -18,6 +18,7 @@ object Fx {
     @Volatile var orbit = 0f     // "8D": the sound circles your head
     @Volatile var crush = 0f     // bit and sample-rate crush
     @Volatile var space = 0f     // a small room / hall
+    @Volatile var radio = 0f     // the tuner: 0 clear, 1 all static and a tinny AM band
     @Volatile var master = 1f    // used by the sleep timer fade
 
     /** phone buzzes on every kick */

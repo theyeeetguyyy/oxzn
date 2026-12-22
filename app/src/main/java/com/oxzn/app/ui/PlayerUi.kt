@@ -153,7 +153,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         if (!vm.autoViz || !playing) return@LaunchedEffect
         while (true) {
             delay(if (smap != null) 75_000L else 20_000L + Random.nextLong(15_000L))
-            vm.pickViz(Random.nextInt(presetsHere.size))
+            vm.pickViz(vm.randomViz())
         }
     }
 
@@ -173,12 +173,12 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 // a drop crossed since the last look
                 smap.drops.firstOrNull { it in (prev + 1)..p }?.let {
                     dropHit = 1f
-                    if (vm.autoViz || vm.vizPerSong) vm.pickViz(Random.nextInt(presetsHere.size))
+                    if (vm.autoViz || vm.vizPerSong) vm.pickViz(vm.randomViz())
                     if (!vm.calm) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
                 // a section change crossed: AUTO cuts on it
                 if (vm.autoViz && smap.sections.any { it in (prev + 1)..p } && smap.drops.none { kotlin.math.abs(it - p) < 4000 })
-                    vm.pickViz(Random.nextInt(presetsHere.size))
+                    vm.pickViz(vm.randomViz())
             }
             prev = p
             val nd = smap.nextDrop(p)
@@ -205,7 +205,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         val now = System.currentTimeMillis()
         if (smap == null && vm.autoViz && f.kick > 0.85f && f.level > calmAvg * 1.9f && f.level > 0.35f && now - lastDrop > 12_000) {
             lastDrop = now
-            vm.pickViz(Random.nextInt(presetsHere.size))
+            vm.pickViz(vm.randomViz())
             if (!vm.calm) dropFlash = 1f
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
@@ -225,7 +225,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 val now = System.currentTimeMillis()
                 if (g > 2.7f && now - last > 1200) {
                     last = now
-                    vm.pickViz(Random.nextInt(presetsHere.size)); Sfx.play("drop", 0.8f)
+                    vm.pickViz(vm.randomViz()); Sfx.play("drop", 0.8f)
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             }
@@ -245,10 +245,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         val pin = pins[u]
         if (pin != null) vm.pickViz(pin)
         else if (vm.vizPerSong && lastSong != null && lastSong != u) {
-            val n = presetsHere.size
-            var i = Random.nextInt(n)
-            if (n > 1 && i == vm.vizIndex) i = (i + 1 + Random.nextInt(n - 1)) % n
-            vm.pickViz(i)
+            vm.pickViz(vm.randomViz())
         }
         lastSong = u
     }
@@ -281,10 +278,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
     var volHud by remember { mutableFloatStateOf(0f) }
     var volShow by remember { mutableLongStateOf(0L) }
     fun shuffleVisual() {
-        val n = presetsHere.size
-        var i = Random.nextInt(n)
-        if (n > 1 && i == vm.vizIndex) i = (i + 1 + Random.nextInt(n - 1)) % n
-        vm.pickViz(i); Sfx.play("drop", 0.7f)
+        vm.pickViz(vm.randomViz()); Sfx.play("drop", 0.7f)
     }
     fun shuffleSongs() {
         val q = Hub.queue.value; val qi = Hub.index.value
@@ -726,6 +720,10 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                     if (nd != null) Sticker("→ DROP", Ox.Acid, Color.Black, -3f) { Hub.seek(ctx, (nd - 4000).coerceAtLeast(0)); Sfx.play("chip") }
                     else if (pos < smap.hookMs - 5000) Sticker("→ BEST PART", Ox.Acid, Color.Black, -3f) { Hub.seek(ctx, smap.hookMs); Sfx.play("chip") }
                 }
+                Sticker("TUNER ◉", Color(0xFFFFB84D), Color.Black, 2f) { vm.tunerOpen = true }
+                if (now != null) Sticker("✚ MOMENT", Color.White, Color.Black, -2f) {
+                    com.oxzn.app.play.Reel.mark(ctx, now!!.uri, Hub.position()); pop(Offset(200f, 900f), "MOMENT SAVED"); Sfx.play("done")
+                }
                 Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker("STATS", Ox.Ice, Color.Black, 4f) { vm.statsOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker(if (vm.lyrics) "LYRICS ■" else "LYRICS □", if (vm.lyrics) Color.White else Color.Black, if (vm.lyrics) Color.Black else Color.White, -3f) { vm.useLyrics(!vm.lyrics); Sfx.play(if (vm.lyrics) "on" else "off") }
@@ -748,6 +746,17 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 Sticker(if (shuffle) "SHUFFLE ■" else "SHUFFLE □", if (shuffle) ink.vivid else Color.Black, if (shuffle) Color.Black else Color.White, 3f) { Hub.setShuffle(ctx, !shuffle); Sfx.play(if (shuffle) "off" else "on") }
                 Sticker(when (repeat) { 1 -> "REPEAT 1"; 2 -> "REPEAT ALL"; else -> "REPEAT —" }, Color.Black, Color.White, -2f) { Hub.cycleRepeat(ctx); Sfx.play("chip") }
             }
+        }
+
+        // a reel is playing: say so, and let it be stopped
+        val reelNow by com.oxzn.app.play.Reel.running.collectAsState()
+        if (reelNow.isNotEmpty()) {
+            BasicText(
+                "◉ REEL · $reelNow · STOP ✕",
+                style = mono(10.sp, Color.Black, w = 800),
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 96.dp)
+                    .background(Ox.Flare).clickable { com.oxzn.app.play.Reel.stop() }.padding(horizontal = 10.dp, vertical = 6.dp),
+            )
         }
 
         // first-run hint: small, up top, out of the way of the swipes
@@ -1097,6 +1106,21 @@ fun CrateScreen(vm: OxVm) {
                     if (tracks.isNotEmpty()) { val l = tracks.shuffled(); Hub.play(ctx, l, 0); vm.crateOpen = false }
                 }
                 Spacer(Modifier.width(6.dp))
+                Chip("◉ TUNER", Ox.Flare) { vm.crateOpen = false; vm.tunerOpen = true }
+                Spacer(Modifier.width(6.dp))
+                Chip("▶ BEST PARTS REEL", Ox.Ice) {
+                    val clips = com.oxzn.app.play.Reel.bestParts(tracks)
+                    if (clips.isEmpty()) vm.say("oxzn is still listening to your songs, try the reel in a minute")
+                    else { com.oxzn.app.play.Reel.play(ctx, "BEST PARTS", clips); vm.crateOpen = false }
+                }
+                Spacer(Modifier.width(6.dp))
+                val mom by com.oxzn.app.play.Reel.moments.collectAsState()
+                Chip("▶ MY MOMENTS ${mom.size}", Ox.Ice) {
+                    val clips = com.oxzn.app.play.Reel.myMoments(tracks)
+                    if (clips.isEmpty()) vm.say("no moments yet: tap ✚ MOMENT while a song plays")
+                    else { com.oxzn.app.play.Reel.play(ctx, "MOMENTS", clips); vm.crateOpen = false }
+                }
+                Spacer(Modifier.width(6.dp))
                 Chip("⟳ RESCAN", Ox.Bone) { scope.launch { Crate.scan(ctx) } }
                 Spacer(Modifier.width(6.dp))
                 Chip("📁 FOLDER", Ox.Bone) { vm.askFolder = true }
@@ -1261,15 +1285,20 @@ private fun Eq(modifier: Modifier) {
 
 /* ================================================================== ENGINE PICKER (100 visualisers) */
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PickerScreen(vm: OxVm) {
     val now by Hub.now.collectAsState()
-    var filter by remember { mutableStateOf(0) } // 0 all, 1 gpu, 2 canvas, 3 cover
-    val list = remember(filter) {
+    var filter by remember { mutableStateOf(0) } // 0 all, 1 gpu, 2 canvas, 3 cover, 4 time, 5 loved
+    var q by remember { mutableStateOf("") }
+    val timeBases = setOf(com.oxzn.app.viz.Base.SPECTRO, com.oxzn.app.viz.Base.SLIT, com.oxzn.app.viz.Base.VSCOPE, com.oxzn.app.viz.Base.BEATGRID, com.oxzn.app.viz.Base.ORRERY, com.oxzn.app.viz.Base.LETTERS, com.oxzn.app.viz.Base.RIDGE)
+    val list = remember(filter, q, vm.lovedViz) {
         presetsHere.withIndex().filter { (_, p) ->
-            when (filter) { 1 -> p.base.gpu; 2 -> !p.base.gpu; 3 -> p.base.usesCover; else -> true }
+            (q.isBlank() || p.name.contains(q, true) || p.number.contains(q)) &&
+            when (filter) { 1 -> p.base.gpu; 2 -> !p.base.gpu; 3 -> p.base.usesCover; 4 -> p.base in timeBases; 5 -> p.id in vm.lovedViz; else -> true }
         }
     }
+    val pctx = LocalContext.current
     Box(
         Modifier
             .fillMaxSize()
@@ -1286,7 +1315,9 @@ fun PickerScreen(vm: OxVm) {
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState())) {
-                listOf("ALL", "GPU", "CANVAS", "EATS COVER").forEachIndexed { i, s ->
+                Chip("✦ SURPRISE", Ox.Flare, filled = true) { vm.pickViz(vm.randomViz()); vm.pickerOpen = false; Sfx.play("drop", 0.6f) }
+                Spacer(Modifier.width(6.dp))
+                listOf("ALL", "GPU", "CANVAS", "EATS COVER", "TIME", "♥ LOVED ${vm.lovedViz.size}").forEachIndexed { i, s ->
                     Chip(s, Ox.Acid, filled = filter == i) { filter = i }
                     Spacer(Modifier.width(6.dp))
                 }
@@ -1294,6 +1325,26 @@ fun PickerScreen(vm: OxVm) {
                 Spacer(Modifier.width(6.dp))
                 Chip(if (vm.autoViz) "■ AUTO" else "□ AUTO", Ox.Ice, filled = vm.autoViz) { vm.useAuto(!vm.autoViz) }
             }
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                Chip(if (vm.lovedOnly) "■ SHUFFLE LOVED ONLY" else "□ SHUFFLE LOVED ONLY", Ox.Flare, filled = vm.lovedOnly) { vm.useLovedOnly(!vm.lovedOnly) }
+                Spacer(Modifier.width(6.dp))
+                now?.let { tr ->
+                    val pinned = com.oxzn.app.play.Faves.pins.collectAsState().value[tr.uri]
+                    Chip(if (pinned == vm.vizIndex) "■ PINNED TO THIS SONG" else "□ PIN TO THIS SONG", Ox.Bone, filled = pinned == vm.vizIndex) {
+                        com.oxzn.app.play.Faves.pin(pctx, tr.uri, if (pinned == vm.vizIndex) null else vm.vizIndex); Sfx.play("chip")
+                    }
+                    Spacer(Modifier.width(6.dp))
+                }
+                com.oxzn.app.viz.React.names.forEachIndexed { i, n ->
+                    Chip(n, Ox.Ice, filled = vm.react == i) { vm.useReact(i) }
+                    Spacer(Modifier.width(6.dp))
+                }
+            }
+            Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().border(1.dp, Ox.Faint).padding(10.dp)) {
+                if (q.isEmpty()) BasicText("find an engine by name or number…", style = mono(12.sp, Ox.Faint))
+                BasicTextField(q, { q = it }, textStyle = mono(12.sp, Ox.Acid), cursorBrush = SolidColor(Ox.Acid), singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+            BasicText("tap to play it · hold to love it ♥", style = mono(8.sp, Ox.Dim, w = 800), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             if (!Gpu.ok) {
                 BasicText(
                     "THIS PHONE IS OLDER THAN ANDROID 13, SO THE GPU SHADER ENGINES ARE HIDDEN.",
@@ -1313,13 +1364,16 @@ fun PickerScreen(vm: OxVm) {
                             .aspectRatio(0.78f)
                             .border(if (sel) 3.dp else 1.dp, if (sel) Ox.Acid else Ox.Faint)
                             .clipToBounds()
-                            .clickable { vm.pickViz(idx); vm.pickerOpen = false; Sfx.play("drop", 0.6f) }
+                            .combinedClickable(
+                                onClick = { vm.pickViz(idx); vm.pickerOpen = false; Sfx.play("drop", 0.6f) },
+                                onLongClick = { vm.toggleLoved(p.id); Sfx.play(if (p.id in vm.lovedViz) "done" else "off") },
+                            )
                     ) {
                         VizView(p, now, playing = sel, calm = true, modifier = Modifier.fillMaxSize(), still = !sel, stillT = 5f + p.id * 0.37f)
                         Column(
                             Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color.Black.copy(alpha = 0.72f)).padding(6.dp)
                         ) {
-                            BasicText(p.number, style = display(16.sp, if (sel) Ox.Acid else Color.White, w = 900))
+                            BasicText(p.number + if (p.id in vm.lovedViz) "  ♥" else "", style = display(16.sp, if (sel) Ox.Acid else Color.White, w = 900))
                             BasicText(p.name, style = mono(8.sp, Color.White, w = 800), maxLines = 1)
                         }
                     }

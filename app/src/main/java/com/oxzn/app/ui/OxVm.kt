@@ -83,6 +83,21 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var react by mutableStateOf(prefs.react.also { com.oxzn.app.viz.React.set(it) }); private set
     fun useReact(i: Int) { react = i; prefs.react = i; com.oxzn.app.viz.React.set(i) }
     var gesturesOpen by mutableStateOf(false)
+    var tunerOpen by mutableStateOf(false)
+    var lovedViz by mutableStateOf(prefs.lovedViz); private set
+    fun toggleLoved(id: Int) { lovedViz = if (id in lovedViz) lovedViz - id else lovedViz + id; prefs.lovedViz = lovedViz }
+    var lovedOnly by mutableStateOf(prefs.lovedOnly); private set
+    fun useLovedOnly(on: Boolean) { lovedOnly = on; prefs.lovedOnly = on }
+    /** a different visual at random: from the loved ones when LOVED ONLY is on */
+    fun randomViz(): Int {
+        val all = com.oxzn.app.viz.Presets.available(com.oxzn.app.viz.Gpu.ok)
+        val pool = if (lovedOnly) all.indices.filter { all[it].id in lovedViz } else all.indices.toList()
+        val use = pool.ifEmpty { all.indices.toList() }
+        if (use.size == 1) return use[0]
+        var i = use.random()
+        if (i == vizIndex) i = use.filter { it != vizIndex }.random()
+        return i
+    }
     var zen by mutableStateOf(false)
     var lyrics by mutableStateOf(prefs.lyrics); private set
     fun useLyrics(on: Boolean) { lyrics = on; prefs.lyrics = on }

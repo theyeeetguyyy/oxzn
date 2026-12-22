@@ -32,6 +32,7 @@ class Desk : BaseAudioProcessor() {
     private var t = 0L
     private var gain = 1f
     private var holdL = 0f; private var holdR = 0f; private var holdN = 0
+    private var rLp = 0f; private var rHp = 0f; private var rSeed = 22222; private var rCrackle = 0f
 
     // reverb: 4 combs + 2 allpasses per channel (Schroeder), sized at 44.1k
     private val combLen = intArrayOf(1116, 1188, 1277, 1356)
@@ -122,7 +123,9 @@ class Desk : BaseAudioProcessor() {
         val inb = inputBuffer.order(ByteOrder.nativeOrder())
         val frameBytes = (if (float) 4 else 2) * ch
         val frames = bytes / frameBytes
-        val wide = Fx.wide; val orbit = Fx.orbit; val crush = Fx.crush; val space = Fx.space
+        val wide = Fx.wide; val orbit = Fx.orbit; val crush = Fx.crush; val space = Fx.space; val radio = Fx.radio
+        val aLp = 1f - kotlin.math.exp(-2.0 * PI * 2800.0 / sr).toFloat()
+        val aHp = 1f - kotlin.math.exp(-2.0 * PI * 350.0 / sr).toFloat()
         val target = Fx.master
         val holdEvery = 1 + (crush * 7).toInt()
         val steps = if (crush > 0.01f) 2f.pow(16 - crush * 11) else 0f
@@ -151,6 +154,20 @@ class Desk : BaseAudioProcessor() {
                 val back = (1f - cos(a) * 0.5f * orbit)   // a little darker/quieter "behind" your head
                 l = (l * (1f - orbit) + mono * orbit * (1f - pan)) * back
                 r = (r * (1f - orbit) + mono * orbit * (1f + pan)) * back
+            }
+            if (radio > 0.001f) {
+                // between stations: the song thins to an AM band and sinks under hiss and crackle
+                val mono = (l + r) * 0.5f
+                rLp += aLp * (mono - rLp); rHp += aHp * (rLp - rHp)
+                val band = (rLp - rHp) * 1.8f
+                rSeed = rSeed * 1103515245 + 12345
+                val hiss = ((rSeed ushr 9) and 0xFFFF) / 32768f - 1f
+                if (((rSeed ushr 3) and 0x3FFF) == 0) rCrackle = 0.6f
+                rCrackle *= 0.97f
+                val noise = hiss * 0.22f + rCrackle * (if (hiss > 0) 1f else -1f)
+                val sig = band * (1f - radio * 0.85f)
+                l = l * (1f - radio) + (sig + noise * radio) * radio
+                r = r * (1f - radio) + (sig + noise * radio) * radio
             }
             if (steps > 0f) {
                 if (holdN++ % holdEvery == 0) { holdL = l; holdR = r }
