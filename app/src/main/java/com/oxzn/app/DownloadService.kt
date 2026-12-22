@@ -144,6 +144,8 @@ class DownloadService : Service() {
             Store.edit(id) { it.copy(phase = "saving", progress = 1f) }
             val now = System.currentTimeMillis()
             val saved = files.map { f ->
+                // songs: fetch synced lyrics now, while we're online, and save them beside the file as .lrc
+                if (cur.kind == Kind.AUDIO && prefs.lyricsOnline) runCatching { grabLyrics(f) }
                 val uri = Saver.save(this, f, prefs.folderUri)
                 Saved(Store.nextId(), f.nameWithoutExtension, cur.label, cur.kind, uri.toString(), Saver.mimeOf(f.name), f.length(), now, cur.thumb, cur.url)
             }
@@ -229,5 +231,26 @@ class DownloadService : Service() {
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
+    }
+
+    /** Look the song up on LRCLIB by its tags; if synced lyrics exist, save them next to the song and in oxzn's own cache. */
+    private suspend fun grabLyrics(f: java.io.File) {
+        val mmr = android.media.MediaMetadataRetriever()
+        var title = f.nameWithoutExtension
+        var artist = ""
+        var dur = 0L
+        try {
+            mmr.setDataSource(f.absolutePath)
+            mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }?.let { title = it }
+            artist = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST) ?: ""
+            dur = mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+        } catch (_: Throwable) {
+        } finally { runCatching { mmr.release() } }
+        val t = com.oxzn.app.play.Track(f.toURI().toString(), f.name, title, artist, dur, f.length(), 0L, null, com.oxzn.app.play.Track.DEFAULT_PAL)
+        val lines = com.oxzn.app.play.Lyrics.fetch(this, t) ?: run { android.util.Log.i("oxzn", "no synced lyrics for ${f.name}"); return }
+        val lrc = java.io.File(f.parentFile, f.nameWithoutExtension + ".lrc")
+        lrc.writeText(lines.joinToString("\n") { l -> String.format(java.util.Locale.US, "[%02d:%05.2f]%s", l.ms / 60000, (l.ms % 60000) / 1000.0, l.text) })
+        runCatching { Saver.save(this, lrc, prefs.folderUri) }
+        android.util.Log.i("oxzn", "lyrics saved for ${f.name}: ${lines.size} lines")
     }
 }

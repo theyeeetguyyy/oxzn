@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -63,6 +64,36 @@ import kotlinx.coroutines.delay
 fun OxRoot(vm: OxVm) {
     val ctx = LocalContext.current
     val stage by vm.stage.collectAsState()
+
+    // look for a newer oxzn quietly at launch
+    val uctx = LocalContext.current
+    LaunchedEffect(Unit) { com.oxzn.app.play.AppUpdate.check(uctx, quiet = true) }
+
+    // Nothing Glyph lights follow the music while oxzn is on screen
+    if (vm.glyph && com.oxzn.app.play.Glyphs.isNothing()) {
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        var resumed by remember { mutableStateOf(true) }
+        DisposableEffect(owner) {
+            val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+                if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumed = true
+                if (e == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) resumed = false
+            }
+            owner.lifecycle.addObserver(obs)
+            onDispose { owner.lifecycle.removeObserver(obs) }
+        }
+        val gctx = LocalContext.current
+        LaunchedEffect(resumed) {
+            if (!resumed) { com.oxzn.app.play.Glyphs.stop(); return@LaunchedEffect }
+            com.oxzn.app.play.Glyphs.start(gctx)
+            val f = com.oxzn.app.play.Pulse.Frame()
+            while (true) {
+                com.oxzn.app.play.Pulse.analyze(f, com.oxzn.app.play.Hub.playing.value, vm.calm)
+                com.oxzn.app.play.Glyphs.show(f, com.oxzn.app.play.Hub.playing.value)
+                delay(66)
+            }
+        }
+        DisposableEffect(Unit) { onDispose { com.oxzn.app.play.Glyphs.stop() } }
+    }
 
     // theme engine: every change of theme, invert or (in COVER) track melts the whole app into new colours
     val nowT by com.oxzn.app.play.Hub.now.collectAsState()

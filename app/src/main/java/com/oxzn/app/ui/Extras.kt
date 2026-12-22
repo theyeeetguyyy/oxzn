@@ -217,6 +217,20 @@ fun DeskScreen(vm: OxVm) {
                 }
             }
             BasicText("party torch flashes your camera light on every kick. it stays off while REDUCE FLASHING is on.", style = mono(9.sp, Ox.Dim))
+            if (com.oxzn.app.play.Glyphs.isNothing()) {
+                val gs by com.oxzn.app.play.Glyphs.state.collectAsState()
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Chip(if (vm.glyph) "GLYPH SYNC ■" else "GLYPH SYNC □", Ox.Acid, filled = vm.glyph) { vm.useGlyph(!vm.glyph); Sfx.play(if (vm.glyph) "on" else "off") }
+                    Spacer(Modifier.width(8.dp))
+                    BasicText(if (vm.glyph) gs.uppercase() else "OFF", style = mono(9.sp, if (gs == "on") Ox.Acid else Ox.Dim, w = 800))
+                }
+                BasicText(
+                    "the lights on the back of your Nothing phone: kick, snare and hats each light their own zone, the strip shows how loud it is. works while oxzn is open." +
+                        if (gs.startsWith("Nothing blocked")) " your phone wants a key from Nothing: on Nothing OS 4 (Android 16) none is needed, so update the phone, or turn on Glyph debug mode from a computer (lasts 48 hours)." else "",
+                    style = mono(9.sp, Ox.Dim),
+                )
+            }
             Spacer(Modifier.height(14.dp))
             BasicText("FADE BETWEEN SONGS", style = mono(10.sp, Ox.Bone, w = 800))
             Spacer(Modifier.height(4.dp))

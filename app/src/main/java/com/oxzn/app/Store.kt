@@ -85,6 +85,9 @@ class Prefs(ctx: Context) {
     var liveCardText: Boolean
         get() = p.getBoolean("liveCardText", true)
         set(v) = p.edit().putBoolean("liveCardText", v).apply()
+    var glyph: Boolean
+        get() = p.getBoolean("glyph", true)
+        set(v) = p.edit().putBoolean("glyph", v).apply()
     var shake: Boolean
         get() = p.getBoolean("shake", true)
         set(v) = p.edit().putBoolean("shake", v).apply()

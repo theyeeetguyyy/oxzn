@@ -73,6 +73,8 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var theme by mutableStateOf(prefs.theme); private set
     var deskOpen by mutableStateOf(false)
     var queueOpen by mutableStateOf(false)
+    var glyph by mutableStateOf(prefs.glyph); private set
+    fun useGlyph(on: Boolean) { glyph = on; prefs.glyph = on }
     var shake by mutableStateOf(prefs.shake); private set
     fun useShake(on: Boolean) { shake = on; prefs.shake = on }
     var statsOpen by mutableStateOf(false)

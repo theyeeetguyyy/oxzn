@@ -544,6 +544,13 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             Spacer(Modifier.height(8.dp))
             // tools row
             Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                val up by com.oxzn.app.play.AppUpdate.state.collectAsState()
+                when (val u = up) {
+                    is com.oxzn.app.play.AppUpdate.State.Available -> Sticker("UPDATE ↓ ${u.tag}", Ox.Acid, Color.Black, -4f) { scope.launch { com.oxzn.app.play.AppUpdate.download(ctx, u) } }
+                    is com.oxzn.app.play.AppUpdate.State.Downloading -> Sticker("UPDATING ${(u.frac * 100).toInt()}%", Ox.Acid, Color.Black, -4f) { }
+                    is com.oxzn.app.play.AppUpdate.State.Ready -> Sticker("INSTALL ${u.tag} ↗", Ox.Flare, Color.Black, -4f) { com.oxzn.app.play.AppUpdate.install(ctx, u.file) }
+                    else -> {}
+                }
                 val qn by Hub.queue.collectAsState()
                 val qi by Hub.index.collectAsState()
                 Sticker("QUEUE ${(qn.size - qi - 1).coerceAtLeast(0)}", Color.White, Color.Black, -3f) { vm.queueOpen = true; Sfx.play("whoosh", 0.6f) }

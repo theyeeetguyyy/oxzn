@@ -9,12 +9,12 @@ val ksFile = rootProject.file("signing/oxzn.keystore")
 
 android {
     namespace = "com.oxzn.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.oxzn.app"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("OXZN_BUILD") ?: "1").toInt()
         versionName = "2.0." + (System.getenv("OXZN_BUILD") ?: "1")
     }
@@ -83,6 +83,7 @@ dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation(files("libs/glyph-sdk.aar"))
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-session:1.5.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.9.0")

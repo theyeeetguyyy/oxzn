@@ -1,5 +1,7 @@
 package com.oxzn.app.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
@@ -251,6 +253,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             Toggle("SQUARE COVERS", "crops youtube thumbnails to square for mp3s", square) { square = it; prefs.squareArt = it }
             Toggle("SKIP SPONSORS", "cuts sponsor reads out of youtube videos (sponsorblock)", sponsor) { sponsor = it; prefs.sponsorDefault = it }
             Toggle("TURBO", "pulls 6 chunks at once", turbo) { turbo = it; prefs.turbo = it }
+            UpdateRow()
             ThemeRack(vm)
             Toggle("INVERT", "flip the whole app light-for-dark. stacks with any theme", vm.invert) { vm.useInvert(it) }
             Toggle("SOUND", "synthesized clicks, thumps and chimes. quiet when your phone is on silent", sound) {
@@ -399,5 +402,42 @@ private fun ThemeRack(vm: OxVm) {
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun UpdateRow() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val up by com.oxzn.app.play.AppUpdate.state.collectAsState()
+    val S = com.oxzn.app.play.AppUpdate.State
+    val (line, btn) = when (val u = up) {
+        is S.Checking -> "checking GitHub…" to ""
+        is S.UpToDate -> "you're on the newest version" to "CHECK"
+        is S.Available -> "${u.tag} is out" to "GET IT"
+        is S.Downloading -> "downloading ${u.tag} · ${(u.frac * 100).toInt()}%" to ""
+        is S.Ready -> "${u.tag} downloaded" to "INSTALL"
+        is S.Failed -> u.why to "TRY AGAIN"
+        else -> "oxzn checks GitHub for new versions when it opens" to "CHECK"
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            BasicText("UPDATES · v2.0.${com.oxzn.app.play.AppUpdate.current(ctx)}", style = display(18.sp, Ox.Ink, w = 800, track = (-0.03).em))
+            BasicText(line, style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)))
+        }
+        if (btn.isNotEmpty()) BasicText(
+            btn, style = display(16.sp, Ox.Acid, w = 900),
+            modifier = Modifier.background(Ox.Ink).clickable {
+                when (val u = up) {
+                    is S.Available -> scope.launch { com.oxzn.app.play.AppUpdate.download(ctx, u) }
+                    is S.Ready -> com.oxzn.app.play.AppUpdate.install(ctx, u.file)
+                    else -> scope.launch { com.oxzn.app.play.AppUpdate.check(ctx) }
+                }
+            }.padding(horizontal = 8.dp, vertical = 5.dp),
+        )
     }
 }

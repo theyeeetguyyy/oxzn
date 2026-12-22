@@ -85,12 +85,17 @@ object Lyrics {
     /** "Artist - Title (Official Video)" style names: pull out the useful bits */
     private fun guess(t: Track): Pair<String, String> {
         var title = t.title
-        var artist = t.artist
-        if ((artist.isBlank() || artist.equals("unknown", true)) && " - " in title) {
-            artist = title.substringBefore(" - "); title = title.substringAfter(" - ")
+        var artist = t.artist.removeSuffix(" - Topic").removeSuffix("VEVO").trim()
+        // YouTube titles are often "Artist - Song (Official Video)"; the uploader tag may or may not be the artist
+        if (" - " in title) {
+            val left = title.substringBefore(" - ").trim()
+            if (artist.isBlank() || artist.equals("unknown", true) || artist == "oxzn" ||
+                left.contains(artist, true) || artist.contains(left, true)) {
+                artist = left; title = title.substringAfter(" - ")
+            }
         }
         title = title.replace(Regex("""[(\[][^)\]]*(official|video|audio|lyric|visuali[sz]er|hd|4k|mv)[^)\]]*[)\]]""", RegexOption.IGNORE_CASE), "").trim()
-        artist = artist.removeSuffix(" - Topic").trim()
+        title = title.replace(Regex("""\s*\|.*$"""), "").trim()  // "Song | Album | Label" -> "Song"
         return artist to title
     }
 

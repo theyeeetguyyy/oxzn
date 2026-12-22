@@ -40,6 +40,16 @@ jobs:
           curl -fsSL -o $d/instrument_serif_italic.ttf "$g/instrumentserif/InstrumentSerif-Italic.ttf"
           ls -la $d
 
+      - name: Glyph SDK (Nothing)
+        run: |
+          set -e
+          git clone --depth 1 https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit /tmp/gdk
+          find /tmp/gdk -name '*.aar' -o -name '*.jar' | head
+          mkdir -p app/libs
+          cp "$(find /tmp/gdk -name '*.aar' | head -1)" app/libs/glyph-sdk.aar
+          mkdir -p /tmp/gdkc && cd /tmp/gdkc && unzip -o -q $GITHUB_WORKSPACE/app/libs/glyph-sdk.aar classes.jar
+          for c in $(unzip -Z1 classes.jar | grep '\.class$' | grep -v '\$' | sed 's/\.class$//;s#/#.#g'); do javap -cp classes.jar "$c" || true; done
+
       - name: Build
         env:
           OXZN_BUILD: ${{ github.run_number }}
