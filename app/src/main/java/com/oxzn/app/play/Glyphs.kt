@@ -43,6 +43,9 @@ object Glyphs {
                             Common.is23111() -> Glyph.DEVICE_23111
                             Common.is23113() -> Glyph.DEVICE_23113
                             Common.is24111() -> Glyph.DEVICE_24111
+                            Common.is25111() -> Glyph.DEVICE_25111
+                            Common.is25111p() -> Glyph.DEVICE_25111p
+                            Common.is25131() -> Glyph.DEVICE_25131
                             else -> null
                         }
                         if (device == null) { state.value = "this model isn't supported yet"; return }

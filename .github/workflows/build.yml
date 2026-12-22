@@ -47,8 +47,9 @@ jobs:
           find /tmp/gdk -name '*.aar' -o -name '*.jar' | head
           mkdir -p app/libs
           cp "$(find /tmp/gdk -name '*.aar' | head -1)" app/libs/glyph-sdk.aar
+          unzip -p app/libs/glyph-sdk.aar AndroidManifest.xml | head -5
           mkdir -p /tmp/gdkc && cd /tmp/gdkc && unzip -o -q $GITHUB_WORKSPACE/app/libs/glyph-sdk.aar classes.jar
-          for c in $(unzip -Z1 classes.jar | grep '\.class$' | grep -v '\$' | sed 's/\.class$//;s#/#.#g'); do javap -cp classes.jar "$c" || true; done
+          for c in $(unzip -Z1 classes.jar | grep '\.class$' | grep 'ketchum' | grep -v '\$[0-9]' | sed 's/\.class$//;s#/#.#g'); do javap -cp classes.jar "$c" || true; done
 
       - name: Build
         env:
