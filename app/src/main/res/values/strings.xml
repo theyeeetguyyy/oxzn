@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">oxzn</string>
     <string name="toy_name">oxzn</string>
-    <string name="toy_summary">the song you're playing: its shape, and a ring that fills as it goes</string>
+    <string name="toy_summary">the song you\'re playing: its shape, and a ring that fills as it goes</string>
     <string name="share_label">oxzn it</string>
     <string name="sc_paste">Paste &amp; go</string>
     <string name="sc_paste_long">Paste the link and go</string>

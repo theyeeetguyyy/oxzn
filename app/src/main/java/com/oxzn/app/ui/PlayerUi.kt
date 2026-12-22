@@ -617,8 +617,8 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             }
         }
 
-        // live tempo under the engine sticker
-        val lp = rememberLivePulse()
+        // live tempo under the engine sticker (shares the wall's listener rather than running another)
+        val lp = dropPulse
         Column(
             Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 116.dp, end = 14.dp),
             horizontalAlignment = Alignment.End,
@@ -629,6 +629,26 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                     "${lp.f.bpm.toInt()} BPM",
                     style = mono(9.sp, Color.Black, w = 800),
                     modifier = Modifier.graphicsLayer { rotationZ = -3f; scaleX = 1f + lp.f.kick * 0.25f; scaleY = scaleX }.background(Color.White).padding(horizontal = 6.dp, vertical = 3.dp),
+                )
+            }
+            // where you are in the song, read ahead of time: a countdown before each drop
+            if (smap != null && playing) {
+                val p = pos
+                val nd = smap.nextDrop(p)
+                val (label, hot) = when {
+                    nd != null && nd - p in 0..10_000 -> "DROP IN 0:%02d".format(((nd - p) / 1000) + 1) to true
+                    smap.drops.any { p - it in 0..8000 } -> "THE DROP" to true
+                    p < smap.durMs * 0.08f -> "INTRO" to false
+                    p > smap.durMs * 0.92f -> "OUTRO" to false
+                    smap.at(p) < 0.3f -> "BREAKDOWN" to false
+                    nd != null && nd - p < 30_000 -> "BUILDING" to false
+                    else -> "RIDING IT" to false
+                }
+                BasicText(
+                    label,
+                    style = mono(9.sp, if (hot) Color.Black else Color.White, w = 800),
+                    modifier = Modifier.padding(top = 4.dp).graphicsLayer { rotationZ = 2f }
+                        .background(if (hot) Ox.Acid else Color.Black.copy(alpha = 0.7f)).padding(horizontal = 6.dp, vertical = 3.dp),
                 )
             }
             val la by com.oxzn.app.fx.Fx.loopA.collectAsState()
