@@ -71,12 +71,32 @@ object Deck {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    /** keep the background still for a whole song: one designed frame, not a slideshow */
-    fun ensureArt(mediaId: String?, pal: List<Int>, cover: Bitmap?, title: String) {
+    /** the cover, square, cached for the whole song */
+    fun ensureArt(mediaId: String?, pal: List<Int>, cover: Bitmap?) {
         if (mediaId == artFor && art != null) return
-        val b = Bitmap.createBitmap(360, 210, Bitmap.Config.RGB_565)
-        CardArt.still(b, pal, cover, title, (mediaId ?: title).hashCode())
+        val n = 160
+        val b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b)
+        if (cover != null) {
+            val side = minOf(cover.width, cover.height)
+            val src = android.graphics.Rect((cover.width - side) / 2, (cover.height - side) / 2, (cover.width + side) / 2, (cover.height + side) / 2)
+            c.drawBitmap(cover, src, android.graphics.Rect(0, 0, n, n), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        } else {
+            // no cover: a plain block in the song's own colours
+            val p = android.graphics.Paint()
+            p.shader = android.graphics.LinearGradient(0f, 0f, n.toFloat(), n.toFloat(), pal[1], pal[0], android.graphics.Shader.TileMode.CLAMP)
+            c.drawRect(0f, 0f, n.toFloat(), n.toFloat(), p)
+        }
         art = b; artFor = mediaId
+    }
+
+    /** a near-black card with just a hint of the song's colour */
+    private fun shade(c: Int): Int {
+        val k = 0.16f
+        val r = (0x0E * (1 - k) + android.graphics.Color.red(c) * k).toInt()
+        val g = (0x0E * (1 - k) + android.graphics.Color.green(c) * k).toInt()
+        val b = (0x10 * (1 - k) + android.graphics.Color.blue(c) * k).toInt()
+        return android.graphics.Color.rgb(r, g, b)
     }
 
     fun build(ctx: Context, player: Player): Notification {
@@ -87,45 +107,27 @@ object Deck {
         val title = (ex?.getString("title") ?: md.title?.toString() ?: "oxzn")
         val (t, a) = Track.split(title, md.artist?.toString() ?: "")
         val playing = player.isPlaying
-        ensureArt(player.currentMediaItem?.mediaId, pal, Art.cover(ex?.getString("cover")), t)
+        ensureArt(player.currentMediaItem?.mediaId, pal, Art.cover(ex?.getString("cover")))
         val pos = player.currentPosition.coerceAtLeast(0)
         val dur = player.duration.takeIf { it > 0 } ?: 0L
         val vivid = pal[0]
-        val light = pal[2]
 
         fun fill(rv: RemoteViews, big: Boolean) {
-            art?.let { rv.setImageViewBitmap(R.id.deck_art, it) }
-            rv.setTextViewText(R.id.deck_title, t.uppercase())
+            art?.let { rv.setImageViewBitmap(R.id.deck_cover, it) }
+            rv.setTextViewText(R.id.deck_title, t)
+            rv.setTextViewText(R.id.deck_artist, a.ifBlank { "oxzn" })
             rv.setImageViewResource(R.id.deck_play, if (playing) R.drawable.ic_n_pause else R.drawable.ic_n_play)
             rv.setOnClickPendingIntent(R.id.deck_play, pi(ctx, PlayerService.A_TOGGLE, 1))
             rv.setOnClickPendingIntent(R.id.deck_next, pi(ctx, PlayerService.A_NEXT, 2))
-            // paused: the waves stop by disappearing; playing: the tempo-matched set shows
-            val waves = listOf(R.id.deck_w_slow, R.id.deck_w_mid, R.id.deck_w_fast)
-            if (!big) {
-                rv.setViewVisibility(R.id.deck_w_mid, if (playing) android.view.View.VISIBLE else android.view.View.INVISIBLE)
-                tint(rv, R.id.deck_w_mid, vivid)
-                return
-            }
-            waves.forEachIndexed { i, id -> rv.setViewVisibility(id, if (playing && i == tempo) android.view.View.VISIBLE else android.view.View.GONE); tint(rv, id, vivid) }
-            listOf(R.id.deck_w2_slow, R.id.deck_w2_mid, R.id.deck_w2_fast).forEachIndexed { i, id ->
-                rv.setViewVisibility(id, if (playing && i == tempo) android.view.View.VISIBLE else android.view.View.GONE); tint(rv, id, light)
-            }
-            listOf(R.id.deck_rings_slow, R.id.deck_rings_mid, R.id.deck_rings_fast).forEachIndexed { i, id ->
-                rv.setViewVisibility(id, if (playing && i == tempo) android.view.View.VISIBLE else android.view.View.GONE); tint(rv, id, vivid)
-            }
-            rv.setViewVisibility(R.id.deck_eq_calm, if (playing && !hype) android.view.View.VISIBLE else android.view.View.GONE)
-            rv.setViewVisibility(R.id.deck_eq_hype, if (playing && hype) android.view.View.VISIBLE else android.view.View.GONE)
-            tint(rv, R.id.deck_eq_calm, light); tint(rv, R.id.deck_eq_hype, vivid)
-            rv.setViewVisibility(R.id.deck_scan, if (playing) android.view.View.VISIBLE else android.view.View.GONE)
-            rv.setTextViewText(R.id.deck_bpm, if (bpm > 0) "$bpm" else "")
-            rv.setTextViewText(R.id.deck_artist, a.ifBlank { "oxzn" })
-            rv.setInt(R.id.deck_tag, "setBackgroundColor", vivid)
-            rv.setTextViewText(R.id.deck_tag, if (playing) "● OXZN DECK${if (bpm > 0) " · $bpm BPM" else ""}" else "❚❚ PAUSED")
+            if (!big) return
+            rv.setOnClickPendingIntent(R.id.deck_prev, pi(ctx, PlayerService.A_PREV, 3))
+            // the one thing that moves: a small EQ in the song's colour, only while it plays
+            rv.setViewVisibility(R.id.deck_eq, if (playing) android.view.View.VISIBLE else android.view.View.INVISIBLE)
+            tint(rv, R.id.deck_eq, vivid)
             rv.setProgressBar(R.id.deck_seek, 1000, if (dur > 0) (pos * 1000 / dur).toInt() else 0, false)
             if (Build.VERSION.SDK_INT >= 31) runCatching { rv.setColorStateList(R.id.deck_seek, "setProgressTintList", ColorStateList.valueOf(vivid)) }
             rv.setChronometer(R.id.deck_time, SystemClock.elapsedRealtime() - pos, null, playing)
-            rv.setTextViewText(R.id.deck_dur, if (dur > 0) " / " + fmt(dur) else "")
-            rv.setOnClickPendingIntent(R.id.deck_prev, pi(ctx, PlayerService.A_PREV, 3))
+            rv.setTextViewText(R.id.deck_dur, if (dur > 0) fmt(dur) else "")
         }
 
         val small = RemoteViews(ctx.packageName, R.layout.deck_small).also { fill(it, false) }
@@ -147,7 +149,7 @@ object Deck {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setOngoing(playing)
-            .setColor(vivid)
+            .setColor(shade(vivid))
             .setColorized(true)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

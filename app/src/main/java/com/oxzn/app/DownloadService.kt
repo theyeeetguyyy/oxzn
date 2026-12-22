@@ -194,8 +194,7 @@ class DownloadService : Service() {
                 }
             }
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("oxzn")
-            .setContentText(text)
+            .setContentTitle(text)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setColor(0xFFCCFF00.toInt())

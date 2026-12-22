@@ -77,10 +77,23 @@ class PlayerService : MediaSessionService() {
             Intent(this, MainActivity::class.java).setAction("com.oxzn.app.PLAYER").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        if (!prefs.deckFix31) {
+            // older builds could switch the deck off by mistake (oxzn closed or updated while it went up): give it a fresh try
+            prefs.deckFix31 = true; prefs.deckBroken = false; prefs.deckPending = false
+        }
         if (prefs.deckPending) {
-            // the deck was going up when oxzn last died: this phone can't draw it, use Android's card
-            prefs.deckBroken = true; prefs.deckPending = false
-            android.util.Log.w("oxzn", "deck notification disabled after a crash")
+            // the deck was going up when oxzn last died. Only give up on it if Android actually rejected it.
+            val rejected = if (android.os.Build.VERSION.SDK_INT >= 30) runCatching {
+                val am = getSystemService(android.app.ActivityManager::class.java)
+                val last = am.getHistoricalProcessExitReasons(packageName, 0, 1).firstOrNull()
+                last != null && last.reason == android.app.ApplicationExitInfo.REASON_CRASH &&
+                    (last.description ?: "").contains("notification", ignoreCase = true)
+            }.getOrDefault(false) else true
+            prefs.deckPending = false
+            if (rejected) {
+                prefs.deckBroken = true
+                android.util.Log.w("oxzn", "deck notification disabled: Android rejected it")
+            }
         }
         live = LivePlayer(player)
         live.autoStill = prefs.liveArt
@@ -109,6 +122,7 @@ class PlayerService : MediaSessionService() {
                         pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL,
                     )
                 }
+                Glyphs.newSong(kotlin.random.Random.nextInt(4))
                 val md = mediaItem?.mediaMetadata ?: return
                 Stats.started(this@PlayerService, md.title?.toString() ?: "", md.artist?.toString() ?: "", md.extras?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL)
             }
@@ -120,6 +134,30 @@ class PlayerService : MediaSessionService() {
         scope.launch { deskLoop() }
         scope.launch { beatLoop() }
         scope.launch { artLoop() }
+        scope.launch { glyphLoop() }
+    }
+
+    /** Glyph Matrix phones keep the lights dancing with oxzn in the background; the player screen takes over when it's open */
+    private suspend fun glyphLoop() {
+        if (!Glyphs.matrixPhone()) return
+        val f = Pulse.Frame()
+        var mine = false
+        while (scope.isActive) {
+            val want = prefs.glyph && player.isPlaying && !Glyphs.uiActive
+            if (want) {
+                if (!Glyphs.running()) { Glyphs.start(this@PlayerService); mine = true }
+                if (mine) {
+                    withContext(Dispatchers.Default) { Pulse.analyze(f, true, prefs.calm) }
+                    Glyphs.show(f, true)
+                }
+                delay(66)
+            } else {
+                if (mine && !Glyphs.uiActive) { Glyphs.stop() }
+                mine = false
+                delay(500)
+            }
+        }
+        if (mine) Glyphs.stop()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -177,9 +215,9 @@ class PlayerService : MediaSessionService() {
                     if (shown) { cancelStrip(); shown = false }
                     val playing = player.isPlaying
                     withContext(Dispatchers.Default) { Pulse.analyze(frame, playing, prefs.calm); Deck.listen(frame) }
-                    val key = "${Deck.tempo}|${Deck.hype}|$playing|${player.currentMediaItem?.mediaId}|${Deck.bpm / 4}"
+                    val key = "$playing|${player.currentMediaItem?.mediaId}"
                     val nowMs = System.currentTimeMillis()
-                    if (key != deckKey || nowMs - deckAt > 1500) {
+                    if (key != deckKey || nowMs - deckAt > 3000) {
                         deckKey = key; deckAt = nowMs
                         Deck.guard(this@PlayerService)
                         getSystemService(NotificationManager::class.java).notify(Deck.ID, Deck.build(this@PlayerService, live))

@@ -343,6 +343,16 @@ private fun Card(p: Probe, modifier: Modifier) {
                     style = mono(9.sp, Ox.Dim),
                     maxLines = 1,
                 )
+                val dupe = remember(p.url, p.title) { if (p.isPlaylist) null else com.oxzn.app.Dupes.find(p.url, p.title, p.uploader) }
+                if (dupe != null) {
+                    androidx.compose.runtime.LaunchedEffect(dupe) { Sfx.play("nope", 0.6f) }
+                    Spacer(Modifier.height(8.dp))
+                    BasicText(
+                        "YOU MIGHT HAVE THIS ALREADY: ${dupe.why}, \"${dupe.name}\". drop it on a slot to grab another copy anyway.",
+                        style = mono(9.sp, Ox.Ink, w = 800),
+                        modifier = Modifier.background(Ox.Flare).padding(horizontal = 6.dp, vertical = 4.dp),
+                    )
+                }
             }
         }
     }

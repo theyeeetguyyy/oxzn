@@ -95,6 +95,19 @@ class Prefs(ctx: Context) {
     var deckPending: Boolean
         get() = p.getBoolean("deckPending", false)
         set(v) = p.edit().putBoolean("deckPending", v).commit().let { }
+    var deckFix31: Boolean
+        get() = p.getBoolean("deckFix31", false)
+        set(v) = p.edit().putBoolean("deckFix31", v).apply()
+    var vizPerSong: Boolean
+        get() = p.getBoolean("vizPerSong", true)
+        set(v) = p.edit().putBoolean("vizPerSong", v).apply()
+    /** how hard the visuals move with the music: 0 soft, 1 mid, 2 punchy, 3 wild */
+    var react: Int
+        get() = p.getInt("react", 2)
+        set(v) = p.edit().putInt("react", v).apply()
+    var gestureHelpSeen: Boolean
+        get() = p.getBoolean("gestureHelpSeen", false)
+        set(v) = p.edit().putBoolean("gestureHelpSeen", v).apply()
     var deckBroken: Boolean
         get() = p.getBoolean("deckBroken", false)
         set(v) = p.edit().putBoolean("deckBroken", v).apply()

@@ -83,6 +83,8 @@ fun OxRoot(vm: OxVm) {
         }
         val gctx = LocalContext.current
         LaunchedEffect(resumed) {
+            com.oxzn.app.play.Glyphs.uiActive = resumed
+            // when oxzn leaves the screen, the player service carries on (matrix phones) or the lights go off
             if (!resumed) { com.oxzn.app.play.Glyphs.stop(); return@LaunchedEffect }
             com.oxzn.app.play.Glyphs.start(gctx)
             val f = com.oxzn.app.play.Pulse.Frame()
@@ -92,7 +94,7 @@ fun OxRoot(vm: OxVm) {
                 delay(66)
             }
         }
-        DisposableEffect(Unit) { onDispose { com.oxzn.app.play.Glyphs.stop() } }
+        DisposableEffect(Unit) { onDispose { com.oxzn.app.play.Glyphs.uiActive = false; com.oxzn.app.play.Glyphs.stop() } }
     }
 
     // theme engine: every change of theme, invert or (in COVER) track melts the whole app into new colours
@@ -171,8 +173,9 @@ fun OxRoot(vm: OxVm) {
     var folderCard by remember { mutableStateOf(!vm.prefs.folderAsked && vm.folder == null) }
     LaunchedEffect(vm.folder) { if (vm.folder != null) folderCard = false }
 
-    BackHandler(enabled = vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
+    BackHandler(enabled = vm.gesturesOpen || vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
         when {
+            vm.gesturesOpen -> vm.gesturesOpen = false
             vm.typing -> vm.typing = false
             vm.settingsOpen -> vm.settingsOpen = false
             vm.archiveOpen -> vm.archiveOpen = false

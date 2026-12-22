@@ -102,10 +102,22 @@ tap_text "STATS"; sleep 3; shot 30-stats
 adb shell input keyevent KEYCODE_BACK; sleep 1
 tap_text "QUEUE"; sleep 3; shot 31-queue
 adb shell input keyevent KEYCODE_BACK; sleep 1
-adb shell input swipe $((SW/2)) 2 $((SW/2)) $((SH*7/10)) 300; sleep 1
-adb shell input swipe $((SW/2)) 2 $((SW/2)) $((SH*7/10)) 300; sleep 3; shot 27-shade
+adb shell dumpsys notification --noredact > shots/notifs-full.txt 2>&1 || true
+grep -n "pkg=$PKG\|android.title=\|channel=oxzn" shots/notifs-full.txt | head -40 > shots/notifs.txt || true
+adb shell cmd statusbar expand-notifications; sleep 3; shot 27-shade
 sleep 1; shot 27b-shade
-adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell cmd statusbar collapse; sleep 1
+# gestures: the guide, then a drawn circle (shuffle) in the open middle of the wall
+tap_text "GESTURES ?"; sleep 2
+if has "all of these work"; then shot 32-gestures; adb shell input keyevent KEYCODE_BACK; sleep 1; fi
+CX=$((SW/2)); CY=$((SH*2/5)); R=$((SW/5))
+adb shell "input motionevent DOWN $((CX+R)) $CY; \
+  input motionevent MOVE $((CX+R*7/10)) $((CY+R*7/10)); input motionevent MOVE $CX $((CY+R)); \
+  input motionevent MOVE $((CX-R*7/10)) $((CY+R*7/10)); input motionevent MOVE $((CX-R)) $CY; \
+  input motionevent MOVE $((CX-R*7/10)) $((CY-R*7/10)); input motionevent MOVE $CX $((CY-R)); \
+  input motionevent MOVE $((CX+R*7/10)) $((CY-R*7/10)); input motionevent MOVE $((CX+R)) $((CY+R/10)); \
+  input motionevent MOVE $((CX+R*7/10)) $((CY+R*7/10)); input motionevent UP $((CX+R*7/10)) $((CY+R*7/10))" || true
+sleep 0.4; shot 33-circle
 # grab overlay + archive still reachable
 tap_text "+ GRAB"; sleep 2; shot 28-grab
 tap_text "ARCHIVE ↗"; sleep 2; shot 08-archive

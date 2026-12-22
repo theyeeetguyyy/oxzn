@@ -299,4 +299,15 @@ object Pulse {
             len = len shl 1
         }
     }
+
+    /** make a frame hit harder (k > 1) or softer (k < 1) for the visuals; the integrated times stay as they are */
+    fun boost(f: Frame, k: Float) {
+        if (k == 1f) return
+        fun b(x: Float) = (x * k).coerceIn(0f, 1.3f)
+        for (i in 0 until BANDS) f.bands[i] = b(f.bands[i])
+        for (i in 0 until 6) f.six[i] = b(f.six[i])
+        f.bass = b(f.bass); f.mid = b(f.mid); f.high = b(f.high); f.level = b(f.level)
+        f.beat = b(f.beat); f.energy = b(f.energy)
+        f.kick = b(f.kick); f.snare = b(f.snare); f.hat = b(f.hat)
+    }
 }

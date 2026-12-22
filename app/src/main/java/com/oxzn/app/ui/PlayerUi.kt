@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -81,6 +82,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -193,8 +197,20 @@ fun Wall(vm: OxVm, bottomInset: Int) {
     val hearts by com.oxzn.app.play.Faves.hearts.collectAsState()
     val pins by com.oxzn.app.play.Faves.pins.collectAsState()
     LaunchedEffect(Unit) { com.oxzn.app.play.Faves.load(ctx) }
-    // a song with a pinned visual always opens on it
-    LaunchedEffect(now?.uri) { now?.uri?.let { u -> pins[u]?.let { vm.pickViz(it) } } }
+    // a song with a pinned visual always opens on it; otherwise every new song gets a fresh visual
+    var lastSong by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(now?.uri) {
+        val u = now?.uri ?: return@LaunchedEffect
+        val pin = pins[u]
+        if (pin != null) vm.pickViz(pin)
+        else if (vm.vizPerSong && lastSong != null && lastSong != u) {
+            val n = presetsHere.size
+            var i = Random.nextInt(n)
+            if (n > 1 && i == vm.vizIndex) i = (i + 1 + Random.nextInt(n - 1)) % n
+            vm.pickViz(i)
+        }
+        lastSong = u
+    }
     val heartA = remember { Animatable(1f) }
     fun heartBurst() { scope.launch { heartA.snapTo(0f); heartA.animateTo(1f, tween(900)) } }
 
@@ -215,6 +231,26 @@ fun Wall(vm: OxVm, bottomInset: Int) {
 
     var lastTap by remember { mutableLongStateOf(0L) }
     var tapAt by remember { mutableStateOf(Offset.Unspecified) }
+    // where things sit on screen, so gestures know what's under the finger
+    var wallTop by remember { mutableFloatStateOf(0f) }
+    var wallLeft by remember { mutableFloatStateOf(0f) }
+    var controlsTop by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    var titleRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+    var pendingTap by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var volHud by remember { mutableFloatStateOf(0f) }
+    var volShow by remember { mutableLongStateOf(0L) }
+    fun shuffleVisual() {
+        val n = presetsHere.size
+        var i = Random.nextInt(n)
+        if (n > 1 && i == vm.vizIndex) i = (i + 1 + Random.nextInt(n - 1)) % n
+        vm.pickViz(i); Sfx.play("drop", 0.7f)
+    }
+    fun shuffleSongs() {
+        val q = Hub.queue.value; val qi = Hub.index.value
+        if (q.size - qi - 1 >= 2) { Hub.shuffleUpcoming(ctx); Hub.next(ctx) }
+        else if (tracks.size > 1) Hub.play(ctx, tracks.shuffled(), 0)
+        Sfx.play("drop", 0.8f)
+    }
 
     // engine-to-engine transitions: the new engine is cut into the old one with a mask
     var shown by remember { mutableStateOf(preset) }
@@ -273,61 +309,103 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         )
         // readability veil at the bottom
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
+        // the screen's edge glows with the bass and flares on the kick
+        if (!vm.calm) Canvas(Modifier.fillMaxSize()) {
+            dropPulse.tick
+            val f = dropPulse.f
+            val a = (f.bass * 0.25f + f.kick * 0.35f).coerceIn(0f, 0.6f)
+            if (a > 0.02f) {
+                val w = 5.dp.toPx() + f.kick * 6.dp.toPx()
+                drawRect(ink.vivid.copy(alpha = a), topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), style = Stroke(width = w))
+            }
+        }
 
-        // gestures: tap = play/pause, double tap = chaos, swipe ← → = tracks, swipe ↑ ↓ = engines, hold = scrub ring
-        val navPx = WindowInsets.navigationBars.getBottom(LocalDensity.current)
+        // gestures, all on the open wall (the controls at the bottom own their own touches):
+        // tap play/pause · double tap new visual (on the title: fave) · swipe ←→ track · swipe ↑↓ visual · hold = scrub ring
+        // draw a circle = shuffle the songs · two fingers ↑↓ volume · two fingers ←→ skip 10s · two-finger tap fave
+        // pinch in = queue · pinch out = zen
         Box(
             Modifier
                 .fillMaxSize()
-                .pointerInput(bottomInset, navPx) {
-                    // the controls at the bottom own their touches: no track or engine swipes start there
-                    val dead = (200 + bottomInset).dp.toPx() + navPx
+                .onGloballyPositioned { val p = it.positionInWindow(); wallTop = p.y; wallLeft = p.x }
+                .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        if (down.isConsumed || down.position.y > size.height - dead) return@awaitEachGesture
+                        val win = Offset(down.position.x + wallLeft, down.position.y + wallTop)
+                        if (down.isConsumed || (!vm.zen && win.y > controlsTop - 4.dp.toPx())) return@awaitEachGesture
                         tapAt = down.position
+                        val slop = viewConfiguration.touchSlop * 1.5f
                         var end = down.position
+                        val path = ArrayList<Offset>(64).apply { add(down.position) }
+                        // 0 tap, 1 moving, 2 quick flick, 3 a second finger landed, null = held still
                         val result = withTimeoutOrNull(380L) {
                             while (true) {
-                                val ch = awaitPointerEvent().changes.first()
-                                if (!ch.pressed) { end = ch.position; return@withTimeoutOrNull if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop * 1.5f) 2 else 0 }
-                                if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop * 1.5f) { end = ch.position; return@withTimeoutOrNull 1 }
+                                val ev = awaitPointerEvent()
+                                if (ev.changes.count { it.pressed } >= 2) return@withTimeoutOrNull 3
+                                val ch = ev.changes.firstOrNull { it.id == down.id } ?: ev.changes.first()
+                                path.add(ch.position)
+                                if (!ch.pressed) { end = ch.position; return@withTimeoutOrNull if ((ch.position - down.position).getDistance() > slop) 2 else 0 }
+                                if ((ch.position - down.position).getDistance() > slop) { end = ch.position; return@withTimeoutOrNull 1 }
                             }
                             @Suppress("UNREACHABLE_CODE") 0
                         }
-                        when (result) {
-                            0 -> {
+                        var multi = result == 3
+                        when {
+                            result == 0 -> {
                                 val t = System.currentTimeMillis()
                                 if (t - lastTap < 300) {
-                                    vm.pickViz(Random.nextInt(presetsHere.size)); pop(down.position, "CHAOS")
-                                    Sfx.play("drop", 0.7f)
+                                    pendingTap?.cancel(); pendingTap = null
+                                    if (titleRect.contains(win)) {
+                                        now?.let { tr ->
+                                            val on = com.oxzn.app.play.Faves.toggle(ctx, tr.uri)
+                                            if (on) heartBurst()
+                                            pop(down.position, if (on) "★ FAVE" else "☆")
+                                            Sfx.play(if (on) "done" else "off")
+                                        }
+                                    } else {
+                                        shuffleVisual(); pop(down.position, "NEW VISUAL ✦")
+                                    }
+                                    lastTap = 0L
                                 } else {
-                                    if (Hub.now.value == null && tracks.isNotEmpty()) Hub.play(ctx, tracks, 0) else Hub.toggle(ctx)
-                                    pop(down.position, if (Hub.playing.value) "❚❚" else "▶")
-                                    Sfx.play("tap", 0.6f)
+                                    lastTap = t
+                                    // wait a moment in case it's a double tap, so a double tap never pauses the song
+                                    pendingTap = scope.launch {
+                                        delay(260)
+                                        if (Hub.now.value == null && tracks.isNotEmpty()) Hub.play(ctx, tracks, 0) else Hub.toggle(ctx)
+                                        pop(down.position, if (Hub.playing.value) "▶" else "❚❚")
+                                        Sfx.play("tap", 0.6f)
+                                        pendingTap = null
+                                    }
                                 }
-                                lastTap = t
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             }
-                            1, 2 -> {
-                                while (result == 1) {
-                                    val ch = awaitPointerEvent().changes.first()
+                            result == 1 || result == 2 -> {
+                                if (result == 1) while (true) {
+                                    val ev = awaitPointerEvent()
+                                    if (ev.changes.count { it.pressed } >= 2 && path.size < 12) { multi = true; break }
+                                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: ev.changes.first()
                                     if (!ch.pressed) break
-                                    end = ch.position; ch.consume()
+                                    end = ch.position; path.add(ch.position); ch.consume()
                                 }
-                                val d = end - down.position
-                                val ax = kotlin.math.abs(d.x); val ay = kotlin.math.abs(d.y)
-                                if (ax < 90.dp.toPx() && ay < 60.dp.toPx()) {
-                                    // too short to mean anything: ignore
-                                } else if (ax > ay * 1.8f && ax > 90.dp.toPx()) {
-                                    if (d.x < 0) { Hub.next(ctx); pop(end, "NEXT →") } else { Hub.prev(ctx); pop(end, "← BACK") }
-                                } else if (ay > ax * 1.3f) {
-                                    vm.pickViz(vm.vizIndex + if (d.y < 0) 1 else -1)
-                                    Sfx.play("chip")
+                                if (!multi) {
+                                    val d = end - down.position
+                                    val ax = kotlin.math.abs(d.x); val ay = kotlin.math.abs(d.y)
+                                    if (isCircle(path, 70.dp.toPx())) {
+                                        shuffleSongs(); pop(end, "SHUFFLED ⟳")
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    } else if (ax < 90.dp.toPx() && ay < 60.dp.toPx()) {
+                                        // too short to mean anything: ignore
+                                    } else if (ax > ay * 1.8f && ax > 90.dp.toPx()) {
+                                        if (d.x < 0) { Hub.next(ctx); pop(end, "NEXT →") } else { Hub.prev(ctx); pop(end, "← BACK") }
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    } else if (ay > ax * 1.3f) {
+                                        vm.pickViz(vm.vizIndex + if (d.y < 0) 1 else -1)
+                                        Sfx.play("chip")
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
                                 }
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             }
-                            else -> {
+                            result == null -> {
                                 // held: radial scrubber around the finger
                                 ring = down.position
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -349,6 +427,39 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                                 Sfx.play("drop", 0.6f)
                                 ring = null
                             }
+                        }
+                        if (multi) {
+                            pendingTap?.cancel(); pendingTap = null
+                            val am = ctx.getSystemService(android.media.AudioManager::class.java)
+                            val vMax = am?.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC) ?: 15
+                            val v0 = am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0
+                            val span = 260.dp.toPx()
+                            val r = twoFingers(30.dp.toPx(), 60.dp.toPx()) { dy ->
+                                val nv = (v0 + (-dy / span) * vMax).roundToInt().coerceIn(0, vMax)
+                                if (am != null && nv != am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)) {
+                                    am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, nv, 0)
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                                volHud = nv / vMax.toFloat(); volShow = System.currentTimeMillis()
+                            }
+                            when (r.kind) {
+                                Two.TAP -> now?.let { tr ->
+                                    val on = com.oxzn.app.play.Faves.toggle(ctx, tr.uri)
+                                    if (on) heartBurst()
+                                    pop(r.at, if (on) "★ FAVE" else "☆")
+                                    Sfx.play(if (on) "done" else "off")
+                                }
+                                Two.PINCH_IN -> { vm.queueOpen = true; pop(r.at, "QUEUE") }
+                                Two.PINCH_OUT -> { vm.zen = !vm.zen; pop(r.at, if (vm.zen) "ZEN" else "BACK") }
+                                Two.SEEK -> {
+                                    val steps = (r.dx / 60.dp.toPx()).roundToInt().let { if (it == 0) (if (r.dx > 0) 1 else -1) else it }
+                                    Hub.seek(ctx, Hub.position() + steps * 10_000L)
+                                    pop(r.at, if (steps > 0) "+${steps * 10}s" else "${steps * 10}s")
+                                    Sfx.play("chip")
+                                }
+                                else -> {}
+                            }
+                            if (r.kind != Two.NONE && r.kind != Two.VOLUME) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         }
                     }
                 }
@@ -500,14 +611,17 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             if (now != null) {
                 val (tTitle, tArtist) = com.oxzn.app.play.Track.split(now!!.title, now!!.artist)
                 val faved = now!!.uri in hearts
-                Box(Modifier.pointerInput(now!!.uri) {
-                    detectTapGestures(onDoubleTap = {
-                        val on = com.oxzn.app.play.Faves.toggle(ctx, now!!.uri)
-                        if (on) heartBurst()
-                        Sfx.play(if (on) "done" else "off")
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    })
-                }) {
+                Box(
+                    Modifier
+                        .onGloballyPositioned { c -> titleRect = androidx.compose.ui.geometry.Rect(c.positionInWindow(), Size(c.size.width.toFloat(), c.size.height.toFloat())) }
+                        .graphicsLayer {
+                            // the title breathes with the kick
+                            dropPulse.tick
+                            val k = if (vm.calm) 0f else dropPulse.f.kick
+                            scaleX = 1f + k * 0.035f; scaleY = scaleX
+                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f)
+                        }
+                ) {
                     Tag(tTitle, ink)
                     if (faved) BasicText("★", style = display(30.sp, Ox.Flare), modifier = Modifier.align(Alignment.TopEnd).graphicsLayer { rotationZ = 12f })
                 }
@@ -539,6 +653,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 .navigationBarsPadding()
                 .padding(bottom = (10 + bottomInset).dp)
                 .fillMaxWidth()
+                .onGloballyPositioned { controlsTop = it.positionInWindow().y }
         ) {
             DripBar(pos, dur, ink, onSeek = { f -> Hub.seek(ctx, (f * dur).toLong()) })
             Spacer(Modifier.height(8.dp))
@@ -563,6 +678,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker("STATS", Ox.Ice, Color.Black, 4f) { vm.statsOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker(if (vm.lyrics) "LYRICS ■" else "LYRICS □", if (vm.lyrics) Color.White else Color.Black, if (vm.lyrics) Color.Black else Color.White, -3f) { vm.useLyrics(!vm.lyrics); Sfx.play(if (vm.lyrics) "on" else "off") }
+                Sticker("GESTURES ?", Color.White, Color.Black, 2f) { vm.gesturesOpen = true; Sfx.play("chip") }
                 Sticker("ZEN", Color.Black, Color.White, -2f) { vm.zen = true; Sfx.play("whoosh", 0.4f) }
                 Sticker("BRAKE", Color.Black, Ox.Flare, 2f) { com.oxzn.app.fx.Fx.brake.value++; Sfx.play("cancel") }
                 Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.useAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
@@ -583,19 +699,38 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             }
         }
 
-        // first-run hint
+        // first-run hint: small, up top, out of the way of the swipes
         if (now != null && !vm.wallHintSeen) {
             BasicText(
-                "TAP = PLAY/PAUSE · SWIPE ←→ = TRACK · SWIPE ↑↓ = VISUALS · DOUBLE TAP = CHAOS · HOLD = SCRUB · DOUBLE TAP TITLE = FAVE · SHAKE = CHAOS",
-                style = mono(8.sp, Color.Black, w = 800),
+                "NEW GESTURES · TAP TO SEE THEM ALL",
+                style = mono(9.sp, Color.Black, w = 800),
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(24.dp)
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 64.dp)
                     .background(Color.White)
-                    .clickable { vm.wallHintSeen = true }
-                    .padding(8.dp),
+                    .clickable { vm.wallHintSeen = true; vm.gesturesOpen = true }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
+
+        // volume, while two fingers slide up or down
+        if (volShow > 0) {
+            LaunchedEffect(volShow) { delay(1100); volShow = 0L }
+            Column(
+                Modifier.align(Alignment.CenterEnd).padding(end = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.width(14.dp).height(180.dp).background(Color.White.copy(alpha = 0.18f))) {
+                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(volHud.coerceIn(0f, 1f)).background(ink.vivid))
+                }
+                Spacer(Modifier.height(6.dp))
+                BasicText("${(volHud * 100).roundToInt()}", style = display(22.sp, Color.White, w = 900))
+                BasicText("VOL", style = mono(8.sp, Color.White, w = 800))
+            }
+        }
+
+        if (vm.gesturesOpen) GestureSheet(vm)
 
         // tap stamp
         stamp?.let { (at, s) ->
@@ -863,6 +998,7 @@ fun CrateScreen(vm: OxVm) {
         when (sort) {
             1 -> base.sortedBy { com.oxzn.app.play.Track.split(it.title, it.artist).first.lowercase() }
             2 -> base.sortedByDescending { playsOf(it) }
+            5 -> com.oxzn.app.Dupes.inCrate().flatten().filter { it in base }
             3 -> base.sortedBy { hueOf(it) }
             4 -> base.filter { it.uri in hearts }
             else -> base
@@ -939,7 +1075,8 @@ fun CrateScreen(vm: OxVm) {
             }
             Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                 BasicText("SORT", style = mono(8.sp, Ox.Dim, w = 800), modifier = Modifier.padding(end = 6.dp))
-                listOf("RECENT", "A–Z", "MOST PLAYED", "BY COLOUR", "★ FAVES ${hearts.size}").forEachIndexed { k, label ->
+                val dupeCount = remember(tracks) { com.oxzn.app.Dupes.inCrate().sumOf { it.size } }
+                listOf("RECENT", "A–Z", "MOST PLAYED", "BY COLOUR", "★ FAVES ${hearts.size}", "DUPES $dupeCount").forEachIndexed { k, label ->
                     Chip(label, if (k == 3) Ox.Flare else Ox.Bone, filled = sort == k) { sort = k; Sfx.play("chip") }
                     Spacer(Modifier.width(6.dp))
                 }
@@ -950,6 +1087,10 @@ fun CrateScreen(vm: OxVm) {
                     shown.forEach { t -> Box(Modifier.weight(1f).fillMaxSize().background(Color(t.pal[0]))) }
                 }
             }
+            if (sort == 5) BasicText(
+                if (shown.isEmpty()) "no duplicates. every song in the crate is a different song." else "songs that look like the same song, side by side. play them to compare, then delete the copy you don't want from your files app.",
+                style = mono(9.sp, Ox.Flare), modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
             BasicText("swipe a song → to play it next, ← to add it to the queue", style = mono(8.sp, Ox.Dim), modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
             LazyColumn(contentPadding = PaddingValues(bottom = 140.dp, top = 6.dp)) {
                 itemsIndexed(shown, key = { _, t -> t.uri }) { i, t ->
@@ -1146,3 +1287,117 @@ fun NowStrip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Suppress("unused") private val keepBase = Base.PLASMA
+
+/** a one-finger path that loops round: the turning adds up to most of a full circle, and it isn't tiny */
+internal fun isCircle(path: List<Offset>, minSize: Float): Boolean {
+    if (path.size < 8) return false
+    var minX = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
+    for (p in path) { minX = minOf(minX, p.x); maxX = maxOf(maxX, p.x); minY = minOf(minY, p.y); maxY = maxOf(maxY, p.y) }
+    if (maxX - minX < minSize || maxY - minY < minSize) return false
+    // thin the path out so jitter doesn't count as turning
+    val pts = ArrayList<Offset>()
+    for (p in path) if (pts.isEmpty() || (p - pts.last()).getDistance() > 14f) pts.add(p)
+    if (pts.size < 6) return false
+    var turn = 0f
+    var lastA = Float.NaN
+    for (i in 1 until pts.size) {
+        val d = pts[i] - pts[i - 1]
+        val a = atan2(d.y, d.x)
+        if (!lastA.isNaN()) {
+            var da = a - lastA
+            while (da > PI) da -= (2 * PI).toFloat()
+            while (da < -PI) da += (2 * PI).toFloat()
+            turn += da
+        }
+        lastA = a
+    }
+    return kotlin.math.abs(turn) > 5.0f
+}
+
+internal enum class Two { NONE, TAP, PINCH_IN, PINCH_OUT, VOLUME, SEEK }
+internal data class TwoResult(val kind: Two, val dx: Float, val at: Offset)
+
+/**
+ * Two fingers on the wall. Decides once what the gesture is: a pinch, a vertical slide (volume,
+ * reported live through [onVolume] as the total vertical travel) or a sideways slide (seek),
+ * or a quick tap that barely moved.
+ */
+internal suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.twoFingers(
+    slide: Float, seek: Float, onVolume: (Float) -> Unit,
+): TwoResult {
+    var c0 = Offset.Unspecified
+    var d0 = 0f
+    var mode = Two.NONE
+    var dx = 0f; var dy = 0f; var ratio = 1f
+    var c = Offset.Zero
+    var moved = 0f
+    val t0 = System.currentTimeMillis()
+    while (true) {
+        val ev = awaitPointerEvent()
+        val down = ev.changes.filter { it.pressed }
+        if (down.size >= 2) {
+            val a = down[0].position; val b = down[1].position
+            c = (a + b) / 2f
+            val d = (a - b).getDistance()
+            if (!c0.isSpecified) { c0 = c; d0 = d.coerceAtLeast(1f) }
+            dx = c.x - c0.x; dy = c.y - c0.y; ratio = d / d0
+            moved = maxOf(moved, kotlin.math.abs(dx), kotlin.math.abs(dy), kotlin.math.abs(d - d0))
+            if (mode == Two.NONE) {
+                mode = when {
+                    kotlin.math.abs(ratio - 1f) > 0.28f -> if (ratio < 1f) Two.PINCH_IN else Two.PINCH_OUT
+                    kotlin.math.abs(dy) > slide && kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.2f -> Two.VOLUME
+                    kotlin.math.abs(dx) > seek && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.2f -> Two.SEEK
+                    else -> Two.NONE
+                }
+            }
+            if (mode == Two.PINCH_IN || mode == Two.PINCH_OUT) mode = if (ratio < 1f) Two.PINCH_IN else Two.PINCH_OUT
+            if (mode == Two.VOLUME) onVolume(dy)
+        }
+        ev.changes.forEach { it.consume() }
+        if (ev.changes.none { it.pressed }) break
+    }
+    if (mode == Two.NONE && moved < 24f && System.currentTimeMillis() - t0 < 350) mode = Two.TAP
+    return TwoResult(mode, dx, if (c0.isSpecified) c else Offset.Zero)
+}
+
+
+@Composable
+private fun GestureSheet(vm: OxVm) {
+    val rows = buildList {
+        add("TAP" to "play / pause")
+        add("DOUBLE TAP" to "a new visual")
+        add("DOUBLE TAP THE TITLE" to "fave the song")
+        add("SWIPE ← →" to "next / previous song")
+        add("SWIPE ↑ ↓" to "next / previous visual")
+        add("DRAW A CIRCLE" to "shuffle the songs")
+        add("HOLD" to "scrub ring: turn your finger round to seek")
+        add("TWO FINGERS ↑ ↓" to "volume")
+        add("TWO FINGERS ← →" to "skip 10 seconds (further = more)")
+        add("TWO-FINGER TAP" to "fave the song")
+        add("PINCH IN" to "open the queue")
+        add("PINCH OUT" to "zen: only the visuals")
+        if (vm.shake) add("SHAKE" to "a new visual")
+        add("DRAG THE TIME BAR" to "seek, with a tick every 5%")
+    }
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.88f))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { vm.gesturesOpen = false }
+    ) {
+        Column(Modifier.statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 18.dp)) {
+            BasicText("GESTURES", style = display(44.sp, Ox.Acid, w = 900))
+            BasicText("all of these work anywhere on the visual, above the buttons. tap anywhere to close.", style = mono(9.sp, Ox.Dim))
+            Spacer(Modifier.height(14.dp))
+            rows.forEachIndexed { i, (g, what) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BasicText(
+                        g,
+                        style = mono(10.sp, Color.Black, w = 800),
+                        modifier = Modifier.graphicsLayer { rotationZ = if (i % 2 == 0) -1.5f else 1.5f }.background(if (i % 3 == 0) Ox.Acid else if (i % 3 == 1) Color.White else Ox.Ice).padding(horizontal = 6.dp, vertical = 3.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    BasicText(what, style = serif(17.sp, Color.White))
+                }
+            }
+        }
+    }
+}

@@ -78,6 +78,11 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var shake by mutableStateOf(prefs.shake); private set
     fun useShake(on: Boolean) { shake = on; prefs.shake = on }
     var statsOpen by mutableStateOf(false)
+    var vizPerSong by mutableStateOf(prefs.vizPerSong); private set
+    fun useVizPerSong(on: Boolean) { vizPerSong = on; prefs.vizPerSong = on }
+    var react by mutableStateOf(prefs.react.also { com.oxzn.app.viz.React.set(it) }); private set
+    fun useReact(i: Int) { react = i; prefs.react = i; com.oxzn.app.viz.React.set(i) }
+    var gesturesOpen by mutableStateOf(false)
     var zen by mutableStateOf(false)
     var lyrics by mutableStateOf(prefs.lyrics); private set
     fun useLyrics(on: Boolean) { lyrics = on; prefs.lyrics = on }
@@ -200,6 +205,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
             key = slot.key,
             extras = extras,
         )
+        if (!p.isPlaylist) com.oxzn.app.Dupes.find(p.url, p.title, p.uploader)?.let { say("grabbing a second copy of ${it.name}") }
         prefs.lastKind = slot.kind
         prefs.lastKey = slot.key
         Store.add(job)
@@ -209,6 +215,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
 
     /** Share-sheet fast path: no questions, uses the last slot you picked. */
     fun instant(url: String) {
+        com.oxzn.app.Dupes.find(url, null)?.let { say("heads up: ${it.why} (${it.name}). grabbing another copy.") }
         val kind = prefs.lastKind
         val key = if (Links.site(url) == "SOUNDCLOUD" && kind == Kind.VIDEO) "320" else prefs.lastKey
         val realKind = if (Links.site(url) == "SOUNDCLOUD") Kind.AUDIO else kind

@@ -205,6 +205,20 @@ fun DeskScreen(vm: OxVm) {
             BasicText("winds the song down like a turntable losing power, then pauses.", style = mono(9.sp, Ox.Dim))
 
             Spacer(Modifier.height(20.dp))
+            BasicText("HOW HARD THE VISUALS HIT", style = display(22.sp, Ox.Bone))
+            BasicText("how much the wall moves with the kick, the bass and the hats.", style = mono(9.sp, Ox.Dim))
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                com.oxzn.app.viz.React.names.forEachIndexed { i, n ->
+                    Chip(n, Ox.Acid, filled = vm.react == i) { vm.useReact(i); Sfx.play("chip") }
+                    Spacer(Modifier.width(6.dp))
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Chip(if (vm.vizPerSong) "NEW VISUAL EACH SONG ■" else "NEW VISUAL EACH SONG □", Ox.Ice, filled = vm.vizPerSong) { vm.useVizPerSong(!vm.vizPerSong); Sfx.play(if (vm.vizPerSong) "on" else "off") }
+            BasicText("songs with a pinned visual always keep theirs.", style = mono(9.sp, Ox.Dim))
+
+            Spacer(Modifier.height(20.dp))
             BasicText("FEEL IT", style = display(22.sp, Ox.Bone))
             BasicText("these follow the kick drum, even with the screen off.", style = mono(9.sp, Ox.Dim))
             Spacer(Modifier.height(6.dp))
@@ -225,8 +239,19 @@ fun DeskScreen(vm: OxVm) {
                     Spacer(Modifier.width(8.dp))
                     BasicText(if (vm.glyph) gs.uppercase() else "OFF", style = mono(9.sp, if (gs == "on") Ox.Acid else Ox.Dim, w = 800))
                 }
+                if (com.oxzn.app.play.Glyphs.matrixPhone()) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        com.oxzn.app.play.Glyphs.lookNames.forEachIndexed { i, n ->
+                            Chip(n, Ox.Ice, filled = com.oxzn.app.play.Glyphs.look == i) { com.oxzn.app.play.Glyphs.look = i; changed(); Sfx.play("chip") }
+                            Spacer(Modifier.width(6.dp))
+                        }
+                    }
+                }
                 BasicText(
-                    "the lights on the back of your Nothing phone: kick, snare and hats each light their own zone, the strip shows how loud it is. works while oxzn is open." +
+                    (if (com.oxzn.app.play.Glyphs.matrixPhone())
+                        "the Glyph Matrix on the back becomes a tiny visualiser: bars, ripples on every kick, an orbit on the beat, or the waveform. a new look each song, and it keeps going with oxzn in the background."
+                    else "the lights on the back of your Nothing phone: kick, snare and hats each light their own zone, the strip shows how loud it is. works while oxzn is open.") +
                         if (gs.startsWith("Nothing blocked")) " your phone wants a key from Nothing: on Nothing OS 4 (Android 16) none is needed, so update the phone, or turn on Glyph debug mode from a computer (lasts 48 hours)." else "",
                     style = mono(9.sp, Ox.Dim),
                 )

@@ -1,92 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="210dp" android:background="#FF0A0A0B">
+<!-- quiet on purpose: the cover, the song, one thin line, three buttons, and one small EQ that moves with the music -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:paddingTop="4dp" android:paddingBottom="8dp">
 
-    <ImageView android:id="@+id/deck_art" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="centerCrop" />
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/deck_scrim"
-        android:scaleType="fitXY" />
-
-    <!-- a light sweeping across the art, forever -->
-    <ProgressBar android:id="@+id/deck_scan" style="@android:style/Widget.ProgressBar.Horizontal"
-        android:layout_width="match_parent" android:layout_height="120dp" android:minHeight="120dp" android:maxHeight="120dp"
-        android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_scan" />
-
-    <!-- beat rings, top right; three tempos, the service shows the one nearest the song's BPM -->
-    <FrameLayout android:layout_width="64dp" android:layout_height="64dp" android:layout_gravity="top|end" android:layout_margin="6dp">
-        <ProgressBar android:id="@+id/deck_rings_slow" android:layout_width="64dp" android:layout_height="64dp"
-            android:minWidth="64dp" android:maxWidth="64dp" android:minHeight="64dp" android:maxHeight="64dp"
-            android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_rings_slow" android:visibility="gone" />
-        <ProgressBar android:id="@+id/deck_rings_mid" android:layout_width="64dp" android:layout_height="64dp"
-            android:minWidth="64dp" android:maxWidth="64dp" android:minHeight="64dp" android:maxHeight="64dp"
-            android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_rings_mid" />
-        <ProgressBar android:id="@+id/deck_rings_fast" android:layout_width="64dp" android:layout_height="64dp"
-            android:minWidth="64dp" android:maxWidth="64dp" android:minHeight="64dp" android:maxHeight="64dp"
-            android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_rings_fast" android:visibility="gone" />
-        <TextView android:id="@+id/deck_bpm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
-            android:textColor="#FFFFFFFF" android:textSize="10sp" android:fontFamily="monospace" android:textStyle="bold" />
-    </FrameLayout>
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="10dp" android:paddingBottom="6dp">
-
-        <TextView android:id="@+id/deck_tag" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="● OXZN DECK" android:textColor="#FF000000" android:background="#FFCCFF00" android:paddingStart="6dp" android:paddingEnd="6dp"
-            android:textSize="9sp" android:fontFamily="monospace" android:textStyle="bold" />
-
-        <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
-            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-                <TextView android:id="@+id/deck_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textColor="#FFFFFFFF" android:textSize="26sp" android:maxLines="2" android:ellipsize="end"
-                    android:fontFamily="sans-serif-black" android:letterSpacing="-0.05" android:rotation="-2"
-                    android:shadowColor="#FF000000" android:shadowDx="4" android:shadowDy="4" android:shadowRadius="1" />
-                <TextView android:id="@+id/deck_artist" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textColor="#FFEDE9E0" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:fontFamily="serif"
-                    android:textStyle="italic" android:shadowColor="#FF000000" android:shadowRadius="4" />
-            </LinearLayout>
-            <!-- bouncing EQ: calm or hype depending on how loud the song is right now -->
-            <FrameLayout android:layout_width="70dp" android:layout_height="40dp">
-                <ProgressBar android:id="@+id/deck_eq_calm" android:layout_width="70dp" android:layout_height="40dp"
-                    android:minWidth="70dp" android:maxWidth="70dp" android:minHeight="40dp" android:maxHeight="40dp"
-                    android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_eq_calm" />
-                <ProgressBar android:id="@+id/deck_eq_hype" android:layout_width="70dp" android:layout_height="40dp"
-                    android:minWidth="70dp" android:maxWidth="70dp" android:minHeight="40dp" android:maxHeight="40dp"
-                    android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_eq_hype" android:visibility="gone" />
-            </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/deck_cover" android:layout_width="64dp" android:layout_height="64dp"
+            android:scaleType="centerCrop" android:background="@drawable/d_cover_clip" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="8dp">
+            <TextView android:id="@+id/deck_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#FFFFFFFF" android:textSize="17sp" android:maxLines="2" android:ellipsize="end" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/deck_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:textColor="#99FFFFFF" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
         </LinearLayout>
+        <ProgressBar android:id="@+id/deck_eq" android:layout_width="28dp" android:layout_height="16dp"
+            android:minWidth="28dp" android:maxWidth="28dp" android:minHeight="16dp" android:maxHeight="16dp"
+            android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_eq_calm" />
+    </LinearLayout>
 
-        <!-- the seek line: a wave that fills as the song plays, with two moving waves riding over it -->
-        <FrameLayout android:layout_width="match_parent" android:layout_height="40dp">
-            <ProgressBar android:id="@+id/deck_seek" style="@android:style/Widget.ProgressBar.Horizontal"
-                android:layout_width="match_parent" android:layout_height="24dp" android:layout_gravity="center_vertical"
-                android:minHeight="24dp" android:maxHeight="24dp" android:max="1000" android:progressDrawable="@drawable/seek_wave" />
-            <ProgressBar android:id="@+id/deck_w_slow" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="40dp"
-                android:minHeight="40dp" android:maxHeight="40dp" android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_wave_slow" android:visibility="gone" />
-            <ProgressBar android:id="@+id/deck_w_mid" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="40dp"
-                android:minHeight="40dp" android:maxHeight="40dp" android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_wave_mid" android:alpha="0.55" />
-            <ProgressBar android:id="@+id/deck_w_fast" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="40dp"
-                android:minHeight="40dp" android:maxHeight="40dp" android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_wave_fast" android:visibility="gone" />
-            <ProgressBar android:id="@+id/deck_w2_slow" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="40dp"
-                android:minHeight="40dp" android:maxHeight="40dp" android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_wave2_slow" android:visibility="gone" />
-            <ProgressBar android:id="@+id/deck_w2_mid" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="40dp"
-                android:minHeight="40dp" android:maxHeight="40dp" android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_wave2_mid" android:alpha="0.5" />
-            <ProgressBar android:id="@+id/deck_w2_fast" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="40dp"
-                android:minHeight="40dp" android:maxHeight="40dp" android:indeterminate="true" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/avd_wave2_fast" android:visibility="gone" />
-        </FrameLayout>
+    <ProgressBar android:id="@+id/deck_seek" style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="14dp"
+        android:minHeight="3dp" android:maxHeight="3dp" android:max="1000" android:progressDrawable="@drawable/d_seek" />
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-            <Chronometer android:id="@+id/deck_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="#FFFFFFFF" android:textSize="11sp" android:fontFamily="monospace" android:textStyle="bold" />
-            <TextView android:id="@+id/deck_dur" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                android:textColor="#AAFFFFFF" android:textSize="11sp" android:fontFamily="monospace" />
-            <ImageButton android:id="@+id/deck_prev" android:layout_width="40dp" android:layout_height="40dp"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical" android:layout_marginTop="6dp">
+        <Chronometer android:id="@+id/deck_time" android:layout_width="56dp" android:layout_height="wrap_content"
+            android:textColor="#99FFFFFF" android:textSize="11sp" android:fontFamily="monospace" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center">
+            <ImageButton android:id="@+id/deck_prev" android:layout_width="48dp" android:layout_height="48dp"
                 android:background="@android:color/transparent" android:src="@drawable/ic_n_prev" />
-            <ImageButton android:id="@+id/deck_play" android:layout_width="48dp" android:layout_height="40dp"
-                android:background="@drawable/n_chip" android:src="@drawable/ic_n_pause" />
-            <ImageButton android:id="@+id/deck_next" android:layout_width="40dp" android:layout_height="40dp"
+            <ImageButton android:id="@+id/deck_play" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="14dp" android:layout_marginEnd="14dp"
+                android:background="@drawable/d_play_bg" android:src="@drawable/ic_n_pause" android:scaleType="center" />
+            <ImageButton android:id="@+id/deck_next" android:layout_width="48dp" android:layout_height="48dp"
                 android:background="@android:color/transparent" android:src="@drawable/ic_n_next" />
         </LinearLayout>
+        <TextView android:id="@+id/deck_dur" android:layout_width="56dp" android:layout_height="wrap_content" android:gravity="end"
+            android:textColor="#99FFFFFF" android:textSize="11sp" android:fontFamily="monospace" />
     </LinearLayout>
-</FrameLayout>
+</LinearLayout>
