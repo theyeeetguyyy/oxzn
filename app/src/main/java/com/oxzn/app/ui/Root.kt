@@ -334,7 +334,7 @@ fun OxRoot(vm: OxVm) {
         ) { StatsScreen(vm) }
 
         // first launch: give oxzn its folder
-        if (folderCard && vm.folder == null && !grabVisible) {
+        if (folderCard && vm.folder == null && !grabVisible && !vm.deskOpen && !vm.statsOpen && !vm.queueOpen && !vm.crateOpen && !vm.pickerOpen) {
             Column(
                 Modifier
                     .align(Alignment.Center)
