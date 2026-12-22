@@ -95,7 +95,7 @@ fun VizView(
             while (true) {
                 withFrameNanos { now ->
                     Pulse.analyze(frame, playing, calm)
-                    if (frame.silent) fakeIdle(frame, (now - t0) / 1e9f) else Pulse.boost(frame, if (calm) minOf(React.k, 1f) else React.k)
+                    if (frame.silent) fakeIdle(frame, (now - t0) / 1e9f) else Pulse.boost(frame, (if (calm) minOf(React.k, 1f) else React.k) * React.section)
                     t = base + (now - t0) / 1e9f
                 }
             }
@@ -186,6 +186,8 @@ object Covers {
 /** how hard the wall follows the music, set from the Desk */
 object React {
     @Volatile var k = 1.25f
+    /** set by the song's map: quieter in breakdowns, fuller just after a drop */
+    @Volatile var section = 1f
     val names = listOf("SOFT", "MID", "PUNCHY", "WILD")
     fun set(i: Int) { k = when (i) { 0 -> 0.7f; 1 -> 1f; 3 -> 1.6f; else -> 1.25f } }
 }

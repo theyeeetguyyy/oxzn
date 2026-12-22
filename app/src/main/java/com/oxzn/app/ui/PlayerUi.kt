@@ -144,12 +144,52 @@ fun Wall(vm: OxVm, bottomInset: Int) {
     var dur by remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) { while (true) { pos = Hub.position(); dur = Hub.duration(); delay(200) } }
 
-    // AUTO: hop to a new engine every 20-35s while music plays
-    LaunchedEffect(vm.autoViz, playing) {
+    // the song read ahead of time (see Sonic): where it drops, where its sections change
+    val sMaps by com.oxzn.app.play.Sonic.maps.collectAsState()
+    val smap = sMaps[now?.uri]
+
+    // AUTO: hop to a new engine. With the song's map, on its section changes; without one, every 20-35s
+    LaunchedEffect(vm.autoViz, playing, smap) {
         if (!vm.autoViz || !playing) return@LaunchedEffect
         while (true) {
-            delay(20_000L + Random.nextLong(15_000L))
+            delay(if (smap != null) 75_000L else 20_000L + Random.nextLong(15_000L))
             vm.pickViz(Random.nextInt(presetsHere.size))
+        }
+    }
+
+    // LOOK-AHEAD: the wall knows a drop is coming. It tightens and darkens over the last seconds,
+    // then cuts to a new visual exactly on the hit. Quiet stretches make the visuals sparse.
+    var brace by remember { mutableFloatStateOf(0f) }
+    var dropHit by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(smap, playing) {
+        com.oxzn.app.viz.React.section = 1f
+        if (smap == null || !playing) { brace = 0f; return@LaunchedEffect }
+        var prev = Hub.position()
+        while (true) {
+            delay(50)
+            val p = Hub.position()
+            val jumped = p < prev || p - prev > 1500
+            if (!jumped) {
+                // a drop crossed since the last look
+                smap.drops.firstOrNull { it in (prev + 1)..p }?.let {
+                    dropHit = 1f
+                    if (vm.autoViz || vm.vizPerSong) vm.pickViz(Random.nextInt(presetsHere.size))
+                    if (!vm.calm) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                // a section change crossed: AUTO cuts on it
+                if (vm.autoViz && smap.sections.any { it in (prev + 1)..p } && smap.drops.none { kotlin.math.abs(it - p) < 4000 })
+                    vm.pickViz(Random.nextInt(presetsHere.size))
+            }
+            prev = p
+            val nd = smap.nextDrop(p)
+            val dt = if (nd != null) nd - p else Long.MAX_VALUE
+            val target = if (dt in 0..6000) (1f - dt / 6000f).let { it * it } else 0f
+            brace += (target - brace) * 0.25f
+            dropHit = (dropHit - 0.05f).coerceAtLeast(0f)
+            // sparse in the quiet parts, fuller for a while after each drop
+            val here = smap.at(p)
+            val after = smap.drops.any { p - it in 0..8000 }
+            com.oxzn.app.viz.React.section = when { after -> 1.15f; here < 0.25f -> 0.6f; else -> 1f }
         }
     }
 
@@ -163,7 +203,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         if (f.silent) return@LaunchedEffect
         calmAvg = calmAvg * 0.995f + f.level * 0.005f
         val now = System.currentTimeMillis()
-        if (vm.autoViz && f.kick > 0.85f && f.level > calmAvg * 1.9f && f.level > 0.35f && now - lastDrop > 12_000) {
+        if (smap == null && vm.autoViz && f.kick > 0.85f && f.level > calmAvg * 1.9f && f.level > 0.35f && now - lastDrop > 12_000) {
             lastDrop = now
             vm.pickViz(Random.nextInt(presetsHere.size))
             if (!vm.calm) dropFlash = 1f
@@ -301,15 +341,19 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                     } else Modifier
                 )
                 .graphicsLayer {
-                    // track change: a smear + squash
+                    // track change: a smear + squash; before a drop: drawn in tight, then let go on the hit
                     val k = swap.value
-                    scaleX = 1f + k * 0.08f; scaleY = 1f - k * 0.04f
+                    val br = if (vm.calm) brace * 0.4f else brace
+                    scaleX = (1f + k * 0.08f) * (1f - br * 0.07f + dropHit * 0.05f); scaleY = (1f - k * 0.04f) * (1f - br * 0.07f + dropHit * 0.05f)
                     translationX = k * 60f * (if (changes % 2 == 0) 1 else -1)
                     alpha = 1f - k * 0.5f
                 },
         )
         // readability veil at the bottom
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
+        // the last seconds before a drop go dark at the edges, like holding your breath
+        if (brace > 0.02f) Box(Modifier.fillMaxSize().background(Brush.radialGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = brace * 0.75f))))
+        if (dropHit > 0.02f && !vm.calm) Box(Modifier.fillMaxSize().background(ink.vivid.copy(alpha = dropHit * 0.22f)))
         // the screen's edge glows with the bass and flares on the kick
         if (!vm.calm) Canvas(Modifier.fillMaxSize()) {
             dropPulse.tick
@@ -656,7 +700,8 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 .fillMaxWidth()
                 .onGloballyPositioned { controlsTop = it.positionInWindow().y }
         ) {
-            DripBar(pos, dur, ink, onSeek = { f -> Hub.seek(ctx, (f * dur).toLong()) })
+            val sonicMaps by com.oxzn.app.play.Sonic.maps.collectAsState()
+            DripBar(pos, dur, ink, sonicMaps[now?.uri], onSeek = { f -> Hub.seek(ctx, (f * dur).toLong()) })
             Spacer(Modifier.height(8.dp))
             // tools row
             Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
@@ -675,6 +720,11 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                     Sticker(if (fv) "★" else "☆", if (fv) Ox.Flare else Color.Black, if (fv) Color.Black else Color.White, 4f) {
                         val on = com.oxzn.app.play.Faves.toggle(ctx, now!!.uri); if (on) heartBurst(); Sfx.play(if (on) "done" else "off")
                     }
+                }
+                if (smap != null) {
+                    val nd = smap.nextDrop(pos)
+                    if (nd != null) Sticker("→ DROP", Ox.Acid, Color.Black, -3f) { Hub.seek(ctx, (nd - 4000).coerceAtLeast(0)); Sfx.play("chip") }
+                    else if (pos < smap.hookMs - 5000) Sticker("→ BEST PART", Ox.Acid, Color.Black, -3f) { Hub.seek(ctx, smap.hookMs); Sfx.play("chip") }
                 }
                 Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker("STATS", Ox.Ice, Color.Black, 4f) { vm.statsOpen = true; Sfx.play("whoosh", 0.6f) }
@@ -828,7 +878,7 @@ internal fun Sticker(text: String, bg: Color, fg: Color, tilt: Float, onClick: (
  * Drag or tap anywhere to seek; while you drag, the wave flattens so you can aim.
  */
 @Composable
-private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Float) -> Unit) {
+private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, map: com.oxzn.app.play.Sonic.SongMap?, onSeek: (Float) -> Unit) {
     var drag by remember { mutableStateOf<Float?>(null) }
     val lp = rememberLivePulse()
     val haptic = LocalHapticFeedback.current
@@ -904,6 +954,23 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Fl
                 Offset(0f, cy - 34f), Size(w, 68f),
             )
 
+            // the song's shape, read ahead of time: loud parts stand tall, the drops get a lime notch
+            if (map != null) {
+                val n = com.oxzn.app.play.Sonic.POINTS
+                val bw = w / n
+                for (i in 0 until n) {
+                    val bx = i * bw
+                    if (bx + bw < x) continue
+                    val h = 4f + map.env[i] * 26f
+                    drawRect(Color.White.copy(alpha = 0.10f + map.low[i] * 0.12f), Offset(bx, cy - h), Size((bw - 1f).coerceAtLeast(1f), h * 2))
+                }
+                for (d in map.drops) {
+                    val dx = w * d / map.durMs.coerceAtLeast(1)
+                    val past = dx < x
+                    drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(dx - 9f, cy - 36f); lineTo(dx + 9f, cy - 36f); lineTo(dx, cy - 22f); close() },
+                        if (past) Color.White.copy(alpha = 0.35f) else com.oxzn.app.ui.Ox.Acid)
+                }
+            }
             // the rest of the song: a ruler, a tick every 10 seconds, a tall one each minute
             drawLine(Color.White.copy(alpha = 0.22f), Offset(x, cy), Offset(w, cy), 2f)
             if (dur > 0) {

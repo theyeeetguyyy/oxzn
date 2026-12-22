@@ -65,6 +65,12 @@ fun OxRoot(vm: OxVm) {
     val ctx = LocalContext.current
     val stage by vm.stage.collectAsState()
 
+    // read every song once, in the background, so the player can see ahead (drops, sections, the best part)
+    val allTracks by com.oxzn.app.play.Crate.tracks.collectAsState()
+    LaunchedEffect(allTracks) {
+        if (allTracks.isNotEmpty()) com.oxzn.app.play.Sonic.readAll(ctx.applicationContext, allTracks, com.oxzn.app.play.Hub.now.value?.uri)
+    }
+
     // look for a newer oxzn quietly at launch
     val uctx = LocalContext.current
     LaunchedEffect(Unit) { com.oxzn.app.play.AppUpdate.check(uctx, quiet = true) }
