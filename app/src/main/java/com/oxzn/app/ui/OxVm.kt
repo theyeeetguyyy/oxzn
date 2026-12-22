@@ -48,6 +48,28 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var typing by mutableStateOf(false)
     var folder by mutableStateOf(prefs.folderUri)
     var pendingPaste by mutableStateOf(false)
+
+    // ---- player side
+    var grabOpen by mutableStateOf(false)
+    var crateOpen by mutableStateOf(false)
+    var pickerOpen by mutableStateOf(false)
+    var askFolder by mutableStateOf(false)
+    var wallHintSeen by mutableStateOf(prefs.viz != 0)
+    var vizIndex by mutableStateOf(prefs.viz)
+        private set
+    var autoViz by mutableStateOf(prefs.autoViz)
+        private set
+    var calm by mutableStateOf(prefs.calm)
+        private set
+
+    fun pickViz(i: Int) {
+        val n = com.oxzn.app.viz.Presets.available(com.oxzn.app.viz.Gpu.ok).size
+        vizIndex = ((i % n) + n) % n
+        prefs.viz = vizIndex
+        wallHintSeen = true
+    }
+    fun setAuto(on: Boolean) { autoViz = on; prefs.autoViz = on }
+    fun setCalm(on: Boolean) { calm = on; prefs.calm = on }
     private var probeJob: kotlinx.coroutines.Job? = null
 
     private val ctx: Context get() = getApplication()

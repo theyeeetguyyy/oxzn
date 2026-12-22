@@ -1,0 +1,673 @@
+package com.oxzn.app.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.oxzn.app.Sfx
+import com.oxzn.app.play.Crate
+import com.oxzn.app.play.Hub
+import com.oxzn.app.play.Track
+import com.oxzn.app.viz.Base
+import com.oxzn.app.viz.Gpu
+import com.oxzn.app.viz.Palettes
+import com.oxzn.app.viz.Preset
+import com.oxzn.app.viz.Presets
+import com.oxzn.app.viz.VizView
+import com.oxzn.app.viz.inkOf
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.io.File
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+
+private val presetsHere: List<Preset> by lazy { Presets.available(Gpu.ok) }
+
+fun presetAt(i: Int): Preset = presetsHere[((i % presetsHere.size) + presetsHere.size) % presetsHere.size]
+
+/* ================================================================== THE WALL (now playing) */
+
+@Composable
+fun Wall(vm: OxVm, bottomInset: Int) {
+    val ctx = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val now by Hub.now.collectAsState()
+    val playing by Hub.playing.collectAsState()
+    val shuffle by Hub.shuffle.collectAsState()
+    val repeat by Hub.repeat.collectAsState()
+    val tracks by Crate.tracks.collectAsState()
+    val changes by Hub.changes.collectAsState()
+    val preset = presetAt(vm.vizIndex)
+    val ink = remember(preset.id, now?.uri) { inkOf(preset, now) }
+
+    var pos by remember { mutableLongStateOf(0L) }
+    var dur by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) { while (true) { pos = Hub.position(); dur = Hub.duration(); delay(200) } }
+
+    // AUTO: hop to a new engine every 20-35s while music plays
+    LaunchedEffect(vm.autoViz, playing) {
+        if (!vm.autoViz || !playing) return@LaunchedEffect
+        while (true) {
+            delay(20_000L + Random.nextLong(15_000L))
+            vm.pickViz(Random.nextInt(presetsHere.size))
+        }
+    }
+
+    // little stamps that pop where you tap
+    var stamp by remember { mutableStateOf<Pair<Offset, String>?>(null) }
+    val stampA = remember { Animatable(0f) }
+    fun pop(at: Offset, s: String) { stamp = at to s; scope.launch { stampA.snapTo(0f); stampA.animateTo(1f, tween(650)) } }
+
+    // long-press scrub ring
+    var ring by remember { mutableStateOf<Offset?>(null) }
+    var ringFrac by remember { mutableFloatStateOf(0f) }
+
+    // title card after an engine change
+    val card = remember { Animatable(0f) }
+    LaunchedEffect(vm.vizIndex) { card.snapTo(1f); card.animateTo(0f, tween(1600, easing = LinearEasing)) }
+    val swap = remember { Animatable(0f) }
+    LaunchedEffect(changes) { if (changes > 0) { swap.snapTo(1f); swap.animateTo(0f, tween(700)) } }
+
+    var lastTap by remember { mutableLongStateOf(0L) }
+    val density = LocalDensity.current
+
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        VizView(
+            preset, now, playing, vm.calm,
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    // track change: a smear + squash
+                    val k = swap.value
+                    scaleX = 1f + k * 0.08f; scaleY = 1f - k * 0.04f
+                    translationX = k * 60f * (if (changes % 2 == 0) 1 else -1)
+                    alpha = 1f - k * 0.5f
+                },
+        )
+        // readability veil at the bottom
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
+
+        // gestures: tap = play/pause, double tap = chaos, swipe ← → = tracks, swipe ↑ ↓ = engines, hold = scrub ring
+        Box(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var end = down.position
+                        val result = withTimeoutOrNull(380L) {
+                            while (true) {
+                                val ch = awaitPointerEvent().changes.first()
+                                if (!ch.pressed) return@withTimeoutOrNull 0
+                                if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop * 1.5f) { end = ch.position; return@withTimeoutOrNull 1 }
+                            }
+                            @Suppress("UNREACHABLE_CODE") 0
+                        }
+                        when (result) {
+                            0 -> {
+                                val t = System.currentTimeMillis()
+                                if (t - lastTap < 300) {
+                                    vm.pickViz(Random.nextInt(presetsHere.size)); pop(down.position, "CHAOS")
+                                    Sfx.play("drop", 0.7f)
+                                } else {
+                                    if (Hub.now.value == null && tracks.isNotEmpty()) Hub.play(ctx, tracks, 0) else Hub.toggle(ctx)
+                                    pop(down.position, if (Hub.playing.value) "❚❚" else "▶")
+                                    Sfx.play("tap", 0.6f)
+                                }
+                                lastTap = t
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            1 -> {
+                                while (true) {
+                                    val ch = awaitPointerEvent().changes.first()
+                                    if (!ch.pressed) break
+                                    end = ch.position; ch.consume()
+                                }
+                                val d = end - down.position
+                                if (kotlin.math.abs(d.x) > kotlin.math.abs(d.y)) {
+                                    if (d.x < 0) { Hub.next(ctx); pop(end, "NEXT →") } else { Hub.prev(ctx); pop(end, "← BACK") }
+                                    Sfx.play("whoosh", 0.8f)
+                                } else {
+                                    vm.pickViz(vm.vizIndex + if (d.y < 0) 1 else -1)
+                                    Sfx.play("chip")
+                                }
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            else -> {
+                                // held: radial scrubber around the finger
+                                ring = down.position
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                Sfx.play("grab", 0.7f)
+                                val d0 = Hub.duration().coerceAtLeast(1)
+                                ringFrac = Hub.position() / d0.toFloat()
+                                while (true) {
+                                    val ch = awaitPointerEvent().changes.first()
+                                    if (!ch.pressed) break
+                                    val v = ch.position - down.position
+                                    if (v.getDistance() > 30f) {
+                                        var a = atan2(v.x, -v.y) / (2 * PI).toFloat()
+                                        if (a < 0) a += 1f
+                                        ringFrac = a
+                                    }
+                                    ch.consume()
+                                }
+                                Hub.seek(ctx, (ringFrac * d0).toLong())
+                                Sfx.play("drop", 0.6f)
+                                ring = null
+                            }
+                        }
+                    }
+                }
+        )
+
+        // engine sticker, top right under the corner furniture
+        Column(
+            Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(top = 66.dp, end = 14.dp)
+                .graphicsLayer { rotationZ = 4f }
+                .clickable { vm.pickerOpen = true; Sfx.play("whoosh", 0.6f) }
+                .background(ink.vivid)
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            horizontalAlignment = Alignment.End,
+        ) {
+            BasicText(preset.number, style = display(15.sp, Color.Black, w = 900))
+            BasicText(preset.name, style = mono(8.sp, Color.Black, w = 800))
+        }
+
+        // the title, sprayed on
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .navigationBarsPadding()
+                .padding(start = 14.dp, end = 14.dp, bottom = (118 + bottomInset).dp)
+        ) {
+            if (now != null) {
+                Tag(now!!.title, ink)
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    now!!.artist.ifBlank { "unknown artist" },
+                    style = serif(26.sp, Color.White),
+                    modifier = Modifier.graphicsLayer { rotationZ = -3f },
+                )
+            } else if (tracks.isEmpty()) {
+                FitText("NO SOUND YET.", display(70.sp, Color.White), fill = 0.95f)
+                BasicText("grab something and it lands here.", style = serif(26.sp, Color.White))
+                Spacer(Modifier.height(10.dp))
+                Row {
+                    Chip("+ GRAB A LINK", Ox.Acid, filled = true) { vm.grabOpen = true }
+                    Spacer(Modifier.width(8.dp))
+                    if (vm.folder == null) Chip("POINT AT /OXZN", Ox.Bone) { vm.askFolder = true }
+                }
+            } else {
+                FitText("TAP TO PLAY.", display(70.sp, Color.White), fill = 0.95f)
+                BasicText("${tracks.size} songs in your crate.", style = serif(26.sp, Color.White))
+            }
+        }
+
+        // transport + drip progress
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = (10 + bottomInset).dp)
+                .fillMaxWidth()
+        ) {
+            DripBar(pos, dur, ink, onSeek = { f -> Hub.seek(ctx, (f * dur).toLong()) })
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                Sticker(if (playing) "❚❚" else "▶", ink.vivid, Color.Black, -3f) {
+                    if (Hub.now.value == null && tracks.isNotEmpty()) Hub.play(ctx, tracks, 0) else Hub.toggle(ctx)
+                    Sfx.play("tap", 0.6f)
+                }
+                Sticker("◀◀", Color.White, Color.Black, 2f) { Hub.prev(ctx); Sfx.play("chip") }
+                Sticker("▶▶", Color.White, Color.Black, -2f) { Hub.next(ctx); Sfx.play("chip") }
+                Sticker(if (shuffle) "SHUFFLE ■" else "SHUFFLE □", if (shuffle) ink.vivid else Color.Black, if (shuffle) Color.Black else Color.White, 3f) { Hub.setShuffle(ctx, !shuffle); Sfx.play(if (shuffle) "off" else "on") }
+                Sticker(when (repeat) { 1 -> "REPEAT 1"; 2 -> "REPEAT ALL"; else -> "REPEAT —" }, Color.Black, Color.White, -2f) { Hub.cycleRepeat(ctx); Sfx.play("chip") }
+                Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.setAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
+                Sticker("CRATE ↑ ${tracks.size}", Ox.Bone, Color.Black, -4f) { vm.crateOpen = true; Sfx.play("whoosh", 0.6f) }
+                Sticker("+ GRAB", Ox.Acid, Color.Black, 3f) { vm.grabOpen = true; Sfx.play("whoosh", 0.6f) }
+            }
+        }
+
+        // first-run hint
+        if (now != null && !vm.wallHintSeen) {
+            BasicText(
+                "TAP = PLAY/PAUSE · SWIPE ←→ = TRACK · SWIPE ↑↓ = VISUALS · DOUBLE TAP = CHAOS · HOLD = SCRUB",
+                style = mono(8.sp, Color.Black, w = 800),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(24.dp)
+                    .background(Color.White)
+                    .clickable { vm.wallHintSeen = true }
+                    .padding(8.dp),
+            )
+        }
+
+        // tap stamp
+        stamp?.let { (at, s) ->
+            val k = stampA.value
+            if (k < 1f) {
+                BasicText(
+                    s,
+                    style = display(54.sp, Color.White, w = 900),
+                    modifier = Modifier
+                        .offset { IntOffset((at.x - 80).toInt(), (at.y - 60).toInt()) }
+                        .graphicsLayer { scaleX = 0.6f + k * 0.9f; scaleY = scaleX; alpha = 1f - k; rotationZ = -8f + k * 10f },
+                )
+            }
+        }
+
+        // scrub ring
+        ring?.let { c ->
+            val measurer = rememberTextMeasurer()
+            Canvas(Modifier.fillMaxSize()) {
+                val r = 120.dp.toPx()
+                drawCircle(Color.Black.copy(alpha = 0.55f), r + 40f, c)
+                drawCircle(Color.White.copy(alpha = 0.25f), r, c, style = Stroke(width = 18f))
+                for (i in 0 until 60) {
+                    val a = i / 60f * 2 * PI.toFloat() - PI.toFloat() / 2
+                    val l = if (i % 5 == 0) 22f else 10f
+                    drawLine(Color.White.copy(alpha = 0.6f), Offset(c.x + cos(a) * (r + 16), c.y + sin(a) * (r + 16)), Offset(c.x + cos(a) * (r + 16 + l), c.y + sin(a) * (r + 16 + l)), 2f)
+                }
+                drawArc(ink.vivid, -90f, ringFrac * 360f, false, topLeft = Offset(c.x - r, c.y - r), size = Size(r * 2, r * 2), style = Stroke(width = 18f, cap = StrokeCap.Round))
+                val a = ringFrac * 2 * PI.toFloat() - PI.toFloat() / 2
+                drawCircle(Color.White, 16f, Offset(c.x + cos(a) * r, c.y + sin(a) * r))
+                val lay = measurer.measure(fmtDur(((ringFrac * dur) / 1000).toLong()), display(30.sp, Color.White))
+                drawText(lay, topLeft = c - Offset(lay.size.width / 2f, lay.size.height / 2f))
+            }
+        }
+
+        // engine title card
+        if (card.value > 0.01f) {
+            Column(
+                Modifier.align(Alignment.Center).graphicsLayer { alpha = (card.value * 1.6f).coerceAtMost(1f); rotationZ = -6f },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                BasicText(preset.number, style = display(84.sp, Color.White, w = 900).copy(drawStyle = Stroke(width = 4f)))
+                Scramble(preset.name, display(24.sp, Color.White, w = 900), msPerChar = 10)
+                BasicText(
+                    "${if (preset.base.gpu) "GPU SHADER" else "CANVAS"}${if (preset.base.usesCover) " · EATS THE COVER" else ""} · ${Palettes.names[preset.pal]}",
+                    style = mono(8.sp, Color.White, w = 700),
+                )
+            }
+        }
+    }
+}
+
+/** Title rendered as a tag: offset shadow, black outline, coloured fill, drips. */
+@Composable
+private fun Tag(title: String, ink: com.oxzn.app.viz.Ink) {
+    val style = display(44.sp, ink.vivid, w = 900, track = (-0.05).em)
+    Box(Modifier.graphicsLayer { rotationZ = -5f }) {
+        BasicText(title.uppercase(), style = style.copy(color = Color.Black), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.offset(5.dp, 5.dp))
+        BasicText(title.uppercase(), style = style, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        BasicText(title.uppercase(), style = style.copy(color = Color.Black, drawStyle = Stroke(width = 5f)), maxLines = 3, overflow = TextOverflow.Ellipsis)
+        BasicText(title.uppercase(), style = style.copy(color = Color.White, drawStyle = Stroke(width = 1.5f)), maxLines = 3, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun Sticker(text: String, bg: Color, fg: Color, tilt: Float, onClick: () -> Unit) {
+    BasicText(
+        text,
+        style = mono(11.sp, fg, w = 800),
+        modifier = Modifier
+            .padding(end = 6.dp)
+            .graphicsLayer { rotationZ = tilt }
+            .background(bg)
+            .border(1.5.dp, Color.Black)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+    )
+}
+
+/** Progress as a sprayed line: the played part drips. Drag to seek. */
+@Composable
+private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Float) -> Unit) {
+    var drag by remember { mutableStateOf<Float?>(null) }
+    val frac = drag ?: if (dur > 0) (pos / dur.toFloat()).coerceIn(0f, 1f) else 0f
+    val t = rememberInfiniteTransition(label = "drip")
+    val wob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "w")
+    Column(Modifier.padding(horizontal = 14.dp)) {
+        Row {
+            BasicText(fmtDur(((frac * dur) / 1000).toLong()), style = mono(10.sp, Color.White, w = 700))
+            Spacer(Modifier.weight(1f))
+            BasicText("-" + fmtDur(((dur - frac * dur) / 1000).toLong().coerceAtLeast(0)), style = mono(10.sp, Color.White.copy(alpha = 0.7f)))
+        }
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .pointerInput(dur) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { o -> drag = (o.x / size.width).coerceIn(0f, 1f) },
+                        onHorizontalDrag = { ch, _ -> drag = (ch.position.x / size.width).coerceIn(0f, 1f) },
+                        onDragEnd = { drag?.let(onSeek); drag = null },
+                        onDragCancel = { drag = null },
+                    )
+                }
+        ) {
+            val y = 10f
+            drawLine(Color.White.copy(alpha = 0.25f), Offset(0f, y), Offset(size.width, y), 3f)
+            val x = size.width * frac
+            drawLine(ink.vivid, Offset(0f, y), Offset(x, y), 9f, cap = StrokeCap.Round)
+            val rnd = Random(7)
+            var dx = 0f
+            while (dx < x) {
+                val len = (8f + rnd.nextFloat() * 50f) * (0.7f + 0.3f * wob) * ((x - dx) / size.width + 0.3f)
+                drawLine(ink.vivid, Offset(dx, y), Offset(dx, y + len), 4f, cap = StrokeCap.Round)
+                drawCircle(ink.vivid, 4.5f, Offset(dx, y + len))
+                dx += 20f + rnd.nextFloat() * 70f
+            }
+            drawCircle(Color.White, if (drag != null) 14f else 9f, Offset(x, y))
+        }
+    }
+}
+
+/* ================================================================== CRATE (library) */
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun CrateScreen(vm: OxVm) {
+    val ctx = LocalContext.current
+    val tracks by Crate.tracks.collectAsState()
+    val scanning by Crate.scanning.collectAsState()
+    val now by Hub.now.collectAsState()
+    var q by remember { mutableStateOf("") }
+    var open by remember { mutableStateOf<String?>(null) }
+    val shown = remember(tracks, q) {
+        if (q.isBlank()) tracks else tracks.filter { it.title.contains(q, true) || it.artist.contains(q, true) || it.name.contains(q, true) }
+    }
+    val scope = rememberCoroutineScope()
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Ox.Ink)
+            .clickable(remember { MutableInteractionSource() }, null) { }
+    ) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
+                    FitText("CRATE", display(46.sp, Ox.Acid, w = 900, track = (-0.05).em), fill = 0.8f, maxSp = 72f)
+                    BasicText(
+                        "${tracks.size} SONGS · ${com.oxzn.app.Saver.folderLabel(ctx, vm.folder).uppercase()}${if (scanning) " · SCANNING…" else ""}",
+                        style = mono(9.sp, Ox.Dim),
+                    )
+                }
+                BasicText("✕", style = display(26.sp, Ox.Bone), modifier = Modifier.clickable { vm.crateOpen = false }.padding(6.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState())) {
+                Chip("▶ SHUFFLE ALL", Ox.Acid, filled = true) {
+                    if (tracks.isNotEmpty()) { val l = tracks.shuffled(); Hub.play(ctx, l, 0); vm.crateOpen = false }
+                }
+                Spacer(Modifier.width(6.dp))
+                Chip("⟳ RESCAN", Ox.Bone) { scope.launch { Crate.scan(ctx) } }
+                Spacer(Modifier.width(6.dp))
+                Chip("📁 FOLDER", Ox.Bone) { vm.askFolder = true }
+            }
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().border(1.dp, Ox.Faint).padding(10.dp)) {
+                if (q.isEmpty()) BasicText("search the crate…", style = mono(12.sp, Ox.Faint))
+                BasicTextField(q, { q = it }, textStyle = mono(12.sp, Ox.Acid), cursorBrush = SolidColor(Ox.Acid), singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+            Spacer(Modifier.height(8.dp))
+            if (tracks.isEmpty()) {
+                Column(Modifier.padding(18.dp)) {
+                    BasicText(if (scanning) "digging…" else "empty crate.", style = serif(44.sp, Ox.Bone))
+                    BasicText(
+                        "songs you grab land here. oxzn also reads every audio file in your oxzn folder.",
+                        style = mono(10.sp, Ox.Dim),
+                    )
+                }
+            }
+            LazyColumn(contentPadding = PaddingValues(bottom = 140.dp, top = 6.dp)) {
+                itemsIndexed(shown, key = { _, t -> t.uri }) { i, t ->
+                    val playingThis = now?.uri == t.uri
+                    val tilt = if (i % 2 == 0) -1.1f else 0.9f
+                    val bg = if (playingThis) Color(t.pal[0]) else if (i % 3 == 0) Ox.Bone else Ox.Ink2
+                    val fg = if (playingThis || i % 3 == 0) Color.Black else Ox.Bone
+                    Column(Modifier.animateItem()) {
+                        Row(
+                            Modifier
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .fillMaxWidth()
+                                .graphicsLayer { rotationZ = tilt }
+                                .background(bg)
+                                .border(1.5.dp, Color.Black)
+                                .combinedClickable(
+                                    onClick = {
+                                        val idx = shown.indexOf(t)
+                                        Hub.play(ctx, shown, idx); vm.crateOpen = false
+                                        Sfx.play("drop", 0.6f)
+                                    },
+                                    onLongClick = { open = if (open == t.uri) null else t.uri },
+                                )
+                                .padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(54.dp).clipToBounds().background(Color(t.pal[1]))) {
+                                if (t.cover != null) AsyncImage(model = File(t.cover), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                else BasicText(t.title.take(1).uppercase(), style = display(30.sp, Color(t.pal[0])), modifier = Modifier.align(Alignment.Center))
+                                if (playingThis) Eq(Modifier.align(Alignment.BottomStart).padding(3.dp))
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                BasicText(t.title, style = mono(12.sp, fg, w = 800), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                BasicText(t.artist.ifBlank { "unknown" }, style = serif(16.sp, fg.copy(alpha = 0.75f)), maxLines = 1)
+                            }
+                            BasicText(fmtDur(t.durationMs / 1000), style = mono(9.sp, fg.copy(alpha = 0.7f)))
+                        }
+                        AnimatedVisibility(open == t.uri, enter = expandVertically(), exit = shrinkVertically()) {
+                            Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                                Chip("PLAY NEXT", Ox.Acid) { Hub.playNext(ctx, t); vm.say("up next"); open = null }
+                                Spacer(Modifier.width(6.dp))
+                                Chip("↗ SHARE", Ox.Bone) {
+                                    runCatching {
+                                        val i2 = Intent(Intent.ACTION_SEND).setType("audio/*").putExtra(Intent.EXTRA_STREAM, Uri.parse(t.uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        ctx.startActivity(Intent.createChooser(i2, t.title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Eq(modifier: Modifier) {
+    val t = rememberInfiniteTransition(label = "eq")
+    val a by t.animateFloat(0.2f, 1f, infiniteRepeatable(tween(330), RepeatMode.Reverse), label = "a")
+    val b by t.animateFloat(1f, 0.3f, infiniteRepeatable(tween(410), RepeatMode.Reverse), label = "b")
+    val c by t.animateFloat(0.4f, 0.9f, infiniteRepeatable(tween(270), RepeatMode.Reverse), label = "c")
+    Canvas(modifier.size(18.dp)) {
+        val w = size.width / 4
+        listOf(a, b, c).forEachIndexed { i, v -> drawRect(Color.White, Offset(i * w * 1.4f, size.height * (1 - v)), Size(w, size.height * v)) }
+    }
+}
+
+/* ================================================================== ENGINE PICKER (100 visualisers) */
+
+@Composable
+fun PickerScreen(vm: OxVm) {
+    val now by Hub.now.collectAsState()
+    var filter by remember { mutableStateOf(0) } // 0 all, 1 gpu, 2 canvas, 3 cover
+    val list = remember(filter) {
+        presetsHere.withIndex().filter { (_, p) ->
+            when (filter) { 1 -> p.base.gpu; 2 -> !p.base.gpu; 3 -> p.base.usesCover; else -> true }
+        }
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .clickable(remember { MutableInteractionSource() }, null) { }
+    ) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
+                    FitText("${presetsHere.size} ENGINES", display(40.sp, Color.White, w = 900, track = (-0.05).em), fill = 0.9f, maxSp = 60f)
+                    BasicText("pick one. or let AUTO shuffle them on the beat.", style = serif(20.sp, Ox.Dim))
+                }
+                BasicText("✕", style = display(26.sp, Color.White), modifier = Modifier.clickable { vm.pickerOpen = false }.padding(6.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState())) {
+                listOf("ALL", "GPU", "CANVAS", "EATS COVER").forEachIndexed { i, s ->
+                    Chip(s, Ox.Acid, filled = filter == i) { filter = i }
+                    Spacer(Modifier.width(6.dp))
+                }
+                Chip(if (vm.calm) "■ CALM" else "□ CALM", Ox.Ice, filled = vm.calm) { vm.setCalm(!vm.calm) }
+                Spacer(Modifier.width(6.dp))
+                Chip(if (vm.autoViz) "■ AUTO" else "□ AUTO", Ox.Ice, filled = vm.autoViz) { vm.setAuto(!vm.autoViz) }
+            }
+            if (!Gpu.ok) {
+                BasicText(
+                    "THIS PHONE IS OLDER THAN ANDROID 13, SO THE GPU SHADER ENGINES ARE HIDDEN.",
+                    style = mono(9.sp, Ox.Flare, w = 700), modifier = Modifier.padding(16.dp, 6.dp),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 120.dp),
+            ) {
+                items(list, key = { it.value.id }) { (idx, p) ->
+                    val sel = idx == vm.vizIndex
+                    Box(
+                        Modifier
+                            .padding(5.dp)
+                            .aspectRatio(0.78f)
+                            .border(if (sel) 3.dp else 1.dp, if (sel) Ox.Acid else Ox.Faint)
+                            .clipToBounds()
+                            .clickable { vm.pickViz(idx); vm.pickerOpen = false; Sfx.play("drop", 0.6f) }
+                    ) {
+                        VizView(p, now, playing = sel, calm = true, modifier = Modifier.fillMaxSize(), still = !sel, stillT = 5f + p.id * 0.37f)
+                        Column(
+                            Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color.Black.copy(alpha = 0.72f)).padding(6.dp)
+                        ) {
+                            BasicText(p.number, style = display(16.sp, if (sel) Ox.Acid else Color.White, w = 900))
+                            BasicText(p.name, style = mono(8.sp, Color.White, w = 800), maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* ================================================================== MINI (inside the grabber) */
+
+@Composable
+fun NowStrip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val now by Hub.now.collectAsState()
+    val playing by Hub.playing.collectAsState()
+    val ctx = LocalContext.current
+    val t = now ?: return
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .background(Color(t.pal[0]))
+            .border(1.5.dp, Color.Black)
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (playing) Eq(Modifier) else BasicText("■", style = mono(10.sp, Color.Black))
+        Spacer(Modifier.width(8.dp))
+        BasicText(t.title, style = mono(10.sp, Color.Black, w = 800), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        BasicText(if (playing) "❚❚" else "▶", style = display(14.sp, Color.Black), modifier = Modifier.clickable { Hub.toggle(ctx) }.padding(horizontal = 8.dp))
+        BasicText("PLAYER ↗", style = mono(9.sp, Color.Black, w = 800))
+    }
+}
+
+@Suppress("unused") private val keepBase = Base.PLASMA

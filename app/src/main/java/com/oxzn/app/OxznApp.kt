@@ -16,6 +16,11 @@ class OxznApp : Application() {
         scope.launch {
             Engine.boot(this@OxznApp)
         }
+        // Warm up (and sanity-check) the GPU visual engines off the main thread.
+        scope.launch {
+            val bad = com.oxzn.app.viz.Gpu.selfTest()
+            android.util.Log.i("oxzn", "gpu engines ok=${com.oxzn.app.viz.Gpu.ok} broken=$bad")
+        }
     }
 
     /**

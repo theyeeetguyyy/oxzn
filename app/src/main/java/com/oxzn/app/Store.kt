@@ -61,6 +61,31 @@ class Prefs(ctx: Context) {
         get() = p.getBoolean("sound", true)
         set(v) = p.edit().putBoolean("sound", v).apply()
 
+    /** reduce flashing: softer beats, no strobes, slower changes */
+    var calm: Boolean
+        get() = p.getBoolean("calm", false)
+        set(v) = p.edit().putBoolean("calm", v).apply()
+
+    var liveStrip: Boolean
+        get() = p.getBoolean("strip", true)
+        set(v) = p.edit().putBoolean("strip", v).apply()
+
+    var liveArt: Boolean
+        get() = p.getBoolean("liveart", true)
+        set(v) = p.edit().putBoolean("liveart", v).apply()
+
+    var autoViz: Boolean
+        get() = p.getBoolean("autoviz", true)
+        set(v) = p.edit().putBoolean("autoviz", v).apply()
+
+    var viz: Int
+        get() = p.getInt("viz", 0)
+        set(v) = p.edit().putInt("viz", v).apply()
+
+    var folderAsked: Boolean
+        get() = p.getBoolean("folderasked", false)
+        set(v) = p.edit().putBoolean("folderasked", v).apply()
+
     var hapticsOn: Boolean
         get() = p.getBoolean("haptics", true)
         set(v) = p.edit().putBoolean("haptics", v).apply()

@@ -63,7 +63,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v1.1.${{ github.run_number }}"
+          tag="v2.0.${{ github.run_number }}"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           gh release create "$tag" out/oxzn-arm64.apk out/oxzn-arm32.apk \
             --title "oxzn $tag" \
@@ -95,7 +95,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
           script: bash ci/e2e.sh
 
       - name: Publish screenshots

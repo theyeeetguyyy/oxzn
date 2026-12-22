@@ -213,6 +213,8 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
     var nightly by remember { mutableStateOf(prefs.nightly) }
     var auto by remember { mutableStateOf(prefs.autoUpdate) }
     var sound by remember { mutableStateOf(prefs.sound) }
+    var strip by remember { mutableStateOf(prefs.liveStrip) }
+    var liveArt by remember { mutableStateOf(prefs.liveArt) }
 
     Box(
         Modifier
@@ -236,7 +238,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
 
-            Knob("SAVE TO", Saver.folderLabel(ctx, vm.folder).uppercase(), "tap to pick any folder") { onPickFolder() }
+            Knob("SAVE TO + PLAY FROM", Saver.folderLabel(ctx, vm.folder).uppercase(), "tap to pick a folder (oxzn/ in main storage is the home)") { vm.askFolder = true }
             if (vm.folder != null) {
                 Knob("", "RESET TO DOWNLOAD/OXZN", null) { prefs.folderUri = null; vm.folder = null }
             }
@@ -247,6 +249,9 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             Toggle("SOUND", "synthesized clicks, thumps and chimes. quiet when your phone is on silent", sound) {
                 sound = it; prefs.sound = it; com.oxzn.app.Sfx.enabled = it
             }
+            Toggle("REDUCE FLASHING", "softer beat hits, no strobing, slower visuals. on for photosensitive eyes", vm.calm) { vm.setCalm(it) }
+            Toggle("LIVE NOTIFICATION STRIP", "a moving visual strip with controls in your notification shade while music plays", strip) { strip = it; prefs.liveStrip = it }
+            Toggle("LIVE LOCK-SCREEN ART", "swaps the media card's artwork for a fresh generated poster every few seconds", liveArt) { liveArt = it; prefs.liveArt = it }
             Toggle("SHARE = INSTANT", "share a link to oxzn and it downloads with your last pick, no screens", instant) { instant = it; prefs.instantShare = it }
 
             Spacer(Modifier.height(18.dp))

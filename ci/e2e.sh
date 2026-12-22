@@ -65,12 +65,42 @@ if [ -n "$from" ] && [ -n "$to" ]; then
   sleep 3; shot 07c-raw-done
 fi
 
-tap_text "ARCHIVE ↗"
-sleep 2; shot 08-archive
+# --- the player: open the crate, play the track, look at the visual engines
+W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); SW=${W%x*}; SH=${W#*x}; echo "screen $SW x $SH"
+adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity
+sleep 3; shot 20-wall-empty
+tap_text "LATER"; sleep 1
+tap_text "CRATE ↗"
+sleep 3; shot 21-crate
+tap_text "Flickermood"
+sleep 6; shot 22-playing
+for k in $(seq 1 12); do
+  adb shell input swipe $((SW/2)) $((SH*6/10)) $((SW/2)) $((SH*3/10)) 180
+  sleep 2.2
+  shot "23-engine-$k"
+done
+# jump into GPU cover engines via the picker
+tap_text "#013" || true
+adb shell input swipe $((SW/2)) $((SH*3/10)) $((SW/2)) $((SH*6/10)) 180; sleep 2; shot 24-engine-back
+dump; c=$(python3 - <<'P'
+import re
+x=open('shots/ui.xml',encoding='utf-8',errors='ignore').read()
+m=re.search(r'text="(#\d{3})"',x)
+print(m.group(1) if m else "")
+P
+)
+echo "current engine $c"
+tap_text "$c"; sleep 3; shot 25-picker
+adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*2/10)) 300; sleep 2; shot 26-picker-scrolled
 adb shell input keyevent KEYCODE_BACK; sleep 1
-
-tap_text "oxzn"
-sleep 2; shot 09-settings
+# notification shade with the live strip
+adb shell cmd statusbar expand-notifications; sleep 3; shot 27-shade
+adb shell cmd statusbar collapse; sleep 1
+# grab overlay + archive still reachable
+tap_text "+ GRAB"; sleep 2; shot 28-grab
+tap_text "ARCHIVE ↗"; sleep 2; shot 08-archive
+adb shell input keyevent KEYCODE_BACK; sleep 1
+tap_text "oxzn"; sleep 2; shot 09-settings
 adb shell input keyevent KEYCODE_BACK; sleep 1
 
 # --- YouTube probe (runner IPs are often bot-checked by YouTube; this is best effort)

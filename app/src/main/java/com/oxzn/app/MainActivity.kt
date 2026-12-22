@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
         when (intent.action) {
             "com.oxzn.app.PASTE" -> { vm.archiveOpen = false; vm.settingsOpen = false; vm.pendingPaste = true; return false }
             "com.oxzn.app.ARCHIVE" -> { vm.settingsOpen = false; vm.archiveOpen = true; return false }
+            "com.oxzn.app.PLAYER" -> { vm.settingsOpen = false; vm.archiveOpen = false; vm.crateOpen = false; vm.pickerOpen = false; if (vm.stage.value is com.oxzn.app.ui.Stage.Idle) vm.grabOpen = false; return false }
         }
         val raw = when (intent.action) {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)

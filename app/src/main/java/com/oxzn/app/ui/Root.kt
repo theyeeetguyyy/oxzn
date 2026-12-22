@@ -20,6 +20,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -94,6 +97,7 @@ fun OxRoot(vm: OxVm) {
         if (focused && vm.pendingPaste) { vm.pendingPaste = false; vm.pasteFromClipboard() }
     }
 
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching {
@@ -104,15 +108,38 @@ fun OxRoot(vm: OxVm) {
             vm.prefs.folderUri = uri.toString()
             vm.folder = uri.toString()
             vm.say("saving to ${com.oxzn.app.Saver.folderLabel(ctx, uri.toString())}")
+            scope.launch { com.oxzn.app.play.Crate.scan(ctx) }
+        }
+        vm.prefs.folderAsked = true
+    }
+    // Player: connect to the service, load + scan the crate, rescan when a download lands.
+    LaunchedEffect(Unit) {
+        com.oxzn.app.play.Hub.connect(ctx)
+        com.oxzn.app.play.Crate.loadCache(ctx)
+        com.oxzn.app.play.Crate.scan(ctx)
+    }
+    LaunchedEffect(saved.size) { if (saved.isNotEmpty()) com.oxzn.app.play.Crate.scan(ctx) }
+    // One-time ask for the oxzn folder in main storage (the picker opens right on it).
+    LaunchedEffect(vm.askFolder) {
+        if (vm.askFolder) {
+            vm.askFolder = false
+            val initial = android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:oxzn")
+            runCatching { pickFolder.launch(initial) }
         }
     }
+    val grabVisible = vm.grabOpen || stage !is Stage.Idle
+    var folderCard by remember { mutableStateOf(!vm.prefs.folderAsked && vm.folder == null) }
+    LaunchedEffect(vm.folder) { if (vm.folder != null) folderCard = false }
 
-    BackHandler(enabled = vm.settingsOpen || vm.archiveOpen || vm.typing || stage !is Stage.Idle) {
+    BackHandler(enabled = vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.grabOpen || stage !is Stage.Idle) {
         when {
             vm.typing -> vm.typing = false
             vm.settingsOpen -> vm.settingsOpen = false
             vm.archiveOpen -> vm.archiveOpen = false
-            else -> vm.reset()
+            vm.pickerOpen -> vm.pickerOpen = false
+            vm.crateOpen -> vm.crateOpen = false
+            stage !is Stage.Idle -> vm.reset()
+            else -> vm.grabOpen = false
         }
     }
 
@@ -134,6 +161,14 @@ fun OxRoot(vm: OxVm) {
             .fillMaxSize()
             .background(Ox.Ink)
     ) {
+        Wall(vm, bottomInset = jobs.size.coerceAtMost(4) * 60)
+
+        AnimatedVisibility(
+            visible = grabVisible,
+            enter = slideInVertically(spring(dampingRatio = 0.8f, stiffness = 380f)) { it / 3 } + fadeIn(),
+            exit = slideOutVertically(tween(220)) { it / 3 } + fadeOut(),
+        ) {
+        Box(Modifier.fillMaxSize().background(Ox.Ink)) {
         AnimatedContent(
             targetState = stage,
             contentKey = { it::class },
@@ -149,6 +184,15 @@ fun OxRoot(vm: OxVm) {
                 is Stage.Ready -> DeckScreen(vm, s.probe)
                 is Stage.Oops -> OopsScreen(vm, s)
             }
+        }
+        NowStrip(
+            onOpen = { vm.reset(); vm.grabOpen = false },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = (12 + jobs.size.coerceAtMost(4) * 60).dp),
+        )
+        }
         }
 
         // Corner furniture: wordmark (settings) top-left, archive counter top-right.
@@ -179,12 +223,31 @@ fun OxRoot(vm: OxVm) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Column(
-                Modifier.clickable(remember { MutableInteractionSource() }, null) { vm.archiveOpen = true },
-                horizontalAlignment = Alignment.End,
-            ) {
-                Odometer("%02d".format(saved.size.coerceAtMost(99)), display(26.sp, Ox.Bone))
-                BasicText("ARCHIVE ↗", style = mono(8.sp, Ox.Dim))
+            val crateN by com.oxzn.app.play.Crate.tracks.collectAsState()
+            if (grabVisible) {
+                Column(
+                    Modifier.clickable(remember { MutableInteractionSource() }, null) { vm.archiveOpen = true },
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    Odometer("%02d".format(saved.size.coerceAtMost(99)), display(26.sp, Ox.Bone))
+                    BasicText("ARCHIVE ↗", style = mono(8.sp, Ox.Dim))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(
+                    Modifier.clickable(remember { MutableInteractionSource() }, null) { vm.reset(); vm.grabOpen = false },
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    BasicText("▶", style = display(26.sp, Ox.Acid))
+                    BasicText("PLAYER", style = mono(8.sp, Ox.Dim))
+                }
+            } else {
+                Column(
+                    Modifier.clickable(remember { MutableInteractionSource() }, null) { vm.crateOpen = true },
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    Odometer("%02d".format(crateN.size.coerceAtMost(99)), display(26.sp, Color.White))
+                    BasicText("CRATE ↗", style = mono(8.sp, Color.White))
+                }
             }
         }
 
@@ -223,6 +286,44 @@ fun OxRoot(vm: OxVm) {
                                 .padding(horizontal = 6.dp, vertical = 3.dp),
                         )
                     }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = vm.crateOpen,
+            enter = slideInVertically(spring(dampingRatio = 0.82f, stiffness = 420f)) { it },
+            exit = slideOutVertically(tween(240)) { it },
+        ) { CrateScreen(vm) }
+
+        AnimatedVisibility(
+            visible = vm.pickerOpen,
+            enter = fadeIn(tween(200)) + scaleIn(tween(260), initialScale = 1.1f),
+            exit = fadeOut(tween(180)),
+        ) { PickerScreen(vm) }
+
+        // first launch: give oxzn its folder
+        if (folderCard && vm.folder == null && !grabVisible) {
+            Column(
+                Modifier
+                    .align(Alignment.Center)
+                    .padding(22.dp)
+                    .graphicsLayer { rotationZ = -2f }
+                    .background(Ox.Acid)
+                    .border(2.dp, Color.Black)
+                    .padding(16.dp)
+            ) {
+                BasicText("GIVE OXZN ITS FOLDER", style = display(22.sp, Color.Black, w = 900))
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    "Android opens its folder picker on the oxzn folder in your main storage. Tap \"Use this folder\", then \"Allow\". Songs you grab get saved there, and the player reads everything in it.",
+                    style = mono(10.sp, Color.Black),
+                )
+                Spacer(Modifier.height(10.dp))
+                Row {
+                    Chip("PICK /OXZN →", Color.Black, filled = true) { vm.askFolder = true }
+                    Spacer(Modifier.width(8.dp))
+                    Chip("LATER", Color.Black) { vm.prefs.folderAsked = true; folderCard = false }
                 }
             }
         }
