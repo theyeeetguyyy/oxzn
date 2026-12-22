@@ -121,7 +121,7 @@ fun TunerScreen(vm: OxVm) {
             Spacer(Modifier.height(16.dp))
             // the frequency readout
             val f = freqAt(needle)
-            BasicText("%.1f".format(f), style = display(96.sp, Color(0xFFFFB84D), w = 900))
+            BasicText("%.1f".format(f), style = display(72.sp, Color(0xFFFFB84D), w = 900), maxLines = 1, softWrap = false)
             BasicText("FM OXZN", style = mono(10.sp, Color(0xFFFFB84D).copy(alpha = 0.7f), w = 800))
             Spacer(Modifier.height(10.dp))
             val st = stations.getOrNull(tuned)

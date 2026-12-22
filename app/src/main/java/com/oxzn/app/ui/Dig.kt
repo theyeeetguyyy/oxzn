@@ -154,7 +154,7 @@ private fun Record(t: Track, modifier: Modifier) {
         if (cover != null) AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         else Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(t.pal[1]), Color(t.pal[0])))))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))).padding(14.dp)) {
-            BasicText(title.uppercase(), style = display(26.sp, Color.White, w = 900), maxLines = 2)
+            FitText(title.uppercase(), display(30.sp, Color.White, w = 900), fill = 0.95f, maxSp = 34f)
             BasicText(artist.ifBlank { "unknown" }, style = serif(20.sp, Color.White.copy(alpha = 0.8f)), maxLines = 1)
         }
         // the shop's price sticker, in the song's colour
