@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="com.nothing.ketchum.permission.ENABLE" />
     <!-- the Glyph SDK says Android 13+, but oxzn only touches it on Nothing phones running Android 14+ -->
-    <uses-sdk tools:overrideLibrary="com.nothing.ketchum" />
+    <uses-sdk tools:overrideLibrary="com.nothing.thirdparty" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
