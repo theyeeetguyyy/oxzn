@@ -45,6 +45,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
@@ -198,4 +199,19 @@ fun fmtSize(b: Long?): String {
     if (b == null || b <= 0) return ""
     val mb = b / 1_048_576.0
     return if (mb >= 1024) "%.1f GB".format(mb / 1024) else if (mb >= 10) "%.0f MB".format(mb) else "%.1f MB".format(mb)
+}
+
+/** One line of text scaled so it exactly spans [fill] of the available width. */
+@Composable
+fun FitText(text: String, style: TextStyle, modifier: Modifier = Modifier, fill: Float = 1f, maxSp: Float = 220f) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        val measurer = rememberTextMeasurer()
+        val maxW = constraints.maxWidth * fill
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val size = remember(text, maxW, style) {
+            val w = measurer.measure(text, style.copy(fontSize = 100.sp), softWrap = false, maxLines = 1).size.width
+            if (w <= 0) 40f else (100f * maxW / w).coerceAtMost(maxSp / density.fontScale)
+        }
+        BasicText(text, style = style.copy(fontSize = size.sp, lineHeight = (size * 0.98f).sp), maxLines = 1, softWrap = false)
+    }
 }

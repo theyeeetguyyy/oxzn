@@ -67,6 +67,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.oxzn.app.Links
 import kotlinx.coroutines.delay
@@ -123,22 +124,26 @@ fun IdleScreen(vm: OxVm, hasJobs: Boolean) {
         ) {
             val w = maxWidth
             val measurer = rememberTextMeasurer()
-            val big = with(LocalDensity.current) { (w.toPx() / 4.15f).toSp() }
-            val wordStyle = display(big, Ox.Bone, w = 900, track = (-0.06).sp)
+            val wPx = with(LocalDensity.current) { (w - 30.dp).toPx() }
             val t = rememberInfiniteTransition(label = "liquid")
             val wave by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "w")
             val breathe by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "b")
 
             Column(Modifier.fillMaxWidth().graphicsLayer { translationX = shake.value }) {
                 // The word fills with acid when Android tells us a link is waiting.
-                val laid = remember(big) { measurer.measure("PASTE", wordStyle) }
+                val laid = remember(wPx) {
+                    val base = display(100.sp, Ox.Bone, w = 900, track = (-0.05).em)
+                    val probe = measurer.measure("PASTE", base, softWrap = false, maxLines = 1)
+                    val fit = 100f * wPx / probe.size.width.coerceAtLeast(1)
+                    measurer.measure("PASTE", base.copy(fontSize = fit.sp), softWrap = false, maxLines = 1)
+                }
                 Canvas(
                     Modifier
                         .padding(start = 14.dp)
                         .fillMaxWidth()
                         .height(with(LocalDensity.current) { laid.size.height.toDp() })
                 ) {
-                    drawText(laid, color = Ox.Bone.copy(alpha = 0.9f), drawStyle = Stroke(width = 2.2f))
+                    drawText(laid, color = Ox.Bone.copy(alpha = 0.12f))
                     val level = 0.06f + 0.94f * fill + (if (!clip) 0.05f * breathe else 0f)
                     val top = size.height * (1f - level)
                     val path = Path().apply {
@@ -152,7 +157,7 @@ fun IdleScreen(vm: OxVm, hasJobs: Boolean) {
                         lineTo(size.width, size.height)
                         close()
                     }
-                    clipPath(path) { drawText(laid, color = if (clip) Ox.Acid else Ox.Faint) }
+                    clipPath(path) { drawText(laid, color = if (clip) Ox.Acid else Ox.Bone.copy(alpha = 0.32f)) }
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.Bottom) {
@@ -321,7 +326,7 @@ fun OopsScreen(vm: OxVm, s: Stage.Oops) {
             .statusBarsPadding()
             .padding(start = 18.dp, end = 18.dp, top = 100.dp)
     ) {
-        BasicText("NOPE.", style = display(92.sp, Ox.Flare))
+        FitText("NOPE.", display(92.sp, Ox.Flare), fill = 0.92f)
         BasicText("that link didn't give anything up.", style = serif(28.sp, Ox.Bone))
         Spacer(Modifier.height(16.dp))
         Box(Modifier.fillMaxWidth().border(1.dp, Ox.Faint).padding(12.dp)) {

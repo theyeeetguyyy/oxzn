@@ -249,7 +249,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             Box(Modifier.fillMaxWidth().height(3.dp).background(Ox.Ink))
             Column(Modifier.padding(16.dp)) {
                 BasicText("ENGINE", style = mono(10.sp, Ox.Ink, w = 800))
-                BasicText("yt-dlp ${version ?: "…"}", style = display(30.sp, Ox.Ink, w = 900))
+                FitText("yt-dlp ${version ?: "…"}", display(30.sp, Ox.Ink, w = 900), fill = 0.95f, maxSp = 40f)
                 Spacer(Modifier.height(10.dp))
                 Row {
                     Chip(if (updating) "UPDATING…" else "⇪ UPDATE NOW", Ox.Ink, filled = true) { if (!updating) vm.updateEngine() }

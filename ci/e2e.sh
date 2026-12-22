@@ -29,7 +29,7 @@ cp shots/ui.xml shots/02-idle.xml
 
 # --- SoundCloud: share -> deck -> tap 320 -> wait for file
 adb shell am start -a android.intent.action.SEND -t text/plain \
-  --es android.intent.extra.TEXT "listen https://soundcloud.com/forss/flickermood" -n $PKG/.MainActivity
+  --es android.intent.extra.TEXT "'listen to this https://soundcloud.com/forss/flickermood'" -n $PKG/.MainActivity
 sleep 4; shot 03-probing
 for i in $(seq 1 40); do has "KBPS MP3" && break; has "NOPE" && break; sleep 3; done
 sleep 2; shot 04-deck-soundcloud
@@ -55,14 +55,31 @@ adb shell input keyevent KEYCODE_BACK; sleep 1
 
 # --- YouTube probe (runner IPs are often bot-checked by YouTube; this is best effort)
 adb shell am start -a android.intent.action.SEND -t text/plain \
-  --es android.intent.extra.TEXT "https://www.youtube.com/watch?v=BaW_jenozKc" -n $PKG/.MainActivity
+  --es android.intent.extra.TEXT "https://www.youtube.com/watch?v=jNQXAC9IVRw" -n $PKG/.MainActivity
 for i in $(seq 1 30); do has "VIDEO · MP4" && break; has "NOPE" && break; sleep 3; done
 sleep 2; shot 10-youtube
 cp shots/ui.xml shots/10-youtube.xml
 
-# drag test: drag the card onto the first audio band
-dump; c=$(center "KBPS MP3")
-echo "band at $c"
+# drag test: drag the card (grab it by its site tag) onto the smallest video slot
+dump
+from=$(center "YOUTUBE")
+to=$(center "360")
+[ -z "$to" ] && to=$(center "240")
+echo "drag $from -> $to"
+if [ -n "$from" ] && [ -n "$to" ]; then
+  set -- $from; fx=$(( $1 + 40 )); fy=$(( $2 + 40 ))
+  set -- $to
+  adb shell input swipe $fx $fy $1 $2 1400
+  sleep 3; shot 11-yt-queued
+  for i in $(seq 1 60); do
+    n=$(adb shell ls /sdcard/Download/oxzn 2>/dev/null | grep -c -i '\.mp4')
+    [ "$n" -gt 0 ] && break
+    [ $((i % 10)) -eq 0 ] && shot "12-yt-progress-$i"
+    sleep 3
+  done
+  sleep 2; shot 13-yt-done
+fi
+adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
 
 adb logcat -d > shots/logcat-full.txt
 grep -i -E "oxzn|youtubedl|AndroidRuntime|FATAL" shots/logcat-full.txt | tail -400 > shots/logcat.txt
