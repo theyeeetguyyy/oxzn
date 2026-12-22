@@ -309,6 +309,8 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
                     }
                 }
             }
+            var endless by remember { mutableStateOf(prefs.endless) }
+            Toggle("KEEP IT GOING", "when the queue runs out, oxzn carries on with the songs in your crate that sound closest to the last one", endless) { endless = it; prefs.endless = it }
             Toggle("DESIGNED CARD ART", "android's media card shows an oxzn-made frame for each song instead of the plain cover", liveArt) { liveArt = it; prefs.liveArt = it }
             var frames by remember { mutableStateOf(prefs.liveFrames) }
             Toggle("CARD FRAMES", "redraw android's media card from the music about once a second. it can't go faster, so it looks like a slideshow", frames) { frames = it; prefs.liveFrames = it }

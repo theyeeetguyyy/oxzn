@@ -68,7 +68,8 @@ fun TunerScreen(vm: OxVm) {
     val maps by Sonic.maps.collectAsState()
     val now by Hub.now.collectAsState()
     // calm songs low on the dial, loud ones high; songs not read yet go at the far end
-    val stations: List<Track> = remember(tracks, maps) {
+    // laid out once when the tuner opens, so stations don't shuffle around under the needle
+    val stations: List<Track> = remember(tracks.size) {
         val (read, notYet) = tracks.partition { maps[it.uri] != null }
         read.sortedBy { maps[it.uri]!!.let { m -> m.energy * 0.7f + m.bright * 0.3f } } + notYet.sortedBy { it.title.lowercase() }
     }

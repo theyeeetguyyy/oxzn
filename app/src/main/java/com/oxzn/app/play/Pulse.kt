@@ -191,8 +191,6 @@ object Pulse {
         }
     }
 
-    /** Fill [f] with the features of what is audible right now. */
-    @Synchronized
     /** the sample position the shared spectrum was last computed for; callers in the same few ms reuse it */
     private var magHead = Long.MIN_VALUE
 

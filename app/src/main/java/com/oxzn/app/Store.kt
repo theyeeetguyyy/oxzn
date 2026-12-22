@@ -106,6 +106,10 @@ class Prefs(ctx: Context) {
     var lovedOnly: Boolean
         get() = p.getBoolean("lovedOnly", false)
         set(v) = p.edit().putBoolean("lovedOnly", v).apply()
+    /** when the queue runs out, carry on with the songs that sound closest */
+    var endless: Boolean
+        get() = p.getBoolean("endless", true)
+        set(v) = p.edit().putBoolean("endless", v).apply()
     var deckFix31: Boolean
         get() = p.getBoolean("deckFix31", false)
         set(v) = p.edit().putBoolean("deckFix31", v).apply()

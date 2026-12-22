@@ -114,6 +114,9 @@ class PlayerService : MediaSessionService() {
             }
             override fun onIsPlayingChanged(isPlaying: Boolean) { Now.playing = isPlaying }
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                mediaItem?.mediaId?.let { recentUris.addLast(it); while (recentUris.size > 25) recentUris.removeFirst() }
+                // KEEP IT GOING: on the last song of the queue, oxzn lines up the songs that sound closest to it
+                if (prefs.endless && player.currentMediaItemIndex == player.mediaItemCount - 1) runCatching { keepGoing(mediaItem?.mediaId) }
                 mediaItem?.mediaMetadata?.let { md ->
                     val ex = md.extras
                     Now.track = Track(
@@ -135,6 +138,27 @@ class PlayerService : MediaSessionService() {
         scope.launch { beatLoop() }
         scope.launch { artLoop() }
         scope.launch { glyphLoop() }
+    }
+
+    private val recentUris = ArrayDeque<String>()
+    private fun keepGoing(uri: String?) {
+        val here = Sonic.of(uri) ?: return
+        val inQueue = (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId }.toSet()
+        val recent = recentUris.toSet()
+        fun dist(m: Sonic.SongMap): Float {
+            val tempo = if (here.bpm > 0 && m.bpm > 0) kotlin.math.abs(here.bpm - m.bpm) / 60f else 0.3f
+            return kotlin.math.abs(here.energy - m.energy) * 2f + kotlin.math.abs(here.bright - m.bright) + tempo
+        }
+        val next = Crate.tracks.value
+            .filter { it.uri !in inQueue && it.uri !in recent }
+            .mapNotNull { t -> Sonic.of(t.uri)?.let { t to dist(it) } }
+            .sortedBy { it.second }
+            .take(3)
+            .map { Hub.item(it.first) }
+        if (next.isNotEmpty()) {
+            player.addMediaItems(next)
+            android.util.Log.i("oxzn", "keep it going: +${next.size}")
+        }
     }
 
     /** Glyph Matrix phones keep the lights dancing with oxzn in the background; the player screen takes over when it's open */
