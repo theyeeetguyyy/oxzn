@@ -57,6 +57,10 @@ class Prefs(ctx: Context) {
         get() = p.getString("lastkey", "320")!!
         set(v) = p.edit().putString("lastkey", v).apply()
 
+    var sound: Boolean
+        get() = p.getBoolean("sound", true)
+        set(v) = p.edit().putBoolean("sound", v).apply()
+
     var hapticsOn: Boolean
         get() = p.getBoolean("haptics", true)
         set(v) = p.edit().putBoolean("haptics", v).apply()

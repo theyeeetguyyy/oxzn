@@ -110,6 +110,7 @@ fun IdleScreen(vm: OxVm, hasJobs: Boolean) {
                 sparks.add(Spark(pos, System.nanoTime() / 1_000_000, 0))
                 now = System.nanoTime() / 1_000_000
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                com.oxzn.app.Sfx.play("tap")
                 if (!vm.pasteFromClipboard()) nopeShake()
             }
             .pointerInputTrail { pos ->
@@ -245,7 +246,7 @@ fun Chip(text: String, color: Color, filled: Boolean = false, onClick: () -> Uni
         modifier = Modifier
             .background(if (filled) color else Color.Transparent)
             .border(1.dp, color)
-            .clickable(onClick = onClick)
+            .clickable { com.oxzn.app.Sfx.play("chip"); onClick() }
             .padding(horizontal = 9.dp, vertical = 6.dp),
     )
 }

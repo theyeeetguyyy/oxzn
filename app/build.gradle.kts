@@ -16,7 +16,7 @@ android {
         minSdk = 29
         targetSdk = 35
         versionCode = (System.getenv("OXZN_BUILD") ?: "1").toInt()
-        versionName = "1.0." + (System.getenv("OXZN_BUILD") ?: "1")
+        versionName = "1.1." + (System.getenv("OXZN_BUILD") ?: "1")
     }
 
     splits {

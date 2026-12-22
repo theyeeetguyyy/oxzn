@@ -33,6 +33,10 @@ class MainActivity : ComponentActivity() {
     /** Returns true if the activity finished itself (instant share). */
     private fun handle(intent: Intent?): Boolean {
         intent ?: return false
+        when (intent.action) {
+            "com.oxzn.app.PASTE" -> { vm.archiveOpen = false; vm.settingsOpen = false; vm.pendingPaste = true; return false }
+            "com.oxzn.app.ARCHIVE" -> { vm.settingsOpen = false; vm.archiveOpen = true; return false }
+        }
         val raw = when (intent.action) {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
             Intent.ACTION_VIEW -> intent.dataString

@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">oxzn</string>
     <string name="share_label">oxzn it</string>
+    <string name="sc_paste">Paste &amp; go</string>
+    <string name="sc_paste_long">Paste the link and go</string>
+    <string name="sc_archive">Archive</string>
 </resources>

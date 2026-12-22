@@ -52,6 +52,8 @@ class DownloadService : Service() {
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val speedRe = Regex("""at\s+~?\s*([\d.]+\s*[KMG]i?B/s)""")
+    private val itemRe = Regex("""Downloading item (\d+) of (\d+)""")
     private val queue = Channel<Long>(Channel.UNLIMITED)
     private lateinit var prefs: Prefs
     private var lastNote = 0L
@@ -119,11 +121,15 @@ class DownloadService : Service() {
             val req = Engine.buildRequest(cur, work, prefs)
             if (Store.updating.value) Store.edit(id) { it.copy(phase = "engine updating") }
             Engine.using { YoutubeDL.getInstance().execute(req, id.toString(), false) { p, eta, line ->
+                val sp = speedRe.find(line)?.groupValues?.get(1)?.replace("iB", "B")
+                val it2 = itemRe.find(line)?.let { "${it.groupValues[1]}/${it.groupValues[2]}" }
                 Store.edit(id) { j ->
                     j.copy(
                         progress = if (p >= 0f) (p / 100f).coerceIn(0f, 1f) else j.progress,
                         eta = eta,
                         phase = Engine.phaseOf(line, j.phase),
+                        speed = sp ?: j.speed,
+                        item = it2 ?: j.item,
                     )
                 }
                 Store.job(id)?.let { j -> noteProgress(j) }
@@ -173,8 +179,18 @@ class DownloadService : Service() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 
-    private fun live(text: String, progress: Float, indeterminate: Boolean) =
+    private fun live(text: String, progress: Float, indeterminate: Boolean, cancelId: Long? = null) =
         NotificationCompat.Builder(this, CH_LIVE)
+            .apply {
+                if (cancelId != null) {
+                    val pi = PendingIntent.getService(
+                        this@DownloadService, (cancelId % 100000).toInt(),
+                        Intent(this@DownloadService, DownloadService::class.java).setAction(ACT_CANCEL).putExtra(EXTRA_ID, cancelId),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    )
+                    addAction(0, "Cancel", pi)
+                }
+            }
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle("oxzn")
             .setContentText(text)
@@ -193,7 +209,8 @@ class DownloadService : Service() {
         val active = Store.jobs.value.count { it.state == JobState.RUNNING || it.state == JobState.QUEUED }
         val more = if (active > 1) "  +${active - 1}" else ""
         val nm = getSystemService(NotificationManager::class.java)
-        runCatching { nm.notify(NOTE_ID, live("$pct% · ${j.phase} · ${j.title}$more", j.progress, false)) }
+        val sp = j.speed?.let { " · $it" } ?: ""
+        runCatching { nm.notify(NOTE_ID, live("$pct%$sp · ${j.title}$more", j.progress, false, j.id)) }
     }
 
     private fun noteDone(j: Job, count: Int) {

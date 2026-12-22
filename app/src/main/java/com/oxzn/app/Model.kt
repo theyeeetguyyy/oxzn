@@ -54,6 +54,8 @@ data class Job(
     val eta: Long = 0,
     val phase: String = "queued",
     val error: String? = null,
+    val speed: String? = null,
+    val item: String? = null,
 ) {
     val label: String
         get() = when (kind) {

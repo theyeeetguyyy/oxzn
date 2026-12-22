@@ -212,6 +212,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
     var instant by remember { mutableStateOf(prefs.instantShare) }
     var nightly by remember { mutableStateOf(prefs.nightly) }
     var auto by remember { mutableStateOf(prefs.autoUpdate) }
+    var sound by remember { mutableStateOf(prefs.sound) }
 
     Box(
         Modifier
@@ -243,6 +244,9 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             Toggle("SQUARE COVERS", "crops youtube thumbnails to square for mp3s", square) { square = it; prefs.squareArt = it }
             Toggle("SKIP SPONSORS", "cuts sponsor reads out of youtube videos (sponsorblock)", sponsor) { sponsor = it; prefs.sponsorDefault = it }
             Toggle("TURBO", "pulls 6 chunks at once", turbo) { turbo = it; prefs.turbo = it }
+            Toggle("SOUND", "synthesized clicks, thumps and chimes. quiet when your phone is on silent", sound) {
+                sound = it; prefs.sound = it; com.oxzn.app.Sfx.enabled = it
+            }
             Toggle("SHARE = INSTANT", "share a link to oxzn and it downloads with your last pick, no screens", instant) { instant = it; prefs.instantShare = it }
 
             Spacer(Modifier.height(18.dp))
@@ -288,7 +292,7 @@ private fun Toggle(label: String, hint: String, on: Boolean, onFlip: (Boolean) -
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable { onFlip(!on) }
+            .clickable { com.oxzn.app.Sfx.play(if (on) "off" else "on"); onFlip(!on) }
             .drawBehind { drawLine(Ox.Ink.copy(alpha = 0.25f), Offset(0f, size.height), Offset(size.width, size.height), 1f) }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -148,6 +148,8 @@ private fun RowBody(j: Job, pct: Int, fg: Color, sub: Color, done: Boolean, fail
                 done -> j.phase.uppercase()
                 else -> buildString {
                     append(j.phase.uppercase())
+                    if (j.item != null) append("  ·  ${j.item}")
+                    if (j.speed != null && j.state == JobState.RUNNING) append("  ·  ${j.speed}")
                     if (j.eta > 0 && j.state == JobState.RUNNING) append("  ·  ${fmtDur(j.eta)} LEFT")
                 }
             }

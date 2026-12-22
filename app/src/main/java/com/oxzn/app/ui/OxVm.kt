@@ -19,6 +19,7 @@ import com.oxzn.app.JobState
 import com.oxzn.app.Kind
 import com.oxzn.app.Links
 import com.oxzn.app.Prefs
+import com.oxzn.app.Sfx
 import com.oxzn.app.Probe
 import com.oxzn.app.Slot
 import com.oxzn.app.Store
@@ -45,6 +46,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var archiveOpen by mutableStateOf(false)
     var typing by mutableStateOf(false)
     var folder by mutableStateOf(prefs.folderUri)
+    var pendingPaste by mutableStateOf(false)
     private var probeJob: kotlinx.coroutines.Job? = null
 
     private val ctx: Context get() = getApplication()
@@ -65,7 +67,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
         val cm = ctx.getSystemService(ClipboardManager::class.java) ?: return false
         val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()
         val url = Links.extract(text)
-        if (url == null) { say("no link on the clipboard"); return false }
+        if (url == null) { say("no link on the clipboard"); Sfx.play("nope", 0.6f); return false }
         take(url)
         return true
     }
@@ -73,6 +75,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     fun take(url: String) {
         probeJob?.cancel()
         stage.value = Stage.Probing(url)
+        Sfx.play("ping")
         probeJob = viewModelScope.launch {
             try {
                 if (!Store.engineReady.value) {
@@ -85,6 +88,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
                     sponsorSkip = prefs.sponsorDefault && p.isYoutube && !p.isPlaylist,
                 )
                 stage.value = Stage.Ready(p)
+                Sfx.play("whoosh", 0.6f)
             } catch (c: kotlinx.coroutines.CancellationException) {
                 throw c
             } catch (t: Throwable) {
@@ -101,6 +105,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
                     else -> line
                 }
                 stage.value = Stage.Oops(url, friendly.take(200))
+                Sfx.play("nope")
             }
         }
     }
@@ -148,7 +153,10 @@ class OxVm(app: Application) : AndroidViewModel(app) {
         DownloadService.enqueue(ctx, id)
     }
 
-    fun cancel(id: Long) = DownloadService.cancel(ctx, id)
+    fun cancel(id: Long) {
+        Sfx.play("cancel")
+        DownloadService.cancel(ctx, id)
+    }
 
     fun updateEngine(then: (() -> Unit)? = null) {
         viewModelScope.launch {

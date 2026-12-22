@@ -101,7 +101,12 @@ if [ -n "$from" ] && [ -n "$to" ]; then
 fi
 adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
 
+# open archive from the launcher shortcut intent
+adb shell am start -a com.oxzn.app.ARCHIVE -n $PKG/.MainActivity
+sleep 2; shot 14-archive-shortcut
+
 adb logcat -d > shots/logcat-full.txt
+grep -E "FATAL EXCEPTION|E AndroidRuntime" -A 25 shots/logcat-full.txt > shots/crashes.txt || true
 grep -i -E "oxzn|youtubedl|AndroidRuntime|FATAL" shots/logcat-full.txt | tail -400 > shots/logcat.txt
 rm -f shots/ui.xml
 ls -la shots

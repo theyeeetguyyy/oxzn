@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="paste"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_paste"
+        android:shortcutShortLabel="@string/sc_paste"
+        android:shortcutLongLabel="@string/sc_paste_long">
+        <intent
+            android:action="com.oxzn.app.PASTE"
+            android:targetPackage="com.oxzn.app"
+            android:targetClass="com.oxzn.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="archive"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_archive"
+        android:shortcutShortLabel="@string/sc_archive"
+        android:shortcutLongLabel="@string/sc_archive">
+        <intent
+            android:action="com.oxzn.app.ARCHIVE"
+            android:targetPackage="com.oxzn.app"
+            android:targetClass="com.oxzn.app.MainActivity" />
+    </shortcut>
+</shortcuts>

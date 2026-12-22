@@ -12,6 +12,7 @@ class OxznApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Store.load(this)
+        Sfx.init(this)
         scope.launch {
             Engine.boot(this@OxznApp)
             val prefs = Prefs(this@OxznApp)

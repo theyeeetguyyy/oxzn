@@ -81,6 +81,19 @@ fun OxRoot(vm: OxVm) {
         }
     }
 
+    // Chime once for every download that lands while the app is open.
+    val chimed = remember { HashSet<Long>() }
+    LaunchedEffect(jobs) {
+        jobs.filter { it.state == com.oxzn.app.JobState.DONE && chimed.add(it.id) }.forEach { _ -> com.oxzn.app.Sfx.play("done") }
+    }
+    LaunchedEffect(vm.archiveOpen, vm.settingsOpen) {
+        if (vm.archiveOpen || vm.settingsOpen) com.oxzn.app.Sfx.play("whoosh", 0.7f)
+    }
+    // Launcher shortcut "paste & go": read the clipboard once we have focus.
+    LaunchedEffect(focused, vm.pendingPaste) {
+        if (focused && vm.pendingPaste) { vm.pendingPaste = false; vm.pasteFromClipboard() }
+    }
+
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching {

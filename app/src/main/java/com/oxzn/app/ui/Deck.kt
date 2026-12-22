@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.oxzn.app.Kind
 import com.oxzn.app.Probe
+import com.oxzn.app.Sfx
 import com.oxzn.app.Slot
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -91,6 +92,7 @@ fun DeckScreen(vm: OxVm, p: Probe) {
         if (committing != null) return
         committing = slot
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        Sfx.play("drop")
         scope.launch {
             val target = bands[slot]?.center
             if (target != null) {
@@ -116,6 +118,7 @@ fun DeckScreen(vm: OxVm, p: Probe) {
                             dragging = true
                             finger = root
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            Sfx.play("grab")
                             scope.launch { scale.animateTo(0.42f, spring(dampingRatio = 0.6f, stiffness = 500f)) }
                         }
                     },
@@ -128,7 +131,11 @@ fun DeckScreen(vm: OxVm, p: Probe) {
                             val h = hitTest(finger)
                             if (h != hovered) {
                                 hovered = h
-                                if (h != null) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                if (h != null) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    val col = if (h.kind == Kind.AUDIO) p.audioSlots else p.videoSlots
+                                    Sfx.tick(col.size - 1 - col.indexOf(h), h.kind == Kind.VIDEO)
+                                }
                             }
                         }
                     },
