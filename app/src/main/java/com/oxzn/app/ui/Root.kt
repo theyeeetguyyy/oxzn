@@ -140,13 +140,14 @@ fun OxRoot(vm: OxVm) {
     var folderCard by remember { mutableStateOf(!vm.prefs.folderAsked && vm.folder == null) }
     LaunchedEffect(vm.folder) { if (vm.folder != null) folderCard = false }
 
-    BackHandler(enabled = vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
+    BackHandler(enabled = vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.queueOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
         when {
             vm.typing -> vm.typing = false
             vm.settingsOpen -> vm.settingsOpen = false
             vm.archiveOpen -> vm.archiveOpen = false
             vm.pickerOpen -> vm.pickerOpen = false
             vm.deskOpen -> vm.deskOpen = false
+            vm.queueOpen -> vm.queueOpen = false
             vm.statsOpen -> vm.statsOpen = false
             vm.crateOpen -> vm.crateOpen = false
             vm.zen -> vm.zen = false
@@ -313,6 +314,12 @@ fun OxRoot(vm: OxVm) {
             enter = fadeIn(tween(200)) + scaleIn(tween(260), initialScale = 1.1f),
             exit = fadeOut(tween(180)),
         ) { PickerScreen(vm) }
+
+        AnimatedVisibility(
+            visible = vm.queueOpen,
+            enter = slideInVertically(spring(dampingRatio = 0.7f, stiffness = 420f)) { -it },
+            exit = slideOutVertically(tween(240)) { -it },
+        ) { QueueScreen(vm) }
 
         AnimatedVisibility(
             visible = vm.deskOpen,

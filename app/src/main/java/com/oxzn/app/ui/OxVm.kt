@@ -72,6 +72,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     fun useCalm(on: Boolean) { calm = on; prefs.calm = on }
     var theme by mutableStateOf(prefs.theme); private set
     var deskOpen by mutableStateOf(false)
+    var queueOpen by mutableStateOf(false)
     var statsOpen by mutableStateOf(false)
     var zen by mutableStateOf(false)
     var lyrics by mutableStateOf(prefs.lyrics); private set

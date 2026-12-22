@@ -86,6 +86,34 @@ object Hub {
         with(ctx) { c -> c.addMediaItem((c.currentMediaItemIndex + 1).coerceAtMost(c.mediaItemCount), item(t)) }
     }
 
+    fun addToQueue(ctx: Context, t: Track) {
+        byId[t.uri] = t
+        with(ctx) { c -> if (c.mediaItemCount == 0) { c.setMediaItems(listOf(item(t))); c.prepare(); c.play() } else c.addMediaItem(item(t)) }
+    }
+    fun addAll(ctx: Context, list: List<Track>) {
+        list.forEach { byId[it.uri] = it }
+        with(ctx) { c -> if (c.mediaItemCount == 0) { c.setMediaItems(list.map(::item)); c.prepare(); c.play() } else c.addMediaItems(list.map(::item)) }
+    }
+    fun remove(ctx: Context, i: Int) = with(ctx) { c -> if (i in 0 until c.mediaItemCount) c.removeMediaItem(i) }
+    fun move(ctx: Context, from: Int, to: Int) = with(ctx) { c ->
+        val n = c.mediaItemCount
+        if (from in 0 until n && from != to) c.moveMediaItem(from, to.coerceIn(0, n - 1))
+    }
+    /** drop everything after the song that's playing */
+    fun clearUpcoming(ctx: Context) = with(ctx) { c ->
+        val i = c.currentMediaItemIndex
+        if (i + 1 < c.mediaItemCount) c.removeMediaItems(i + 1, c.mediaItemCount)
+    }
+    /** shuffle what's left, for real (moves the items, so the order you see is the order you get) */
+    fun shuffleUpcoming(ctx: Context) = with(ctx) { c ->
+        val i = c.currentMediaItemIndex
+        val n = c.mediaItemCount
+        if (n - i - 1 < 2) return@with
+        val rest = (i + 1 until n).map { c.getMediaItemAt(it) }.shuffled()
+        c.removeMediaItems(i + 1, n)
+        c.addMediaItems(rest)
+    }
+
     fun toggle(ctx: Context) = with(ctx) { c -> if (c.isPlaying) c.pause() else { if (c.playbackState == Player.STATE_ENDED) c.seekTo(0, 0); c.play() } }
     fun next(ctx: Context) = with(ctx) { it.seekToNextMediaItem() }
     fun prev(ctx: Context) = with(ctx) { c -> if (c.currentPosition > 3000) c.seekTo(0) else c.seekToPreviousMediaItem() }

@@ -398,6 +398,9 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 Sticker(when (repeat) { 1 -> "REPEAT 1"; 2 -> "REPEAT ALL"; else -> "REPEAT —" }, Color.Black, Color.White, -2f) { Hub.cycleRepeat(ctx); Sfx.play("chip") }
                 Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.useAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
                 Sticker("CRATE ↑ ${tracks.size}", Ox.Bone, Color.Black, -4f) { vm.crateOpen = true; Sfx.play("whoosh", 0.6f) }
+                val qn by Hub.queue.collectAsState()
+                val qi by Hub.index.collectAsState()
+                Sticker("QUEUE ${(qn.size - qi - 1).coerceAtLeast(0)}", Color.White, Color.Black, -3f) { vm.queueOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker(if (vm.lyrics) "LYRICS ■" else "LYRICS □", if (vm.lyrics) Color.White else Color.Black, if (vm.lyrics) Color.Black else Color.White, -3f) { vm.useLyrics(!vm.lyrics); Sfx.play(if (vm.lyrics) "on" else "off") }
                 Sticker("BRAKE", Color.Black, Ox.Flare, 2f) { com.oxzn.app.fx.Fx.brake.value++; Sfx.play("cancel") }
@@ -586,6 +589,31 @@ fun CrateScreen(vm: OxVm) {
                 Spacer(Modifier.width(6.dp))
                 Chip("📁 FOLDER", Ox.Bone) { vm.askFolder = true }
             }
+            val lists by com.oxzn.app.play.Playlists.all.collectAsState()
+            androidx.compose.runtime.LaunchedEffect(Unit) { com.oxzn.app.play.Playlists.load(ctx) }
+            if (lists.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                BasicText("PLAYLISTS · tap to play · hold to delete", style = mono(8.sp, Ox.Dim, w = 800), modifier = Modifier.padding(horizontal = 16.dp))
+                Spacer(Modifier.height(4.dp))
+                Row(Modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState())) {
+                    lists.forEachIndexed { k, pl ->
+                        val songs = com.oxzn.app.play.Playlists.resolve(pl)
+                        BasicText(
+                            "${pl.name.uppercase()} · ${songs.size}",
+                            style = mono(11.sp, Color.Black, w = 800),
+                            modifier = Modifier
+                                .padding(end = 6.dp)
+                                .graphicsLayer { rotationZ = if (k % 2 == 0) -2f else 2f }
+                                .background(if (k % 2 == 0) Ox.Flare else Ox.Ice)
+                                .combinedClickable(
+                                    onClick = { if (songs.isNotEmpty()) { Hub.play(ctx, songs, 0); vm.crateOpen = false; Sfx.play("drop", 0.6f) } },
+                                    onLongClick = { com.oxzn.app.play.Playlists.delete(ctx, pl.name); vm.say("deleted ${pl.name}"); Sfx.play("cancel") },
+                                )
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(10.dp))
             Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().border(1.dp, Ox.Faint).padding(10.dp)) {
                 if (q.isEmpty()) BasicText("search the crate…", style = mono(12.sp, Ox.Faint))
@@ -641,6 +669,8 @@ fun CrateScreen(vm: OxVm) {
                         AnimatedVisibility(open == t.uri, enter = expandVertically(), exit = shrinkVertically()) {
                             Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
                                 Chip("PLAY NEXT", Ox.Acid) { Hub.playNext(ctx, t); vm.say("up next"); open = null }
+                                Spacer(Modifier.width(6.dp))
+                                Chip("+ QUEUE", Ox.Bone) { Hub.addToQueue(ctx, t); vm.say("queued"); open = null }
                                 Spacer(Modifier.width(6.dp))
                                 Chip("↗ SHARE", Ox.Bone) {
                                     runCatching {
