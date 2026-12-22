@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,6 +94,7 @@ import coil.compose.AsyncImage
 import com.oxzn.app.Sfx
 import com.oxzn.app.play.Crate
 import com.oxzn.app.play.Hub
+import com.oxzn.app.play.Pulse
 import com.oxzn.app.play.Track
 import com.oxzn.app.viz.Base
 import com.oxzn.app.viz.Gpu
@@ -221,9 +223,9 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         val np = presetAt(vm.vizIndex)
         if (np.id != shown.id) {
             prev = shown; shown = np
-            trType = if (vm.calm) 0 else Random.nextInt(Masks.COUNT)
+            trType = if (vm.calm) 0 else listOf(0, 1, 2, 6).random()
             tr.snapTo(0f)
-            tr.animateTo(1f, tween(if (vm.calm) 1500 else 1000, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            tr.animateTo(1f, tween(if (vm.calm) 1800 else 1400, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             prev = null
         }
     }
@@ -235,9 +237,8 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 Modifier.fillMaxSize().graphicsLayer {
                     val k = tr.value
                     // the outgoing engine gets shoved and dimmed as it's cut away
-                    translationX = -k * 50f * (if (trType % 2 == 0) 1 else -1)
-                    scaleX = 1f + k * 0.12f; scaleY = scaleX
-                    alpha = 1f - k * 0.4f
+                    scaleX = 1f + k * 0.05f; scaleY = scaleX
+                    alpha = 1f - k * 0.7f
                 },
             )
         }
@@ -248,9 +249,16 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 .then(
                     if (prev != null) Modifier.drawWithContent {
                         val path = Masks.path(trType, tr.value, size, if (tapAt.isSpecified) tapAt else center)
+                        val k = tr.value
+                        // inside the shape the new engine comes in; everywhere else it dissolves in too, a bit later
                         clipPath(path) { this@drawWithContent.drawContent() }
-                        // a hot edge where the cut is happening
-                        drawPath(path, ink.vivid, style = Stroke(width = 6f * (1f - tr.value) + 1f))
+                        drawIntoCanvas { cv ->
+                            val pnt = androidx.compose.ui.graphics.Paint().apply { alpha = ((k - 0.35f) / 0.65f).coerceIn(0f, 1f) }
+                            cv.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height), pnt)
+                            this@drawWithContent.drawContent()
+                            cv.restore()
+                        }
+                        drawPath(path, ink.vivid.copy(alpha = 0.35f * (1f - k)), style = Stroke(width = 10f))
                     } else Modifier
                 )
                 .graphicsLayer {
@@ -265,12 +273,16 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
 
         // gestures: tap = play/pause, double tap = chaos, swipe ← → = tracks, swipe ↑ ↓ = engines, hold = scrub ring
+        val navPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(LocalDensity.current)
         Box(
             Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
+                .pointerInput(bottomInset, navPx) {
+                    // the controls at the bottom own their touches: no track or engine swipes start there
+                    val dead = (200 + bottomInset).dp.toPx() + navPx
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        if (down.isConsumed || down.position.y > size.height - dead) return@awaitEachGesture
                         tapAt = down.position
                         var end = down.position
                         val result = withTimeoutOrNull(380L) {
@@ -302,9 +314,12 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                                     end = ch.position; ch.consume()
                                 }
                                 val d = end - down.position
-                                if (kotlin.math.abs(d.x) > kotlin.math.abs(d.y)) {
+                                val ax = kotlin.math.abs(d.x); val ay = kotlin.math.abs(d.y)
+                                if (ax < 90.dp.toPx() && ay < 60.dp.toPx()) {
+                                    // too short to mean anything: ignore
+                                } else if (ax > ay * 1.8f && ax > 90.dp.toPx()) {
                                     if (d.x < 0) { Hub.next(ctx); pop(end, "NEXT →") } else { Hub.prev(ctx); pop(end, "← BACK") }
-                                } else {
+                                } else if (ay > ax * 1.3f) {
                                     vm.pickViz(vm.vizIndex + if (d.y < 0) 1 else -1)
                                     Sfx.play("chip")
                                 }
@@ -686,6 +701,7 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Fl
     var anchorAt by remember { mutableLongStateOf(System.nanoTime()) }
     LaunchedEffect(pos) { anchorPos = pos; anchorAt = System.nanoTime() }
     var flat by remember { mutableFloatStateOf(0f) }
+    val ampHolder = remember { floatArrayOf(7f) }
     LaunchedEffect(drag != null) {
         val target = if (drag != null) 1f else 0f
         val from = flat
@@ -702,9 +718,8 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Fl
             lp.tick
             val livePos = if (playing && drag == null) anchorPos + (System.nanoTime() - anchorAt) / 1_000_000 else anchorPos
             val shown = drag?.let { (it * dur).toLong() } ?: livePos.coerceAtMost(dur)
-            BasicText(fmtDur(shown / 1000), style = mono(10.sp, Color.White, w = 700))
             Spacer(Modifier.weight(1f))
-            BasicText("-" + fmtDur(((dur - shown) / 1000).coerceAtLeast(0)), style = mono(10.sp, Color.White.copy(alpha = 0.7f)))
+            BasicText("-" + fmtDur(((dur - shown) / 1000).coerceAtLeast(0)) + " / " + fmtDur(dur / 1000), style = mono(10.sp, Color.White.copy(alpha = 0.75f), w = 700))
         }
         Canvas(
             Modifier
@@ -728,59 +743,85 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Fl
             val livePos = if (playing && drag == null) anchorPos + (System.nanoTime() - anchorAt) / 1_000_000 else anchorPos
             val frac = drag ?: if (dur > 0) (livePos / dur.toFloat()).coerceIn(0f, 1f) else 0f
             val t = System.nanoTime() / 1e9f
-            val cy = size.height / 2
-            val x = size.width * frac
+            val w = size.width
+            val cy = size.height * 0.58f
+            val x = w * frac
             val still = 1f - flat
             val bpm = if (f.bpm > 0) f.bpm else 100f
-            val speed = bpm / 60f * 2f * PI.toFloat()   // one ripple per beat
-            val amp = (5f + f.six[1] * 22f + f.kick * 10f) * still
-            val amp2 = (3f + f.six[3] * 12f) * still
+            val speed = bpm / 60f * PI.toFloat()
+            // eased height: follows the bass, never snaps
+            ampHolder[0] += ((7f + f.six[1] * 16f + f.kick * 6f) * still - ampHolder[0]) * 0.1f
+            val A = ampHolder[0]
 
-            // unplayed rail: dots that shiver with the air band
-            var dx = x + 10f
-            var n = 0
-            while (dx < size.width) {
-                val jy = sin(dx * 0.09f + t * 9f) * f.six[5] * 6f * still
-                drawCircle(Color.White.copy(alpha = 0.35f), if (n % 4 == 0) 2.6f else 1.6f, Offset(dx, cy + jy))
-                dx += 9f; n++
+            // backdrop so the bar reads over any visual
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.45f), Color.Transparent)),
+                Offset(0f, cy - 34f), Size(w, 68f),
+            )
+
+            // the rest of the song: a ruler, a tick every 10 seconds, a tall one each minute
+            drawLine(Color.White.copy(alpha = 0.22f), Offset(x, cy), Offset(w, cy), 2f)
+            if (dur > 0) {
+                val stepS = 10_000L
+                var ms = 0L
+                while (ms <= dur) {
+                    val tx = w * ms / dur
+                    if (tx > x + 6f) {
+                        val minute = ms % 60_000L == 0L
+                        val h = if (minute) 12f else 5f
+                        drawLine(Color.White.copy(alpha = if (minute) 0.6f else 0.3f), Offset(tx, cy - h), Offset(tx, cy + h), if (minute) 2f else 1.2f)
+                    }
+                    ms += stepS
+                }
             }
+
             if (x > 2f) {
-                // main wave: tapers to calm at the start and swells near the head
-                val path = androidx.compose.ui.graphics.Path()
-                val path2 = androidx.compose.ui.graphics.Path()
+                // the played part: a ribbon between two waves, filled with a live equaliser
+                val top = androidx.compose.ui.graphics.Path()
+                val bot = androidx.compose.ui.graphics.Path()
                 var px = 0f
+                val pts = ArrayList<Offset>()
                 while (px <= x) {
-                    val env = (px / x).let { it * it } * 0.85f + 0.15f
-                    val y = cy + sin(px * 0.045f - t * speed) * amp * env + sin(px * 0.013f + t * 1.3f) * 3f * still
-                    val y2 = cy + sin(px * 0.11f + t * speed * 1.7f) * amp2 * env
-                    if (px == 0f) { path.moveTo(px, y); path2.moveTo(px, y2) } else { path.lineTo(px, y); path2.lineTo(px, y2) }
+                    val env = (0.25f + 0.75f * (px / x)).let { it * it }
+                    val y1 = cy - (A * (0.65f + 0.35f * sin(px * 0.035f - t * speed))) * env - 1.5f
+                    val y2 = cy + (A * 0.5f * (0.6f + 0.4f * sin(px * 0.05f + t * speed * 0.7f))) * env + 1.5f
+                    if (px == 0f) top.moveTo(px, y1) else top.lineTo(px, y1)
+                    pts += Offset(px, y2)
                     px += 3f
                 }
-                // glow under, then the stroke, then the counter-wave
-                drawPath(path, ink.vivid.copy(alpha = 0.25f), style = Stroke(width = 14f + f.kick * 10f, cap = StrokeCap.Round))
-                drawPath(path, ink.vivid, style = Stroke(width = 5f, cap = StrokeCap.Round))
-                drawPath(path2, ink.light.copy(alpha = 0.8f), style = Stroke(width = 2f, cap = StrokeCap.Round))
-                // snare: a little burst of sparks behind the head
-                if (f.snare > 0.3f) {
-                    val rnd = Random((t * 20).toInt())
-                    repeat(6) { drawCircle(ink.light, 2f + rnd.nextFloat() * 2f, Offset(x - rnd.nextFloat() * 60f, cy + (rnd.nextFloat() - 0.5f) * 40f * f.snare)) }
+                val ribbon = androidx.compose.ui.graphics.Path().apply {
+                    addPath(top)
+                    for (i in pts.indices.reversed()) lineTo(pts[i].x, pts[i].y)
+                    close()
                 }
+                for (i in pts.indices) { if (i == 0) bot.moveTo(pts[i].x, pts[i].y) else bot.lineTo(pts[i].x, pts[i].y) }
+                drawPath(ribbon, Brush.horizontalGradient(listOf(ink.deep.copy(alpha = 0.55f), ink.vivid.copy(alpha = 0.85f)), startX = 0f, endX = x.coerceAtLeast(1f)))
+                // equaliser hairs inside the ribbon, one band per slice of the played length
+                val hairs = (x / 7f).toInt()
+                for (i in 0 until hairs) {
+                    val hx = i * 7f + 3f
+                    val bi = (i * Pulse.BANDS / hairs.coerceAtLeast(1)).coerceIn(0, Pulse.BANDS - 1)
+                    val env = (0.25f + 0.75f * (hx / x)).let { it * it }
+                    val hh = f.bands[bi] * A * 0.9f * env
+                    drawLine(Color.White.copy(alpha = 0.28f), Offset(hx, cy - hh), Offset(hx, cy + hh * 0.5f), 1.5f)
+                }
+                drawPath(top, Color.White, style = Stroke(width = 2.5f, cap = StrokeCap.Round))
+                drawPath(bot, ink.light.copy(alpha = 0.7f), style = Stroke(width = 1.5f, cap = StrokeCap.Round))
             }
-            // the head: a blob that swells on kicks, with a ring while you drag
-            val hy = cy + if (x > 2f) sin(x * 0.045f - t * speed) * amp else 0f
-            val r = 9f + f.kick * 9f + flat * 4f
-            drawCircle(ink.vivid.copy(alpha = 0.3f), r * 1.9f, Offset(x, hy))
-            drawCircle(Color.White, r, Offset(x, hy))
-            drawCircle(ink.deep, r * 0.4f, Offset(x, hy))
-            if (drag != null) {
-                drawCircle(Color.White, r * 2.6f, Offset(x, hy), style = Stroke(width = 2f))
-                // time bubble riding above your thumb
-                val lay = measurer.measure(fmtDur(((drag!! * dur) / 1000).toLong()), display(16.sp, Color.Black, w = 900))
-                val bw = lay.size.width + 20f; val bh = lay.size.height + 8f
-                val bx = (x - bw / 2).coerceIn(0f, size.width - bw)
-                drawRect(Color.White, Offset(bx, 0f), Size(bw, bh))
-                drawText(lay, topLeft = Offset(bx + 10f, 4f))
-            }
+
+            // the needle and its time pill
+            val pulse = 1f + f.kick * 0.12f * still
+            drawLine(ink.vivid.copy(alpha = 0.35f), Offset(x, cy - 30f), Offset(x, cy + 24f), 10f)
+            drawLine(Color.White, Offset(x, cy - 30f), Offset(x, cy + 24f), 2.5f)
+            drawCircle(Color.White, 7f * pulse + flat * 3f, Offset(x, cy))
+            drawCircle(ink.vivid, 3.5f * pulse, Offset(x, cy))
+            val label = fmtDur((((drag ?: frac) * dur) / 1000).toLong())
+            val lay = measurer.measure(label, display(if (drag != null) 18.sp else 11.sp, Color.Black, w = 900))
+            val bw = lay.size.width + 16f; val bh = lay.size.height + 6f
+            val bx = (x - bw / 2).coerceIn(0f, w - bw)
+            val by = (cy - 34f - bh).coerceAtLeast(0f)
+            drawRoundRect(if (drag != null) Color.White else ink.vivid, Offset(bx, by), Size(bw, bh), androidx.compose.ui.geometry.CornerRadius(bh / 2, bh / 2))
+            drawText(lay, topLeft = Offset(bx + 8f, by + 3f))
         }
     }
 }

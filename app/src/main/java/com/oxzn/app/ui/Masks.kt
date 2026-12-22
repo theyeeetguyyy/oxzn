@@ -35,7 +35,7 @@ object Masks {
         val path = Path()
         for (i in 0..72) {
             val a = i / 72f * 2 * PI.toFloat()
-            val rr = r * (1f + 0.09f * sin(a * 7f + p * 18f) * (1f - p))
+            val rr = r * (1f + 0.04f * sin(a * 5f + p * 6f) * (1f - p))
             val pt = Offset(o.x + cos(a) * rr, o.y + sin(a) * rr)
             if (i == 0) path.moveTo(pt.x, pt.y) else path.lineTo(pt.x, pt.y)
         }

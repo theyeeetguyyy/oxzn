@@ -143,6 +143,7 @@ class GpuPainter(private val own: Boolean) {
         u("calm", if (calm) 1f else 0f)
         u("sub", frame.six[0]); u("lowmid", frame.six[2]); u("himid", frame.six[4]); u("air", frame.six[5])
         u("kickI", frame.kick); u("snareI", frame.snare); u("hatI", frame.hat); u("phase", frame.phase)
+        u("bT", frame.bT); u("mT", frame.mT); u("hT", frame.hT)
         if (cb !== lastBmp) {
             lastBmp = cb
             lastShader = BitmapShader(cb, android.graphics.Shader.TileMode.MIRROR, android.graphics.Shader.TileMode.MIRROR)

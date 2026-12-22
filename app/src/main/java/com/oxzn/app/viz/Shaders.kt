@@ -15,6 +15,7 @@ uniform float k1; uniform float k2; uniform float k3; uniform float sym;
 uniform float calm;
 uniform float sub; uniform float lowmid; uniform float himid; uniform float air;
 uniform float kickI; uniform float snareI; uniform float hatI; uniform float phase;
+uniform float bT; uniform float mT; uniform float hT;
 uniform shader cover; uniform float2 coverRes;
 
 float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -33,8 +34,8 @@ float2 uvc0(float2 fc) { return (fc - 0.5 * iRes) / min(iRes.x, iRes.y); }
 float2 uvc(float2 fc) {
     float2 uv = uvc0(fc);
     float c = 1.0 - 0.6 * calm;
-    uv *= 1.0 - kickI * 0.07 * c;
-    uv += (float2(sin(uv.y * 7.0 + iTime * 2.0), cos(uv.x * 6.0 - iTime * 1.7))) * sub * 0.015 * c;
+    uv *= 1.0 - kickI * 0.03 * c;
+    uv += (float2(sin(uv.y * 7.0 + iTime * 1.2), cos(uv.x * 6.0 - iTime * 1.0))) * sub * 0.008 * c;
     return uv;
 }
 float2 mir(float2 p) { return abs(fract(p * 0.5 + 0.5) * 2.0 - 1.0) - 0.5; }
@@ -43,26 +44,24 @@ float band(float x) {
     float i = floor(clamp(x, 0.0, 0.999) * 8.0);
     return i < 1.0 ? bA.x : i < 2.0 ? bA.y : i < 3.0 ? bA.z : i < 4.0 ? bA.w : i < 5.0 ? bB.x : i < 6.0 ? bB.y : i < 7.0 ? bB.z : bB.w;
 }
-float kick() { return beat * (1.0 - 0.75 * calm); }
+float kick() { return beat * 0.6 * (1.0 - 0.75 * calm); }
 // final pass shared by every engine: each part of the music owns a different layer
 float3 post(float3 col, float2 fc) {
     float2 uv = fc / iRes;
     float c = 1.0 - 0.7 * calm;
     // low-mids and mids steer colour: the palette rotates as the chords move
-    col = mix(col, col.gbr, clamp(lowmid * 0.45 - 0.12, 0.0, 0.3) * c);
+    col = mix(col, col.gbr, clamp(lowmid * 0.3 - 0.1, 0.0, 0.18) * c);
     col = mix(col, col * (cA * 1.3 + 0.2), clamp(mid * 0.35, 0.0, 0.25));
-    // snare: a band of rows tears into the negative for a split second
-    float row = floor(uv.y * 26.0);
-    float tear = step(0.8, hash(float2(row, floor(iTime * 24.0)))) * snareI * c;
-    col = mix(col, cC - col * 0.7, tear * 0.6);
-    // hats: sparkles, more of them the busier the top end is
-    float sp = step(1.0 - (hatI * 0.014 + himid * 0.002) * c, hash(floor(fc * 0.5) + fract(iTime * 7.0) * 91.0));
-    col += cC * sp * 1.5;
-    // air: film grain
-    col += (hash(fc + fract(iTime) * 13.0) - 0.5) * (0.03 + air * 0.09);
-    // kick: vignette that breathes open on each hit
+    // snare: a soft lift in the light colour, no tearing
+    col = mix(col, max(col, cC * 0.9), snareI * 0.18 * c);
+    // hats: a few fine sparkles
+    float sp = step(1.0 - (hatI * 0.004 + himid * 0.0008) * c, hash(floor(fc * 0.5) + floor(iTime * 12.0) * 91.0));
+    col += cC * sp * 0.6;
+    // air: light film grain
+    col += (hash(fc + fract(iTime) * 13.0) - 0.5) * (0.02 + air * 0.04);
+    // kick: the vignette breathes open a little on each hit
     float v = length(uv - 0.5);
-    col *= 1.0 + kickI * 0.3 * c - v * v * (0.7 - kickI * 0.35 * c);
+    col *= 1.0 + kickI * 0.12 * c - v * v * (0.7 - kickI * 0.2 * c);
     return col;
 }
 """
@@ -71,7 +70,7 @@ float3 post(float3 col, float2 fc) {
         Base.PLASMA to """
 half4 main(float2 fc) {
     float2 uv = uvc(fc) * (1.4 + k2 * 1.5);
-    float t = iTime * 0.15 * (1.0 + mid);
+    float t = 0.15 * (iTime + mT);
     float2 q = float2(fbm(uv + t), fbm(uv + float2(5.2, 1.3) - t));
     float w = 2.0 + k1 * 3.0;
     float2 r = float2(fbm(uv + w * q + float2(1.7, 9.2) + 0.3 * t), fbm(uv + w * q + float2(8.3, 2.8) - 0.2 * t));
@@ -86,7 +85,7 @@ half4 main(float2 fc) {
     uv = rot(iTime * 0.05 * (k1 - 0.5)) * uv;
     float r = length(uv); float a = atan(uv.y, uv.x);
     float seg = 6.28318 / sym; a = mod(a, seg); a = abs(a - seg * 0.5);
-    float z = 0.3 / (r + 0.05) + iTime * (0.4 + bass * 1.4);
+    float z = 0.3 / (r + 0.05) + iTime * 0.4 + bT * 1.4;
     float w = sin(z * (2.0 + k2 * 6.0) + a * 8.0 + iTime) * 0.5 + 0.5;
     float g = fbm(float2(a * 3.0, z) + k1 * 9.0);
     float3 col = pal(z * 0.08 + g * 0.6 + k3) * (0.3 + w * 0.9);
@@ -98,7 +97,7 @@ half4 main(float2 fc) {
         Base.CKALEIDO to """
 half4 main(float2 fc) {
     float2 uv = uvc(fc);
-    uv = rot(iTime * 0.12 * (k2 - 0.4) + kick() * 0.15) * uv;
+    uv = rot(iTime * 0.12 * (k2 - 0.4) + kick() * 0.05) * uv;
     float r = length(uv) * (0.7 + k1 * 0.9);
     float a = atan(uv.y, uv.x); float seg = 6.28318 / sym; a = mod(a, seg); a = abs(a - seg * 0.5);
     float2 p = float2(cos(a), sin(a)) * r * (1.0 - bass * 0.25) + float2(iTime * 0.02, 0.0);
@@ -123,10 +122,10 @@ half4 main(float2 fc) {
 }""",
         Base.CGLITCH to """
 half4 main(float2 fc) {
-    float2 uv = fc / iRes; float t = floor(iTime * (6.0 + k2 * 8.0));
+    float2 uv = fc / iRes; float t = floor(iTime * (2.0 + k2 * 2.0));
     float blocks = 6.0 + k1 * 30.0;
     float2 b = floor(uv * float2(blocks * 0.5, blocks)); float h = hash(b + t);
-    float g = step(1.0 - (0.06 + kick() * 0.45 + high * 0.2) * (0.5 + k2), h);
+    float g = step(1.0 - (0.04 + kick() * 0.15 + high * 0.06) * (0.5 + k2), h);
     float2 p = uv; p.x += (h - 0.5) * 0.3 * g;
     float lineJ = step(0.975, hash(float2(floor(uv.y * 240.0), t))); p.x += lineJ * 0.05;
     float asp = iRes.x / iRes.y;
@@ -164,14 +163,14 @@ half4 main(float2 fc) {
     float3 col = cC;
     col = mix(col, cB, dot1);
     col = mix(col, cA, dot2 * (0.55 + 0.3 * k3));
-    col += float3(hash(floor(fc * 0.5) + floor(iTime * 10.0))) * 0.05;
+    col += float3(hash(floor(fc * 0.5) + floor(iTime * 4.0))) * 0.03;
     return half4(post(col, fc), 1.0);
 }""",
         Base.DROSTE to """
 half4 main(float2 fc) {
     float2 uv = uvc(fc); float r = length(uv) + 0.0001; float a = atan(uv.y, uv.x);
     float scale = log(3.0 + k3 * 3.0);
-    float lr = log(r) - iTime * 0.25 * (0.4 + k2) * (1.0 + bass);
+    float lr = log(r) - 0.25 * (0.4 + k2) * (iTime + bT);
     float s = lr + a * k1 * scale / 6.28318;
     float m = mod(s, scale);
     float rr = exp(m);
@@ -190,7 +189,7 @@ half4 main(float2 fc) {
         for (int x = -1; x <= 1; x++) {
             float2 g = float2(float(x), float(y));
             float2 o = float2(hash(i + g), hash(i + g + 7.7));
-            o = 0.5 + 0.45 * sin(iTime * (0.5 + mid) + 6.28 * o);
+            o = 0.5 + 0.45 * sin(iTime * 0.5 + mT + 6.28 * o);
             float d = length(g + o - f);
             if (d < md) { md2 = md; md = d; id = hash(i + g); } else if (d < md2) { md2 = d; }
         }
@@ -219,7 +218,7 @@ half4 main(float2 fc) {
         Base.GYROID to """
 half4 main(float2 fc) {
     float2 uv = uvc(fc);
-    float3 ro = float3(0.0, 0.0, iTime * (0.5 + bass * 1.5));
+    float3 ro = float3(0.0, 0.0, iTime * 0.5 + bT * 1.5);
     float3 rd = normalize(float3(uv, 1.0));
     rd.xy = rot(iTime * 0.1 + k3) * rd.xy;
     float tt = 0.0; float acc = 0.0;
@@ -240,7 +239,7 @@ half4 main(float2 fc) {
 half4 main(float2 fc) {
     float2 z = uvc(fc) * (2.6 - k2 * 1.2);
     z = rot(iTime * 0.05) * z;
-    float2 c = float2(-0.8 + 0.2 * sin(iTime * 0.13 + k1 * 6.0) + bass * 0.05, 0.156 + 0.1 * cos(iTime * 0.11 + k1 * 3.0) + mid * 0.05);
+    float2 c = float2(-0.8 + 0.2 * sin(iTime * 0.13 + k1 * 6.0) + energy * 0.02, 0.156 + 0.1 * cos(iTime * 0.11 + k1 * 3.0) + energy * 0.015);
     float it = 0.0;
     for (int i = 0; i < 64; i++) {
         z = float2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
@@ -283,7 +282,7 @@ half4 main(float2 fc) {
         Base.STARS to """
 half4 main(float2 fc) {
     float2 uv = uvc(fc); float3 col = cB * 0.15;
-    float sp = iTime * (0.25 + bass * 1.6) * (0.6 + k2);
+    float sp = (iTime * 0.25 + bT * 1.6) * (0.6 + k2);
     for (int l = 0; l < 5; l++) {
         float fl = float(l);
         float depth = fract(fl * 0.2 + sp * 0.2);
@@ -321,7 +320,7 @@ half4 main(float2 fc) {
     float2 id = uv - g;
     float d = max(abs(g.x) * 0.866 + abs(g.y) * 0.5, abs(g.y));
     float k = band(fract(hash(id) * 3.0));
-    float pulse = sin(length(id) * 0.6 - iTime * (2.0 + bass * 4.0)) * 0.5 + 0.5;
+    float pulse = sin(length(id) * 0.6 - iTime * 2.0 - bT * 4.0) * 0.5 + 0.5;
     float edge = smoothstep(0.5, 0.44, d);
     float3 col = mix(cB * 0.3, pal(hash(id) + iTime * 0.05 + k2), edge * (0.2 + k * pulse * 1.3));
     col += cC * smoothstep(0.46, 0.5, d) * 0.5;
@@ -352,7 +351,7 @@ half4 main(float2 fc) {
         col = mix(col, cC, sun * (0.8 + bass * 0.4));
         if (p.y > 0.02) {
             float z = 0.4 / (p.y + 0.01);
-            float2 gg = float2(p.x * z, z + iTime * (1.0 + bass * 3.0));
+            float2 gg = float2(p.x * z, z + iTime + bT * 3.0);
             float2 gl = abs(fract(gg) - 0.5);
             float line = smoothstep(0.03 * z, 0.0, min(gl.x, gl.y));
             col = mix(cB * 0.25, cA, line * smoothstep(9.0, 0.0, z));
@@ -368,7 +367,7 @@ half4 main(float2 fc) {
     float v = cos(n * 3.14159 * uv.x) * cos(m * 3.14159 * uv.y) - cos(m * 3.14159 * uv.x) * cos(n * 3.14159 * uv.y);
     v *= 0.8 + 0.4 * sin(iTime * 0.5);
     float line = smoothstep(0.07 + high * 0.12, 0.0, abs(v));
-    float grain = step(0.45, hash(floor(fc * 0.7) + floor(iTime * 12.0)));
+    float grain = step(0.45, hash(floor(fc * 0.7) + floor(iTime * 3.0)));
     float3 col = mix(cB * 0.25, cC, line * (0.5 + 0.5 * grain));
     col = mix(col, cA, line * kick() * 0.6);
     return half4(post(col, fc), 1.0);
@@ -382,7 +381,7 @@ half4 main(float2 fc) {
         float fi = float(i);
         if (fi >= N) break;
         float a = fi * 3.14159 / N;
-        v += cos(dot(uv, float2(cos(a), sin(a))) + iTime * (1.0 + mid * 2.0));
+        v += cos(dot(uv, float2(cos(a), sin(a))) + iTime + mT * 2.0);
     }
     v /= N;
     float3 col = pal(v * 0.5 + 0.5 + iTime * 0.03 + k3) * (0.45 + 0.55 * v);

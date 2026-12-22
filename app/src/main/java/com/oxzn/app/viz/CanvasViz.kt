@@ -55,11 +55,11 @@ object CanvasViz {
         calm: Boolean, title: String, measurer: TextMeasurer, display: TextStyle, cover: ImageBitmap?,
     ) = with(s) {
         drawRect(ink.deep)
-        val kick = if (calm) f.beat * 0.3f else f.beat
+        val kick = if (calm) f.beat * 0.3f else f.beat * 0.7f
         val c = if (calm) 0.3f else 1f
         // kick punches the whole picture in, sub-bass sways it
-        scale(1f + f.kick * 0.06f * c, center) {
-        rotate(sin(t * 0.6f) * f.six[0] * 2.5f * c, center) {
+        scale(1f + f.kick * 0.025f * c, center) {
+        rotate(sin(t * 0.4f) * f.six[0] * 1.2f * c, center) {
         when (p.base) {
             Base.RBARS -> rbars(p, f, t, ink, kick)
             Base.LISSA -> lissa(p, f, t, ink)
@@ -77,23 +77,14 @@ object CanvasViz {
         }
         }
         // hats: sparkles
-        val n = ((f.hat * 70f + f.six[5] * 12f) * c).toInt()
+        val n = ((f.hat * 18f + f.six[5] * 4f) * c).toInt()
         if (n > 0) {
-            val rnd = Random((t * 60).toInt())
+            val rnd = Random((t * 8).toInt())
             repeat(n) {
                 val o = Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height)
                 val r = 1.5f + rnd.nextFloat() * 3f
                 drawLine(ink.light, o - Offset(r * 2, 0f), o + Offset(r * 2, 0f), 1.5f)
                 drawLine(ink.light, o - Offset(0f, r * 2), o + Offset(0f, r * 2), 1.5f)
-            }
-        }
-        // snare: torn rows flipped to the light ink
-        if (f.snare > 0.25f && !calm) {
-            val rnd = Random((t * 24).toInt())
-            repeat(3) {
-                val y = rnd.nextFloat() * size.height
-                val h = size.height * (0.01f + rnd.nextFloat() * 0.04f)
-                drawRect(ink.light.copy(alpha = 0.6f * f.snare), Offset(0f, y), Size(size.width, h), blendMode = BlendMode.Difference)
             }
         }
     }
@@ -222,8 +213,8 @@ object CanvasViz {
             for (i in 0..n) {
                 val s = i / n.toFloat() * 60f
                 val e = exp(-damp * s)
-                val x = (sin(f1 * s * 0.5f + t * 0.4f) + sin(f2 * s * 0.5f + 1.3f + f.bass * 2f) * 0.5f) * e
-                val y = (sin(f2 * s * 0.5f + t * 0.31f) + sin(f1 * s * 0.5f + 0.7f + f.mid * 2f) * 0.5f) * e
+                val x = (sin(f1 * s * 0.5f + t * 0.4f) + sin(f2 * s * 0.5f + 1.3f + f.bass * 0.6f) * 0.5f) * e
+                val y = (sin(f2 * s * 0.5f + t * 0.31f) + sin(f1 * s * 0.5f + 0.7f + f.mid * 0.6f) * 0.5f) * e
                 val px = c.x + x * m * 0.66f; val py = c.y + y * m * 0.66f
                 if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
             }
@@ -263,10 +254,10 @@ object CanvasViz {
         val c = center
         val m = size.minDimension * 0.22f
         val dj = p.k3 > 0.4f
-        val a = 1.6f + 0.4f * sin(t * 0.07f) + f.bass * 0.3f
-        val b = -0.6f + 0.3f * cos(t * 0.05f) + f.mid * 0.2f
+        val a = 1.6f + 0.4f * sin(t * 0.07f) + f.bass * 0.06f
+        val b = -0.6f + 0.3f * cos(t * 0.05f) + f.mid * 0.04f
         val cc = -1.2f + 0.2f * sin(t * 0.03f + p.k1 * 6)
-        val d = 1.6f + 0.2f * cos(t * 0.04f + p.k2 * 6) + f.high * 0.3f
+        val d = 1.6f + 0.2f * cos(t * 0.04f + p.k2 * 6) + f.high * 0.06f
         var x = 0.1f; var y = 0.1f
         val pts = ArrayList<Offset>(3600)
         val pts2 = ArrayList<Offset>(1200)
@@ -436,7 +427,7 @@ object CanvasViz {
         }
         val sides = p.sym.toInt().coerceIn(3, 12)
         for (L in 0 until 22) {
-            val z = ((L + t * (0.8f + f.bass * 2f)) % 22f)
+            val z = ((L + t * 0.8f + f.bT * 2f) % 22f)
             val r = 8f * exp(z * 0.17f)
             if (r > size.maxDimension) continue
             val path = Path()

@@ -75,7 +75,7 @@ sleep 3; shot 21-crate
 tap_text "Flickermood"
 sleep 6; shot 22-playing
 for k in $(seq 1 12); do
-  adb shell input swipe $((SW/2)) $((SH*6/10)) $((SW/2)) $((SH*3/10)) 180
+  adb shell input swipe $((SW/2)) $((SH*5/10)) $((SW/2)) $((SH*2/10)) 220
   sleep 2.2
   shot "23-engine-$k"
 done

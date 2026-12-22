@@ -93,6 +93,10 @@ object Pulse {
         internal val lastOnset = LongArray(3)
         /** onset impulses that jump to 1 and decay: kick, snare, hat */
         var kick = 0f; var snare = 0f; var hat = 0f
+        internal var kickT = 0f; internal var snareT = 0f; internal var hatT = 0f
+        /** time that runs faster with the bass / mids / highs; use these instead of time * level so nothing jumps */
+        var bT = 0f; var mT = 0f; var hT = 0f
+        internal var lastNanos = 0L
         var kicks = 0; var snares = 0; var hats = 0
         /** tempo from the spacing of kicks, and where we are inside the current beat (0..1) */
         var bpm = 0f; var phase = 0f
@@ -104,8 +108,8 @@ object Pulse {
     // band edges in Hz for the six-way split
     private val sixEdges = floatArrayOf(20f, 60f, 250f, 500f, 2000f, 6000f, 16000f)
     // attack (rise) and release (fall) per band: lows move heavy, highs move fast
-    private val atk = floatArrayOf(0.55f, 0.6f, 0.6f, 0.65f, 0.75f, 0.85f)
-    private val rel = floatArrayOf(0.06f, 0.08f, 0.1f, 0.12f, 0.18f, 0.25f)
+    private val atk = floatArrayOf(0.3f, 0.32f, 0.35f, 0.38f, 0.45f, 0.5f)
+    private val rel = floatArrayOf(0.05f, 0.06f, 0.07f, 0.08f, 0.1f, 0.12f)
 
     private fun sixBands(f: Frame, now: Long, calm: Boolean) {
         val nyq = sampleRate / 2f
@@ -133,7 +137,7 @@ object Pulse {
             max(0f, norm[5] - f.sixPrev[5]) * 1.5f + max(0f, norm[4] - f.sixPrev[4]) * 0.3f, // hats: air
         )
         for (b in 0 until 6) f.sixPrev[b] = norm[b]
-        val gaps = longArrayOf(210_000_000L, 140_000_000L, 70_000_000L)
+        val gaps = longArrayOf(340_000_000L, 260_000_000L, 90_000_000L)
         val k = floatArrayOf(1.6f, 1.8f, 1.7f)
         for (i in 0 until 3) {
             val d = flux[i] - f.fluxAvg[i]
@@ -142,17 +146,18 @@ object Pulse {
             f.fluxVar[i] += (d * d - f.fluxVar[i]) * 0.05f
             if (hit) {
                 f.lastOnset[i] = now
-                val amp = if (calm) 0.35f else 1f
+                val amp = if (calm) 0.35f else 0.9f
                 when (i) {
-                    0 -> { f.kick = amp; f.kicks++; tempo(f, now) }
-                    1 -> { f.snare = amp; f.snares++ }
-                    else -> { f.hat = amp; f.hats++ }
+                    0 -> { f.kickT = amp; f.kicks++; tempo(f, now) }
+                    1 -> { f.snareT = amp * 0.8f; f.snares++ }
+                    else -> { f.hatT = amp * 0.7f; f.hats++ }
                 }
             }
         }
-        f.kick *= if (calm) 0.85f else 0.88f
-        f.snare *= 0.84f
-        f.hat *= 0.75f
+        // hits ease in over a couple of frames and ease out, so nothing snaps
+        f.kick += (f.kickT - f.kick) * 0.45f; f.kickT *= if (calm) 0.84f else 0.88f
+        f.snare += (f.snareT - f.snare) * 0.45f; f.snareT *= 0.85f
+        f.hat += (f.hatT - f.hat) * 0.5f; f.hatT *= 0.8f
         if (f.bpm > 0f) {
             val period = 60f / f.bpm
             f.phase = (((now - f.lastKickNanos) / 1e9f) / period) % 1f
@@ -231,16 +236,16 @@ object Pulse {
             // dB-ish, with a gentle tilt so highs aren't invisible
             val v = ((20 * kotlin.math.log10(s + 1e-6f) + 34 + b * 0.55f) / 52f).coerceIn(0f, 1f)
             val prev = f.bands[b]
-            f.bands[b] = if (v > prev) prev + (v - prev) * 0.6f else prev * 0.86f + v * 0.14f
+            f.bands[b] = if (v > prev) prev + (v - prev) * 0.35f else prev * 0.91f + v * 0.09f
             f.peaks[b] = if (f.bands[b] > f.peaks[b]) f.bands[b] else f.peaks[b] - 0.008f
         }
         fun avg(a: Int, b: Int): Float { var s = 0f; for (i in a until b) s += f.bands[i]; return s / (b - a) }
         val bass = avg(0, 9); val mid = avg(9, 30); val high = avg(30, BANDS)
-        f.bass = f.bass * 0.5f + bass * 0.5f
-        f.mid = f.mid * 0.6f + mid * 0.4f
-        f.high = f.high * 0.6f + high * 0.4f
+        f.bass = f.bass * 0.78f + bass * 0.22f
+        f.mid = f.mid * 0.82f + mid * 0.18f
+        f.high = f.high * 0.82f + high * 0.18f
         val lvl = min(1f, sqrt(rms / N) * 3.2f)
-        f.level = f.level * 0.6f + lvl * 0.4f
+        f.level = f.level * 0.8f + lvl * 0.2f
         f.energy = f.energy * 0.985f + lvl * 0.015f
 
         sixBands(f, now, calm)
@@ -248,6 +253,9 @@ object Pulse {
         f.beat = f.kick
         f.beats = f.kicks
         f.high = f.high * 0.5f + (f.six[4] + f.six[5]) * 0.25f
+        val dt = if (f.lastNanos == 0L) 0f else ((now - f.lastNanos) / 1e9f).coerceIn(0f, 0.1f)
+        f.lastNanos = now
+        f.bT += f.bass * dt; f.mT += f.mid * dt; f.hT += f.high * dt
     }
 
     private fun decay(f: Frame, k: Float) {
