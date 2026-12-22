@@ -74,7 +74,18 @@ fun OxRoot(vm: OxVm) {
     LaunchedEffect(Unit) { com.oxzn.app.play.Reel.load(ctx.applicationContext) }
     // look for a newer oxzn quietly at launch
     val uctx = LocalContext.current
-    LaunchedEffect(Unit) { com.oxzn.app.play.AppUpdate.check(uctx, quiet = true) }
+    LaunchedEffect(Unit) {
+        // check now and every few hours while oxzn is open; on Wi-Fi a new version downloads by itself,
+        // so all that's left is one tap on INSTALL
+        while (true) {
+            com.oxzn.app.play.AppUpdate.check(uctx, quiet = true)
+            val st = com.oxzn.app.play.AppUpdate.state.value
+            val cm = uctx.getSystemService(android.net.ConnectivityManager::class.java)
+            val unmetered = cm?.let { !it.isActiveNetworkMetered } ?: false
+            if (st is com.oxzn.app.play.AppUpdate.State.Available && unmetered) com.oxzn.app.play.AppUpdate.download(uctx, st)
+            kotlinx.coroutines.delay(4 * 60 * 60 * 1000L)
+        }
+    }
 
     // Nothing Glyph lights follow the music while oxzn is on screen
     if (vm.glyph && com.oxzn.app.play.Glyphs.isNothing()) {

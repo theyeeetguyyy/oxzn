@@ -130,6 +130,7 @@ object Sonic {
         var acc = 0.0; var accLow = 0.0; var n = 0; var zc = 0; var lastS = 0f
         var lp = 0f
         var frameLen = (rate * hop).toInt()
+        var isFloat = false
         val info = MediaCodec.BufferInfo()
         var inDone = false; var outDone = false
         val t0 = System.currentTimeMillis()
@@ -148,18 +149,21 @@ object Sonic {
             if (oi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                 val of = codec.outputFormat
                 rate = of.getInteger(MediaFormat.KEY_SAMPLE_RATE); ch = of.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                // some phones decode to float samples instead of 16-bit ones
+                isFloat = of.containsKey(MediaFormat.KEY_PCM_ENCODING) && of.getInteger(MediaFormat.KEY_PCM_ENCODING) == android.media.AudioFormat.ENCODING_PCM_FLOAT
                 frameLen = (rate * hop).toInt()
             } else if (oi >= 0) {
                 val out = codec.getOutputBuffer(oi)!!
                 out.order(ByteOrder.LITTLE_ENDIAN)
                 val sb = out.asShortBuffer()
-                val total = info.size / 2
+                val fb = out.asFloatBuffer()
+                val total = info.size / (if (isFloat) 4 else 2)
                 var k = 0
                 val a = 1f - kotlin.math.exp(-2.0 * Math.PI * 150.0 / rate).toFloat()
                 while (k + ch - 1 < total) {
                     var s = 0f
-                    for (c in 0 until ch) s += sb.get(k + c)
-                    s /= (ch * 32768f)
+                    if (isFloat) { for (c in 0 until ch) s += fb.get(k + c); s /= ch }
+                    else { for (c in 0 until ch) s += sb.get(k + c); s /= (ch * 32768f) }
                     lp += a * (s - lp)
                     acc += s * s; accLow += lp * lp
                     if ((s >= 0f) != (lastS >= 0f)) zc++

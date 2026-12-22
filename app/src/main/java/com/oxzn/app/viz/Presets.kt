@@ -10,6 +10,7 @@ enum class Base(val gpu: Boolean, val usesCover: Boolean = false) {
     EPI(false), WILD(false, true), DRIPS(false), POLYTUN(false),
     // second wave: engines that show time, not just the moment
     SPECTRO(false), SLIT(false), VSCOPE(false), BEATGRID(false), ORRERY(false), LETTERS(false),
+    TOPO(true), BEATRING(true), DITHER(true, true),
 }
 
 /** Fixed palettes (vivid, deep, light). Index 0 means "pull it from the cover". */
@@ -81,6 +82,9 @@ object Presets {
         Base.BEATGRID to listOf("BEAT GRID", "ONSET SPARKS"),
         Base.ORRERY to listOf("ORRERY", "SIX BODIES"),
         Base.LETTERS to listOf("TYPE QUAKE", "LETTER RIOT"),
+        Base.TOPO to listOf("CONTOUR MAP", "ISOBARS"),
+        Base.BEATRING to listOf("ON THE ONE", "BEAT TUNNEL"),
+        Base.DITHER to listOf("1-BIT COVER", "DITHER PRINT"),
     )
 
     private val syms = floatArrayOf(6f, 8f, 12f, 4f, 5f, 3f, 10f, 7f)

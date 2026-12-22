@@ -388,6 +388,53 @@ half4 main(float2 fc) {
     col += cC * smoothstep(0.85, 1.0, v) * (0.3 + high);
     return half4(post(col, fc), 1.0);
 }""",
+        Base.TOPO to """
+half4 main(float2 fc) {
+    // a contour map of a slowly breathing landscape; the lines tighten with the bass
+    float2 uv = uvc(fc) * (2.0 + k1 * 2.0);
+    float h = fbm(uv * 0.9 + float2(0.05 * (iTime + bT), -0.03 * (iTime + mT)));
+    h += 0.25 * fbm(uv * 2.3 - 0.04 * iTime);
+    float lines = 14.0 + k2 * 18.0 + bass * 8.0;
+    float f = fract(h * lines);
+    float w = 0.06 + 0.06 * level;
+    float line = smoothstep(w, 0.0, f) + smoothstep(1.0 - w, 1.0, f);
+    float major = step(0.5, fract(h * lines / 5.0 + 0.1)) ;
+    float3 col = mix(cB * 0.35, cB * 0.6, h);
+    col = mix(col, pal(h + k3), line * (0.55 + 0.45 * major));
+    col += cC * line * kickI * 0.5;
+    return half4(post(col, fc), 1.0);
+}""",
+        Base.BEATRING to """
+half4 main(float2 fc) {
+    // a tunnel of rings that arrive on the beat: one ring passes your face every beat
+    float2 uv = uvc(fc);
+    float r = length(uv);
+    float a = atan(uv.y, uv.x);
+    float z = 0.35 / max(r, 0.02);
+    float travel = z - phase - floor(iTime * 0.0);
+    float ring = fract(travel);
+    float edge = smoothstep(0.08 + 0.1 * level, 0.0, abs(ring - 0.5) - 0.38);
+    float seg = step(0.5, fract(a / 6.2831 * (sym * 2.0) + floor(travel) * 0.5 * k1));
+    float3 col = pal(floor(travel) * 0.13 + k3) * edge * (0.4 + 0.6 * seg);
+    col *= clamp(r * 2.2, 0.0, 1.0);
+    col += cC * smoothstep(0.06, 0.0, r) * (0.5 + kickI);
+    return half4(post(col, fc), 1.0);
+}""",
+        Base.DITHER to """
+half4 main(float2 fc) {
+    // the cover printed in one bit: interleaved-noise dither, two inks, the threshold riding the loudness
+    float2 uv = uvc(fc);
+    float px = 2.0 + floor(k1 * 3.0);
+    float2 cell = floor(fc / px) * px;
+    float2 cuv = uvc(cell);
+    float3 c = coverAt(cuv * (0.9 - 0.05 * bass)).rgb;
+    float l = dot(c, float3(0.299, 0.587, 0.114));
+    float n = fract(52.9829189 * fract(0.06711056 * cell.x / px + 0.00583715 * cell.y / px));
+    float th = n * (0.8 + 0.2 * k2) + (level - 0.4) * 0.35;
+    float on = step(th, l);
+    float3 col = mix(cB * 0.6, mix(cC, cA, step(0.5, k3)), on);
+    return half4(post(col, fc), 1.0);
+}""",
     )
 
     fun src(b: Base): String? = BODY[b]?.let { HEAD + it }

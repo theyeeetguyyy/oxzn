@@ -661,7 +661,12 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f)
                         }
                 ) {
-                    Tag(tTitle, ink)
+                    // the title's weight breathes with the loudness: thin in the quiet parts, black when it hits
+                    val breath by remember { androidx.compose.runtime.derivedStateOf {
+                        dropPulse.tick
+                        if (vm.calm) 900 else { val l = dropPulse.f.level; when { l < 0.22f -> 400; l < 0.42f -> 600; l < 0.65f -> 800; else -> 900 } }
+                    } }
+                    Tag(tTitle, ink, breath)
                     if (faved) BasicText("★", style = display(30.sp, Ox.Flare), modifier = Modifier.align(Alignment.TopEnd).graphicsLayer { rotationZ = 12f })
                 }
                 Spacer(Modifier.height(6.dp))
@@ -754,7 +759,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             BasicText(
                 "◉ REEL · $reelNow · STOP ✕",
                 style = mono(10.sp, Color.Black, w = 800),
-                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 96.dp)
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 190.dp)
                     .background(Ox.Flare).clickable { com.oxzn.app.play.Reel.stop() }.padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
@@ -767,7 +772,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(top = 64.dp)
+                    .padding(top = 150.dp)
                     .background(Color.White)
                     .clickable { vm.wallHintSeen = true; vm.gesturesOpen = true }
                     .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -845,7 +850,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
 
 /** Title rendered as a tag: offset shadow, black outline, coloured fill, drips. */
 @Composable
-private fun Tag(title: String, ink: com.oxzn.app.viz.Ink) {
+private fun Tag(title: String, ink: com.oxzn.app.viz.Ink, weight: Int = 900) {
     androidx.compose.foundation.layout.BoxWithConstraints {
     val measurer = rememberTextMeasurer()
     val maxW = constraints.maxWidth * 0.94f
@@ -855,7 +860,7 @@ private fun Tag(title: String, ink: com.oxzn.app.viz.Ink) {
         val w = measurer.measure(longest, base, softWrap = false, maxLines = 1).size.width
         if (w <= 0 || w <= maxW) 44f else (44f * maxW / w).coerceAtLeast(20f)
     }
-    val style = display(sizeSp.sp, ink.vivid, w = 900, track = (-0.05).em)
+    val style = display(sizeSp.sp, ink.vivid, w = weight, track = (-0.05).em)
     Box(Modifier.graphicsLayer { rotationZ = -5f }) {
         BasicText(title.uppercase(), style = style.copy(color = Color.Black), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.offset(5.dp, 5.dp))
         BasicText(title.uppercase(), style = style, maxLines = 3, overflow = TextOverflow.Ellipsis)
