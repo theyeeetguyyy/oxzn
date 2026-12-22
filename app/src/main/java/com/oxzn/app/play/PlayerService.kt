@@ -102,7 +102,6 @@ class PlayerService : MediaSessionService() {
                         pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL,
                     )
                 }
-                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) return
                 val md = mediaItem?.mediaMetadata ?: return
                 Stats.started(this@PlayerService, md.title?.toString() ?: "", md.artist?.toString() ?: "", md.extras?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL)
             }
@@ -190,7 +189,7 @@ class PlayerService : MediaSessionService() {
                     android.util.Log.i("oxzn", "pulse written=${Pulse.written} silent=${frame.silent} playing=$playing kick=${frame.kicks} snare=${frame.snares} hat=${frame.hats} bpm=${frame.bpm.toInt()}")
                 }
                 fails = 0
-                delay(if (playing) 400 else 1500)
+                delay(if (playing) 700 else 1500)  // Android sheds anything past ~5 notification updates a second
             } catch (c: kotlinx.coroutines.CancellationException) {
                 throw c
             } catch (e: Throwable) {
