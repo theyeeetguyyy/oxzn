@@ -14,6 +14,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,6 +65,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.geometry.Offset
@@ -114,6 +116,7 @@ fun presetAt(i: Int): Preset = presetsHere[((i % presetsHere.size) + presetsHere
 
 /* ================================================================== THE WALL (now playing) */
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Wall(vm: OxVm, bottomInset: Int) {
     val ctx = LocalContext.current
@@ -182,6 +185,14 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         if (acc != null) sm.registerListener(l, acc, android.hardware.SensorManager.SENSOR_DELAY_GAME)
         onDispose { sm?.unregisterListener(l) }
     }
+
+    val hearts by com.oxzn.app.play.Faves.hearts.collectAsState()
+    val pins by com.oxzn.app.play.Faves.pins.collectAsState()
+    LaunchedEffect(Unit) { com.oxzn.app.play.Faves.load(ctx) }
+    // a song with a pinned visual always opens on it
+    LaunchedEffect(now?.uri) { now?.uri?.let { u -> pins[u]?.let { vm.pickViz(it) } } }
+    val heartA = remember { Animatable(1f) }
+    fun heartBurst() { scope.launch { heartA.snapTo(0f); heartA.animateTo(1f, tween(900)) } }
 
     // little stamps that pop where you tap
     var stamp by remember { mutableStateOf<Pair<Offset, String>?>(null) }
@@ -327,6 +338,40 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 }
         )
 
+        // spray-on intro: the name gets tagged across the wall, then fades
+        val intro = remember { Animatable(0f) }
+        LaunchedEffect(Unit) { intro.animateTo(1f, tween(1700)) }
+        if (intro.value < 1f) {
+            val k = intro.value
+            val reveal = (k / 0.55f).coerceIn(0f, 1f)
+            val fade = ((k - 0.7f) / 0.3f).coerceIn(0f, 1f)
+            Box(
+                Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - fade; rotationZ = -9f; scaleX = 1f + fade * 0.4f; scaleY = scaleX }
+                    .drawWithContent { clipRect(right = size.width * reveal) { this@drawWithContent.drawContent() } }
+            ) {
+                BasicText("oxzn", style = display(140.sp, Color.Black, w = 900), modifier = Modifier.offset(8.dp, 8.dp))
+                BasicText("oxzn", style = display(140.sp, ink.vivid, w = 900))
+                BasicText("oxzn", style = display(140.sp, Color.White, w = 900).copy(drawStyle = Stroke(width = 5f)))
+            }
+        }
+
+        if (heartA.value < 1f) {
+            val k = heartA.value
+            Canvas(Modifier.fillMaxSize()) {
+                val c = Offset(size.width * 0.3f, size.height * 0.62f)
+                for (i in 0 until 14) {
+                    val a = i / 14f * 2 * PI.toFloat()
+                    val r = 40f + k * 420f
+                    drawCircle(if (i % 2 == 0) ink.vivid else Color.White, (1f - k) * 22f + 3f, Offset(c.x + cos(a) * r, c.y + sin(a) * r * 0.8f))
+                }
+            }
+            BasicText(
+                "★ FAVED",
+                style = display(64.sp, Color.White, w = 900),
+                modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - k; scaleX = 0.6f + k * 0.8f; scaleY = scaleX; rotationZ = -10f + k * 6f },
+            )
+        }
+
         if (dropFlash > 0.01f) {
             Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = dropFlash * 0.55f)))
             BasicText(
@@ -368,13 +413,42 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 .statusBarsPadding()
                 .padding(top = 66.dp, end = 14.dp)
                 .graphicsLayer { rotationZ = 4f }
-                .clickable { vm.pickerOpen = true; Sfx.play("whoosh", 0.6f) }
+                .combinedClickable(
+                    onClick = { vm.pickerOpen = true; Sfx.play("whoosh", 0.6f) },
+                    onLongClick = {
+                        val u = now?.uri
+                        if (u != null) {
+                            val pinned = pins[u] == vm.vizIndex
+                            com.oxzn.app.play.Faves.pin(ctx, u, if (pinned) null else vm.vizIndex)
+                            vm.say(if (pinned) "unpinned" else "pinned ${preset.number} to this song")
+                            Sfx.play(if (pinned) "off" else "done")
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+                    },
+                )
                 .background(ink.vivid)
                 .padding(horizontal = 8.dp, vertical = 5.dp),
             horizontalAlignment = Alignment.End,
         ) {
-            BasicText(preset.number, style = display(15.sp, Color.Black, w = 900))
+            val pinnedHere = now?.uri?.let { pins[it] == vm.vizIndex } == true
+            BasicText((if (pinnedHere) "📌 " else "") + preset.number, style = display(15.sp, Color.Black, w = 900))
             BasicText(preset.name, style = mono(8.sp, Color.Black, w = 800))
+            BasicText("hold to pin", style = mono(6.sp, Color.Black.copy(alpha = 0.6f)))
+        }
+
+        // NEXT ticker under the header, left side
+        val qNext by Hub.queue.collectAsState()
+        val qIdx by Hub.index.collectAsState()
+        qNext.getOrNull(qIdx + 1)?.let { nx ->
+            val (nt, _) = com.oxzn.app.play.Track.split(nx.title, nx.artist)
+            Row(
+                Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 70.dp, start = 14.dp).width(190.dp)
+                    .graphicsLayer { rotationZ = -2f }.background(Color.Black.copy(alpha = 0.7f)).clickable { vm.queueOpen = true }.padding(horizontal = 6.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText("NEXT ▸ ", style = mono(8.sp, Ox.Acid, w = 800))
+                BasicText(nt.uppercase(), style = mono(8.sp, Color.White, w = 800), maxLines = 1, modifier = Modifier.basicMarquee())
+            }
         }
 
         // live tempo under the engine sticker
@@ -409,7 +483,18 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             }
             if (now != null) {
                 val (tTitle, tArtist) = com.oxzn.app.play.Track.split(now!!.title, now!!.artist)
-                Tag(tTitle, ink)
+                val faved = now!!.uri in hearts
+                Box(Modifier.pointerInput(now!!.uri) {
+                    detectTapGestures(onDoubleTap = {
+                        val on = com.oxzn.app.play.Faves.toggle(ctx, now!!.uri)
+                        if (on) heartBurst()
+                        Sfx.play(if (on) "done" else "off")
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    })
+                }) {
+                    Tag(tTitle, ink)
+                    if (faved) BasicText("★", style = display(30.sp, Ox.Flare), modifier = Modifier.align(Alignment.TopEnd).graphicsLayer { rotationZ = 12f })
+                }
                 Spacer(Modifier.height(6.dp))
                 BasicText(
                     tArtist.ifBlank { "unknown artist" },
@@ -446,6 +531,12 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 val qn by Hub.queue.collectAsState()
                 val qi by Hub.index.collectAsState()
                 Sticker("QUEUE ${(qn.size - qi - 1).coerceAtLeast(0)}", Color.White, Color.Black, -3f) { vm.queueOpen = true; Sfx.play("whoosh", 0.6f) }
+                if (now != null) {
+                    val fv = now!!.uri in hearts
+                    Sticker(if (fv) "★" else "☆", if (fv) Ox.Flare else Color.Black, if (fv) Color.Black else Color.White, 4f) {
+                        val on = com.oxzn.app.play.Faves.toggle(ctx, now!!.uri); if (on) heartBurst(); Sfx.play(if (on) "done" else "off")
+                    }
+                }
                 Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker("STATS", Ox.Ice, Color.Black, 4f) { vm.statsOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker(if (vm.lyrics) "LYRICS ■" else "LYRICS □", if (vm.lyrics) Color.White else Color.Black, if (vm.lyrics) Color.Black else Color.White, -3f) { vm.useLyrics(!vm.lyrics); Sfx.play(if (vm.lyrics) "on" else "off") }
@@ -472,7 +563,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         // first-run hint
         if (now != null && !vm.wallHintSeen) {
             BasicText(
-                "TAP = PLAY/PAUSE · SWIPE ←→ = TRACK · SWIPE ↑↓ = VISUALS · DOUBLE TAP = CHAOS · HOLD = SCRUB",
+                "TAP = PLAY/PAUSE · SWIPE ←→ = TRACK · SWIPE ↑↓ = VISUALS · DOUBLE TAP = CHAOS · HOLD = SCRUB · DOUBLE TAP TITLE = FAVE · SHAKE = CHAOS",
                 style = mono(8.sp, Color.Black, w = 800),
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -581,6 +672,15 @@ internal fun Sticker(text: String, bg: Color, fg: Color, tilt: Float, onClick: (
 private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Float) -> Unit) {
     var drag by remember { mutableStateOf<Float?>(null) }
     val lp = rememberLivePulse()
+    val haptic = LocalHapticFeedback.current
+    val measurer = rememberTextMeasurer()
+    // a little tick under your thumb every 5% while scrubbing
+    var lastTick by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(drag) {
+        val d = drag ?: run { lastTick = -1; return@LaunchedEffect }
+        val k = (d * 20).toInt()
+        if (k != lastTick) { if (lastTick >= 0) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); lastTick = k }
+    }
     val playing by Hub.playing.collectAsState()
     // smooth the 200ms position ticks into a continuously moving head
     var anchorPos by remember { mutableLongStateOf(pos) }
@@ -673,7 +773,15 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, onSeek: (Fl
             drawCircle(ink.vivid.copy(alpha = 0.3f), r * 1.9f, Offset(x, hy))
             drawCircle(Color.White, r, Offset(x, hy))
             drawCircle(ink.deep, r * 0.4f, Offset(x, hy))
-            if (drag != null) drawCircle(Color.White, r * 2.6f, Offset(x, hy), style = Stroke(width = 2f))
+            if (drag != null) {
+                drawCircle(Color.White, r * 2.6f, Offset(x, hy), style = Stroke(width = 2f))
+                // time bubble riding above your thumb
+                val lay = measurer.measure(fmtDur(((drag!! * dur) / 1000).toLong()), display(16.sp, Color.Black, w = 900))
+                val bw = lay.size.width + 20f; val bh = lay.size.height + 8f
+                val bx = (x - bw / 2).coerceIn(0f, size.width - bw)
+                drawRect(Color.White, Offset(bx, 0f), Size(bw, bh))
+                drawText(lay, topLeft = Offset(bx + 10f, 4f))
+            }
         }
     }
 }
@@ -689,8 +797,27 @@ fun CrateScreen(vm: OxVm) {
     val now by Hub.now.collectAsState()
     var q by remember { mutableStateOf("") }
     var open by remember { mutableStateOf<String?>(null) }
-    val shown = remember(tracks, q) {
-        if (q.isBlank()) tracks else tracks.filter { it.title.contains(q, true) || it.artist.contains(q, true) || it.name.contains(q, true) }
+    var sort by remember { mutableStateOf(0) } // 0 recent, 1 a-z, 2 most played, 3 colour, 4 faves
+    val hearts by com.oxzn.app.play.Faves.hearts.collectAsState()
+    val statSongs by com.oxzn.app.play.Stats.songs.collectAsState()
+    LaunchedEffect(Unit) { com.oxzn.app.play.Faves.load(ctx); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.oxzn.app.play.Stats.load(ctx) } }
+    val shown = remember(tracks, q, sort, hearts, statSongs) {
+        val base = if (q.isBlank()) tracks else tracks.filter { it.title.contains(q, true) || it.artist.contains(q, true) || it.name.contains(q, true) }
+        fun playsOf(t: com.oxzn.app.play.Track): Long {
+            val (ti, ar) = com.oxzn.app.play.Track.split(t.title, t.artist)
+            return statSongs[(ti + "|" + ar.ifBlank { "oxzn" }).lowercase()]?.ms ?: 0L
+        }
+        fun hueOf(t: com.oxzn.app.play.Track): Float {
+            val hsv = FloatArray(3); android.graphics.Color.colorToHSV(t.pal[0], hsv)
+            return if (hsv[1] < 0.15f) 400f + hsv[2] else hsv[0]
+        }
+        when (sort) {
+            1 -> base.sortedBy { com.oxzn.app.play.Track.split(it.title, it.artist).first.lowercase() }
+            2 -> base.sortedByDescending { playsOf(it) }
+            3 -> base.sortedBy { hueOf(it) }
+            4 -> base.filter { it.uri in hearts }
+            else -> base
+        }
     }
     val scope = rememberCoroutineScope()
 
@@ -761,18 +888,56 @@ fun CrateScreen(vm: OxVm) {
                     )
                 }
             }
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                BasicText("SORT", style = mono(8.sp, Ox.Dim, w = 800), modifier = Modifier.padding(end = 6.dp))
+                listOf("RECENT", "A–Z", "MOST PLAYED", "BY COLOUR", "★ FAVES ${hearts.size}").forEachIndexed { k, label ->
+                    Chip(label, if (k == 3) Ox.Flare else Ox.Bone, filled = sort == k) { sort = k; Sfx.play("chip") }
+                    Spacer(Modifier.width(6.dp))
+                }
+            }
+            if (sort == 3 && shown.isNotEmpty()) {
+                // the crate as a colour strip
+                Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(10.dp)) {
+                    shown.forEach { t -> Box(Modifier.weight(1f).fillMaxSize().background(Color(t.pal[0]))) }
+                }
+            }
+            BasicText("swipe a song → to play it next, ← to add it to the queue", style = mono(8.sp, Ox.Dim), modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
             LazyColumn(contentPadding = PaddingValues(bottom = 140.dp, top = 6.dp)) {
                 itemsIndexed(shown, key = { _, t -> t.uri }) { i, t ->
+                    var swipe by remember { mutableFloatStateOf(0f) }
                     val playingThis = now?.uri == t.uri
                     val tilt = if (i % 2 == 0) -1.1f else 0.9f
                     val bg = if (playingThis) Color(t.pal[0]) else if (i % 3 == 0) Ox.Bone else Ox.Ink2
                     val fg = if (playingThis || i % 3 == 0) Color.Black else Ox.Bone
                     Column(Modifier.animateItem()) {
+                      Box {
+                        // what the swipe will do, revealed under the row
+                        if (swipe != 0f) {
+                            Row(
+                                Modifier.matchParentSize().padding(horizontal = 12.dp, vertical = 4.dp).background(if (swipe > 0) Ox.Acid else Ox.Ice).padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = if (swipe > 0) androidx.compose.foundation.layout.Arrangement.Start else androidx.compose.foundation.layout.Arrangement.End,
+                            ) {
+                                BasicText(if (swipe > 0) "▶ PLAY NEXT" else "+ QUEUE", style = display(18.sp, Color.Black))
+                            }
+                        }
                         Row(
                             Modifier
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                                 .fillMaxWidth()
-                                .graphicsLayer { rotationZ = tilt }
+                                .graphicsLayer { rotationZ = tilt + swipe / 80f; translationX = swipe }
+                                .pointerInput(t.uri) {
+                                    detectHorizontalDragGestures(
+                                        onHorizontalDrag = { ch, d -> swipe += d; ch.consume() },
+                                        onDragEnd = {
+                                            val w = size.width * 0.3f
+                                            if (swipe > w) { Hub.playNext(ctx, t); vm.say("up next: ${t.title}"); Sfx.play("whoosh", 0.7f) }
+                                            else if (swipe < -w) { Hub.addToQueue(ctx, t); vm.say("queued: ${t.title}"); Sfx.play("whoosh", 0.7f) }
+                                            swipe = 0f
+                                        },
+                                        onDragCancel = { swipe = 0f },
+                                    )
+                                }
                                 .background(bg)
                                 .border(1.5.dp, Color.Black)
                                 .combinedClickable(
@@ -796,13 +961,17 @@ fun CrateScreen(vm: OxVm) {
                                 BasicText(t.title, style = mono(12.sp, fg, w = 800), maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 BasicText(t.artist.ifBlank { "unknown" }, style = serif(16.sp, fg.copy(alpha = 0.75f)), maxLines = 1)
                             }
+                            if (t.uri in hearts) BasicText("★ ", style = mono(12.sp, if (playingThis) Color.Black else Ox.Flare, w = 800))
                             BasicText(fmtDur(t.durationMs / 1000), style = mono(9.sp, fg.copy(alpha = 0.7f)))
                         }
+                      }
                         AnimatedVisibility(open == t.uri, enter = expandVertically(), exit = shrinkVertically()) {
                             Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
                                 Chip("PLAY NEXT", Ox.Acid) { Hub.playNext(ctx, t); vm.say("up next"); open = null }
                                 Spacer(Modifier.width(6.dp))
                                 Chip("+ QUEUE", Ox.Bone) { Hub.addToQueue(ctx, t); vm.say("queued"); open = null }
+                                Spacer(Modifier.width(6.dp))
+                                Chip(if (t.uri in hearts) "★ UNFAVE" else "☆ FAVE", Ox.Flare) { val on = com.oxzn.app.play.Faves.toggle(ctx, t.uri); vm.say(if (on) "faved" else "unfaved"); Sfx.play(if (on) "done" else "off"); open = null }
                                 Spacer(Modifier.width(6.dp))
                                 Chip("↗ SHARE", Ox.Bone) {
                                     runCatching {
