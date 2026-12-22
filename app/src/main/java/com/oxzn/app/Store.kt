@@ -95,6 +95,10 @@ class Prefs(ctx: Context) {
     var deckPending: Boolean
         get() = p.getBoolean("deckPending", false)
         set(v) = p.edit().putBoolean("deckPending", v).commit().let { }
+    /** -1 deals a new deck design each song; 0.. picks one; 99 = the plain deck */
+    var deckStyle: Int
+        get() = p.getInt("deckStyle", -1)
+        set(v) = p.edit().putInt("deckStyle", v).apply()
     var deckFix31: Boolean
         get() = p.getBoolean("deckFix31", false)
         set(v) = p.edit().putBoolean("deckFix31", v).apply()

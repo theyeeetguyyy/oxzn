@@ -38,6 +38,20 @@ jobs:
           curl -fsSL -o $d/unbounded.ttf "$g/unbounded/Unbounded%5Bwght%5D.ttf"
           curl -fsSL -o $d/jetbrains_mono.ttf "$g/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
           curl -fsSL -o $d/instrument_serif_italic.ttf "$g/instrumentserif/InstrumentSerif-Italic.ttf"
+          # deck editions: each design gets its own face. A missing one falls back in the app, so a failed download never breaks the build
+          get() { curl -fsSL -o "$d/$1.ttf" "$g/$2" || { echo "skip $1"; rm -f "$d/$1.ttf"; }; }
+          get dk_anton "anton/Anton-Regular.ttf"
+          get dk_monoton "monoton/Monoton-Regular.ttf"
+          get dk_fraktur "unifrakturmaguntia/UnifrakturMaguntia-Book.ttf"
+          get dk_dotgothic "dotgothic16/DotGothic16-Regular.ttf"
+          get dk_silkscreen "silkscreen/Silkscreen-Regular.ttf"
+          get dk_bowlby "bowlbyone/BowlbyOne-Regular.ttf"
+          get dk_bodoni "bodonimoda/BodoniModa-Italic%5Bopsz,wght%5D.ttf"
+          get dk_rubikmono "rubikmonoone/RubikMonoOne-Regular.ttf"
+          get dk_syne "syne/Syne%5Bwght%5D.ttf"
+          get dk_majormono "majormonodisplay/MajorMonoDisplay-Regular.ttf"
+          get dk_wetpaint "rubikwetpaint/RubikWetPaint-Regular.ttf"
+          get dk_bungeeshade "bungeeshade/BungeeShade-Regular.ttf"
           ls -la $d
 
       - name: Glyph SDK (Nothing)

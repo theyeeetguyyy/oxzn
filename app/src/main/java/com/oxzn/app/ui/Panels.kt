@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.horizontalScroll
+import com.oxzn.app.Sfx
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -295,7 +296,17 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             }
             BasicText("WIDGET: long-press your home screen → widgets → oxzn", style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)), modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             var deckOn by remember { mutableStateOf(prefs.deck) }
-            Toggle("OXZN DECK", if (prefs.deckBroken) "this phone couldn't draw the deck once, so oxzn switched back to android's card. turn on to try again" else "oxzn's own now-playing notification: smooth waves, beat rings and EQ that follow the song's tempo. off = android's standard media card", deckOn && !prefs.deckBroken) { deckOn = it; prefs.deck = it; if (it) prefs.deckBroken = false }
+            Toggle("OXZN DECK", if (prefs.deckBroken) "this phone couldn't draw the deck once, so oxzn switched back to android's card. turn on to try again" else "oxzn's own now-playing notification, printed in a different design for each song. off = android's standard media card", deckOn && !prefs.deckBroken) { deckOn = it; prefs.deck = it; if (it) prefs.deckBroken = false }
+            if (deckOn) {
+                var ds by remember { mutableStateOf(prefs.deckStyle) }
+                BasicText("DECK DESIGN · a new one for every song, or keep one", style = mono(9.sp, Ox.Dim, w = 800), modifier = Modifier.padding(top = 6.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
+                    (listOf(-1 to "SHUFFLE") + com.oxzn.app.play.DeckArt.editions.mapIndexed { i, e -> i to e.name } + listOf(com.oxzn.app.play.Deck.PLAIN to "PLAIN")).forEach { (v, n) ->
+                        Chip(n, Ox.Acid, filled = ds == v) { ds = v; prefs.deckStyle = v; Sfx.play("chip") }
+                        Spacer(Modifier.width(6.dp))
+                    }
+                }
+            }
             Toggle("DESIGNED CARD ART", "android's media card shows an oxzn-made frame for each song instead of the plain cover", liveArt) { liveArt = it; prefs.liveArt = it }
             var frames by remember { mutableStateOf(prefs.liveFrames) }
             Toggle("CARD FRAMES", "redraw android's media card from the music about once a second. it can't go faster, so it looks like a slideshow", frames) { frames = it; prefs.liveFrames = it }

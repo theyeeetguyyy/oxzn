@@ -80,6 +80,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -1097,8 +1098,9 @@ fun CrateScreen(vm: OxVm) {
                     var swipe by remember { mutableFloatStateOf(0f) }
                     val playingThis = now?.uri == t.uri
                     val tilt = if (i % 2 == 0) -1.1f else 0.9f
-                    val bg = if (playingThis) Color(t.pal[0]) else if (i % 3 == 0) Ox.Bone else Ox.Ink2
-                    val fg = if (playingThis || i % 3 == 0) Color.Black else Ox.Bone
+                    // each card wears its own song's colours: the playing one in its loud colour, the rest in a dark tint of it
+                    val bg = if (playingThis) Color(t.pal[0]) else androidx.compose.ui.graphics.lerp(Ox.Ink2, Color(t.pal[1]), 0.55f)
+                    val fg = if (playingThis) (if (Color(t.pal[0]).luminance() > 0.5f) Color.Black else Color.White) else Ox.Bone
                     Column(Modifier.animateItem()) {
                       Box {
                         // what the swipe will do, revealed under the row

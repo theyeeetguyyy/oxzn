@@ -99,8 +99,88 @@ object Deck {
         return android.graphics.Color.rgb(r, g, b)
     }
 
+    /** which edition each song got; dealt once per song so it stays put while the song plays */
+    private val dealt = HashMap<String, Int>()
+    private var lastEd = -1
+    fun editionFor(ctx: Context, mediaId: String?): Int {
+        val pick = Prefs(ctx).deckStyle
+        if (pick >= 0) return pick
+        val k = mediaId ?: "?"
+        return dealt.getOrPut(k) {
+            var e = kotlin.random.Random.nextInt(DeckArt.editions.size)
+            if (e == lastEd) e = (e + 1) % DeckArt.editions.size
+            lastEd = e; e
+        }
+    }
+    private var bigBmp: Bitmap? = null
+    private var smallBmp: Bitmap? = null
+    private var coverFull: Bitmap? = null
+    private var coverFor: String? = null
+
     fun build(ctx: Context, player: Player): Notification {
         channel(ctx)
+        val style = Prefs(ctx).deckStyle
+        if (style != PLAIN) runCatching { return buildEdition(ctx, player) }
+            .onFailure { android.util.Log.w("oxzn", "deck edition failed, using the plain deck", it) }
+        return buildPlain(ctx, player)
+    }
+
+    const val PLAIN = 99
+
+    private fun buildEdition(ctx: Context, player: Player): Notification {
+        val md = player.currentMediaItem?.mediaMetadata ?: player.mediaMetadata
+        val ex = player.currentMediaItem?.mediaMetadata?.extras
+        val pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL
+        val title = (ex?.getString("title") ?: md.title?.toString() ?: "oxzn")
+        val (t, a) = Track.split(title, md.artist?.toString() ?: "")
+        val playing = player.isPlaying
+        val id = player.currentMediaItem?.mediaId
+        if (coverFor != id) { coverFull = Art.cover(ex?.getString("cover")); coverFor = id }
+        val ed = editionFor(ctx, id)
+        val song = DeckArt.Song(t, a, coverFull, pal, player.currentPosition.coerceAtLeast(0), player.duration.takeIf { it > 0 } ?: 0L, playing, (id ?: t).hashCode())
+        val big = bigBmp ?: Bitmap.createBitmap(DeckArt.W, DeckArt.H, Bitmap.Config.ARGB_8888).also { bigBmp = it }
+        val small = smallBmp ?: Bitmap.createBitmap(DeckArt.SW, DeckArt.SH, Bitmap.Config.ARGB_8888).also { smallBmp = it }
+        DeckArt.render(ctx, big, ed, song)
+        DeckArt.renderSmall(ctx, small, ed, song)
+        val layout = if (DeckArt.editions[ed % DeckArt.editions.size].zone == DeckArt.Zone.RIGHT) R.layout.deck_ed_right else R.layout.deck_ed_bottom
+        val bigRv = RemoteViews(ctx.packageName, layout).apply {
+            setImageViewBitmap(R.id.deck_img, big)
+            setOnClickPendingIntent(R.id.z_prev, pi(ctx, PlayerService.A_PREV, 3))
+            setOnClickPendingIntent(R.id.z_play, pi(ctx, PlayerService.A_TOGGLE, 1))
+            setOnClickPendingIntent(R.id.z_next, pi(ctx, PlayerService.A_NEXT, 2))
+        }
+        val smallRv = RemoteViews(ctx.packageName, R.layout.deck_ed_small).apply {
+            setImageViewBitmap(R.id.deck_img, small)
+            setOnClickPendingIntent(R.id.z_play, pi(ctx, PlayerService.A_TOGGLE, 1))
+            setOnClickPendingIntent(R.id.z_next, pi(ctx, PlayerService.A_NEXT, 2))
+        }
+        val open = PendingIntent.getActivity(
+            ctx, 305, Intent(ctx, MainActivity::class.java).setAction("com.oxzn.app.PLAYER").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return NotificationCompat.Builder(ctx, CH)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setCustomContentView(smallRv)
+            .setCustomBigContentView(bigRv)
+            .setCustomHeadsUpContentView(smallRv)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setContentTitle(t)
+            .setContentText(a)
+            .setSubText(DeckArt.editions[ed % DeckArt.editions.size].name.lowercase())
+            .setContentIntent(open)
+            .setDeleteIntent(pi(ctx, PlayerService.A_STOP, 4))
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setOngoing(playing)
+            .setColor(shade(pal[0]))
+            .setColorized(true)
+            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+    }
+
+    private fun buildPlain(ctx: Context, player: Player): Notification {
         val md = player.currentMediaItem?.mediaMetadata ?: player.mediaMetadata
         val ex = player.currentMediaItem?.mediaMetadata?.extras
         val pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL
