@@ -249,7 +249,7 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             Toggle("SOUND", "synthesized clicks, thumps and chimes. quiet when your phone is on silent", sound) {
                 sound = it; prefs.sound = it; com.oxzn.app.Sfx.enabled = it
             }
-            Toggle("REDUCE FLASHING", "softer beat hits, no strobing, slower visuals. on for photosensitive eyes", vm.calm) { vm.setCalm(it) }
+            Toggle("REDUCE FLASHING", "softer beat hits, no strobing, slower visuals. on for photosensitive eyes", vm.calm) { vm.useCalm(it) }
             Toggle("LIVE NOTIFICATION STRIP", "a moving visual strip with controls in your notification shade while music plays", strip) { strip = it; prefs.liveStrip = it }
             Toggle("LIVE LOCK-SCREEN ART", "swaps the media card's artwork for a fresh generated poster every few seconds", liveArt) { liveArt = it; prefs.liveArt = it }
             Toggle("SHARE = INSTANT", "share a link to oxzn and it downloads with your last pick, no screens", instant) { instant = it; prefs.instantShare = it }

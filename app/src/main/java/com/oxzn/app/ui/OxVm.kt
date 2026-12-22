@@ -68,8 +68,8 @@ class OxVm(app: Application) : AndroidViewModel(app) {
         prefs.viz = vizIndex
         wallHintSeen = true
     }
-    fun setAuto(on: Boolean) { autoViz = on; prefs.autoViz = on }
-    fun setCalm(on: Boolean) { calm = on; prefs.calm = on }
+    fun useAuto(on: Boolean) { autoViz = on; prefs.autoViz = on }
+    fun useCalm(on: Boolean) { calm = on; prefs.calm = on }
     private var probeJob: kotlinx.coroutines.Job? = null
 
     private val ctx: Context get() = getApplication()

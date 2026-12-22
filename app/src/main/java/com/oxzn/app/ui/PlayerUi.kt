@@ -307,7 +307,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 Sticker("▶▶", Color.White, Color.Black, -2f) { Hub.next(ctx); Sfx.play("chip") }
                 Sticker(if (shuffle) "SHUFFLE ■" else "SHUFFLE □", if (shuffle) ink.vivid else Color.Black, if (shuffle) Color.Black else Color.White, 3f) { Hub.setShuffle(ctx, !shuffle); Sfx.play(if (shuffle) "off" else "on") }
                 Sticker(when (repeat) { 1 -> "REPEAT 1"; 2 -> "REPEAT ALL"; else -> "REPEAT —" }, Color.Black, Color.White, -2f) { Hub.cycleRepeat(ctx); Sfx.play("chip") }
-                Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.setAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
+                Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.useAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
                 Sticker("CRATE ↑ ${tracks.size}", Ox.Bone, Color.Black, -4f) { vm.crateOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker("+ GRAB", Ox.Acid, Color.Black, 3f) { vm.grabOpen = true; Sfx.play("whoosh", 0.6f) }
             }
@@ -605,9 +605,9 @@ fun PickerScreen(vm: OxVm) {
                     Chip(s, Ox.Acid, filled = filter == i) { filter = i }
                     Spacer(Modifier.width(6.dp))
                 }
-                Chip(if (vm.calm) "■ CALM" else "□ CALM", Ox.Ice, filled = vm.calm) { vm.setCalm(!vm.calm) }
+                Chip(if (vm.calm) "■ CALM" else "□ CALM", Ox.Ice, filled = vm.calm) { vm.useCalm(!vm.calm) }
                 Spacer(Modifier.width(6.dp))
-                Chip(if (vm.autoViz) "■ AUTO" else "□ AUTO", Ox.Ice, filled = vm.autoViz) { vm.setAuto(!vm.autoViz) }
+                Chip(if (vm.autoViz) "■ AUTO" else "□ AUTO", Ox.Ice, filled = vm.autoViz) { vm.useAuto(!vm.autoViz) }
             }
             if (!Gpu.ok) {
                 BasicText(
