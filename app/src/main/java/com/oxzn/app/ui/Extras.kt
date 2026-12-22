@@ -250,7 +250,7 @@ fun DeskScreen(vm: OxVm) {
                 }
                 BasicText(
                     (if (com.oxzn.app.play.Glyphs.matrixPhone())
-                        "the Glyph Matrix on the back becomes a tiny visualiser: bars, ripples on every kick, an orbit on the beat, or the waveform. a new look each song, and it keeps going with oxzn in the background."
+                        "the Glyph Matrix on the back becomes a tiny visualiser: bars, ripples on every kick, an orbit on the beat, or the waveform. a new look each song, and it keeps going with oxzn in the background. oxzn is also a Glyph Toy: pick it in Settings > Glyph Interface (Always-on Glyph Toy) to see the song's shape on the back with the screen off."
                     else "the lights on the back of your Nothing phone: kick, snare and hats each light their own zone, the strip shows how loud it is. works while oxzn is open.") +
                         if (gs.startsWith("Nothing blocked")) " your phone wants a key from Nothing: on Nothing OS 4 (Android 16) none is needed, so update the phone, or turn on Glyph debug mode from a computer (lasts 48 hours)." else "",
                     style = mono(9.sp, Ox.Dim),

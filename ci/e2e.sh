@@ -107,6 +107,8 @@ grep -n "pkg=$PKG\|android.title=\|channel=oxzn" shots/notifs-full.txt | head -4
 adb shell cmd statusbar expand-notifications; sleep 3; shot 27-shade
 sleep 1; shot 27b-shade
 adb shell cmd statusbar collapse; sleep 1
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am start -n $PKG/.MainActivity; sleep 3
 # gestures: the guide, then a drawn circle (shuffle) in the open middle of the wall
 tap_text "GESTURES ?"; sleep 2
 if has "all of these work"; then shot 32-gestures; adb shell input keyevent KEYCODE_BACK; sleep 1; fi
@@ -119,6 +121,7 @@ adb shell "input motionevent DOWN $((CX+R)) $CY; \
   input motionevent MOVE $((CX+R*7/10)) $((CY+R*7/10)); input motionevent UP $((CX+R*7/10)) $((CY+R*7/10))" || true
 sleep 0.4; shot 33-circle
 # new rooms: dig the crate, the tuner, the visuals page addons
+adb shell am start -n $PKG/.MainActivity; sleep 3
 tap_text "CRATE"; sleep 2
 tap_text "⧉ DIG"; sleep 4; shot 34-dig
 adb shell input swipe $((SW*3/4)) $((SH/2)) $((SW/8)) $((SH/2)) 250; sleep 3; shot 34b-dig-flick

@@ -56,6 +56,8 @@ class OxWidget : AppWidgetProvider() {
 object Now {
     @Volatile var track: Track? = null
     @Volatile var playing = false
+    @Volatile var posMs = 0L
+    @Volatile var durMs = 0L
     val title get() = track?.title
     val artist get() = track?.artist
 }

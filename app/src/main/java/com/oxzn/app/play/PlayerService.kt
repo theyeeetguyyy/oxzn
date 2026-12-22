@@ -138,6 +138,8 @@ class PlayerService : MediaSessionService() {
         scope.launch { beatLoop() }
         scope.launch { artLoop() }
         scope.launch { glyphLoop() }
+        // where the song is, for the Glyph Toy and anything else outside the app
+        scope.launch { while (true) { Now.posMs = player.currentPosition.coerceAtLeast(0); Now.durMs = player.duration.coerceAtLeast(0); delay(1000) } }
     }
 
     private val recentUris = ArrayDeque<String>()
@@ -241,7 +243,7 @@ class PlayerService : MediaSessionService() {
                     withContext(Dispatchers.Default) { Pulse.analyze(frame, playing, prefs.calm); Deck.listen(frame) }
                     val key = "$playing|${player.currentMediaItem?.mediaId}"
                     val nowMs = System.currentTimeMillis()
-                    if (key != deckKey || nowMs - deckAt > 3000) {
+                    if (key != deckKey || (playing && nowMs - deckAt > 3000)) {
                         deckKey = key; deckAt = nowMs
                         Deck.guard(this@PlayerService)
                         getSystemService(NotificationManager::class.java).notify(Deck.ID, Deck.build(this@PlayerService, live))
