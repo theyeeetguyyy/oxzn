@@ -15,12 +15,20 @@ class OxznApp : Application() {
         Sfx.init(this)
         scope.launch {
             Engine.boot(this@OxznApp)
-            val prefs = Prefs(this@OxznApp)
-            // YouTube breaks old yt-dlp builds often, so refresh quietly every 3 days.
-            val stale = System.currentTimeMillis() - prefs.lastUpdateCheck > 3L * 24 * 3600 * 1000
-            if (Store.engineReady.value && prefs.autoUpdate && stale) {
-                Engine.update(this@OxznApp, prefs.nightly)
-            }
+        }
+    }
+
+    /**
+     * YouTube breaks old yt-dlp builds often, so refresh quietly every 3 days,
+     * but only once you've left the app and nothing is downloading, so an
+     * update never sits in front of a link you just pasted.
+     */
+    fun maybeUpdate() {
+        val prefs = Prefs(this)
+        val stale = System.currentTimeMillis() - prefs.lastUpdateCheck > 3L * 24 * 3600 * 1000
+        val busy = Store.jobs.value.any { it.state == JobState.QUEUED || it.state == JobState.RUNNING }
+        if (Store.engineReady.value && prefs.autoUpdate && stale && !busy && !Store.updating.value) {
+            scope.launch { Engine.update(this@OxznApp, prefs.nightly) }
         }
     }
 }

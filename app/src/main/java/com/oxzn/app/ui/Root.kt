@@ -145,7 +145,7 @@ fun OxRoot(vm: OxVm) {
         ) { s ->
             when (s) {
                 Stage.Idle -> IdleScreen(vm, hasJobs = jobs.isNotEmpty())
-                is Stage.Probing -> ProbeScreen(s.url, engineReady = ready, onAbort = vm::reset)
+                is Stage.Probing -> ProbeScreen(vm, s.url, engineReady = ready, onAbort = vm::reset)
                 is Stage.Ready -> DeckScreen(vm, s.probe)
                 is Stage.Oops -> OopsScreen(vm, s)
             }

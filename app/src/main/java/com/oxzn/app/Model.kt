@@ -27,6 +27,8 @@ data class Probe(
     val canPlaylist: Boolean,
     val audioSlots: List<Slot>,
     val videoSlots: List<Slot>,
+    /** true while only the quick oEmbed peek is known; yt-dlp is still reading formats. */
+    val partial: Boolean = false,
 ) {
     val isYoutube get() = site.contains("youtube", true)
     val isSoundcloud get() = site.contains("soundcloud", true)

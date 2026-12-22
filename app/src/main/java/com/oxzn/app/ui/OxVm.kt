@@ -26,6 +26,7 @@ import com.oxzn.app.Store
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 sealed interface Stage {
@@ -72,23 +73,54 @@ class OxVm(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /** Live yt-dlp output while a link is being read (newest last). */
+    val probeLog = MutableStateFlow<List<String>>(emptyList())
+    var probeStarted by mutableStateOf(0L)
+    var probeFailed by mutableStateOf<String?>(null)
+
+    private fun logLine(line: String) {
+        val l = line.trim()
+        if (l.isEmpty() || l.startsWith("{")) return
+        probeLog.value = (probeLog.value + l.take(140)).takeLast(6)
+    }
+
     fun take(url: String) {
         probeJob?.cancel()
+        probeLog.value = emptyList()
+        probeFailed = null
+        probeStarted = System.currentTimeMillis()
         stage.value = Stage.Probing(url)
         Sfx.play("ping")
         probeJob = viewModelScope.launch {
-            try {
+            // 1) instant peek (oEmbed) so the card appears in well under a second
+            val peek = async(kotlinx.coroutines.Dispatchers.IO) { com.oxzn.app.Peek.oembed(url) }
+            // 2) the real read of every format, streaming yt-dlp's chatter into probeLog
+            val full = async {
                 if (!Store.engineReady.value) {
+                    logLine("[oxzn] warming the engine (first launch unpacks python + ffmpeg)")
                     if (Store.engineError.value != null) error("engine failed to start: ${Store.engineError.value}")
                     Store.engineReady.first { it }
+                    logLine("[oxzn] engine ready")
                 }
-                val p = Engine.probe(url)
-                extras = Extras(
-                    playlist = p.isPlaylist,
-                    sponsorSkip = prefs.sponsorDefault && p.isYoutube && !p.isPlaylist,
-                )
-                stage.value = Stage.Ready(p)
+                Engine.probe(url) { line -> viewModelScope.launch { logLine(line) } }
+            }
+            val quick = peek.await()
+            if (quick != null && (stage.value as? Stage.Probing)?.url == url) {
+                extras = Extras(playlist = quick.isPlaylist, sponsorSkip = prefs.sponsorDefault && quick.isYoutube && !quick.isPlaylist)
+                stage.value = Stage.Ready(quick)
                 Sfx.play("whoosh", 0.6f)
+            }
+            try {
+                val p = full.await()
+                val cur = stage.value
+                if (cur is Stage.Probing && cur.url == url) {
+                    extras = Extras(playlist = p.isPlaylist, sponsorSkip = prefs.sponsorDefault && p.isYoutube && !p.isPlaylist)
+                    stage.value = Stage.Ready(p)
+                    Sfx.play("whoosh", 0.6f)
+                } else if (cur is Stage.Ready && cur.probe.url == url && cur.probe.partial) {
+                    if (!p.isPlaylist) extras = extras.copy(playlist = extras.playlist && p.canPlaylist)
+                    stage.value = Stage.Ready(p)
+                }
             } catch (c: kotlinx.coroutines.CancellationException) {
                 throw c
             } catch (t: Throwable) {
@@ -104,8 +136,11 @@ class OxVm(app: Application) : AndroidViewModel(app) {
                     line.contains("unavailable", true) -> "That one is unavailable (removed, private or blocked where you are)."
                     else -> line
                 }
-                stage.value = Stage.Oops(url, friendly.take(200))
-                Sfx.play("nope")
+                val cur = stage.value
+                if ((cur is Stage.Probing && cur.url == url) || (cur is Stage.Ready && cur.probe.url == url)) {
+                    stage.value = Stage.Oops(url, friendly.take(200))
+                    Sfx.play("nope")
+                }
             }
         }
     }

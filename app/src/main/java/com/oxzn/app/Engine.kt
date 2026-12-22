@@ -79,7 +79,7 @@ object Engine {
         }
     }
 
-    suspend fun probe(url: String): Probe = withContext(Dispatchers.IO) {
+    suspend fun probe(url: String, onLine: (String) -> Unit = {}): Probe = withContext(Dispatchers.IO) {
         val playlistUrl = Links.looksLikePlaylist(url)
         val pureList = url.contains("playlist?list=", true) || url.contains("/sets/", true)
         val req = YoutubeDLRequest(url).apply {
@@ -88,7 +88,8 @@ object Engine {
             addOption("--no-warnings")
             if (!pureList) addOption("--no-playlist")
         }
-        val res = using { yt.execute(req, "probe-${System.nanoTime()}") }
+        // stderr is merged so yt-dlp's "[youtube] Downloading…" chatter streams in live.
+        val res = using { yt.execute(req, "probe-${System.nanoTime()}", true) { _, _, line -> onLine(line) } }
         parse(url, JSONObject(res.out.trim().lines().last { it.startsWith("{") }), playlistUrl)
     }
 

@@ -25,6 +25,11 @@ class MainActivity : ComponentActivity() {
         setContent { OxRoot(vm) }
     }
 
+    override fun onStop() {
+        super.onStop()
+        (application as OxznApp).maybeUpdate()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)

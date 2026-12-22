@@ -16,7 +16,7 @@ android {
         minSdk = 29
         targetSdk = 35
         versionCode = (System.getenv("OXZN_BUILD") ?: "1").toInt()
-        versionName = "1.1." + (System.getenv("OXZN_BUILD") ?: "1")
+        versionName = "2.0." + (System.getenv("OXZN_BUILD") ?: "1")
     }
 
     splits {
@@ -83,4 +83,7 @@ dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-session:1.5.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.9.0")
 }

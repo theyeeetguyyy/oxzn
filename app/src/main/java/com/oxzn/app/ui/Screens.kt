@@ -254,7 +254,11 @@ fun Chip(text: String, color: Color, filled: Boolean = false, onClick: () -> Uni
 /* ------------------------------------------------------------------ PROBE */
 
 @Composable
-fun ProbeScreen(url: String, engineReady: Boolean, onAbort: () -> Unit) {
+fun ProbeScreen(vm: OxVm, url: String, engineReady: Boolean, onAbort: () -> Unit) {
+    val log by vm.probeLog.collectAsState()
+    val tick10 = rememberTicker(100)
+    val secs = ((System.currentTimeMillis() - vm.probeStarted) / 100L).coerceAtLeast(0) / 10f
+    @Suppress("UNUSED_VARIABLE") val keep = tick10
     val t = rememberInfiniteTransition(label = "probe")
     val sweep by t.animateFloat(0f, 360f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "s")
     val scan by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2100, easing = LinearEasing)), label = "scan")
@@ -276,18 +280,49 @@ fun ProbeScreen(url: String, engineReady: Boolean, onAbort: () -> Unit) {
                 .statusBarsPadding()
                 .padding(start = 18.dp, end = 18.dp, top = 110.dp)
         ) {
-            BasicText("listening" + ".".repeat(tick % 4), style = serif(58.sp, Ox.Bone))
-            Spacer(Modifier.height(8.dp))
-            Scramble(url, mono(11.sp, Ox.Dim), forever = true, maxLines = 3)
-            if (!engineReady) {
-                Spacer(Modifier.height(16.dp))
-                BasicText(
-                    "FIRST LAUNCH: UNPACKING PYTHON + FFMPEG.\nTAKES A FEW SECONDS, ONLY ONCE.",
-                    style = mono(10.sp, Ox.Ice, w = 700),
-                )
+            Row(verticalAlignment = Alignment.Bottom) {
+                BasicText("listening" + ".".repeat(tick % 4), style = serif(52.sp, Ox.Bone), modifier = Modifier.weight(1f))
+                BasicText("%.1fs".format(secs), style = display(26.sp, Ox.Acid, w = 900))
             }
-            Spacer(Modifier.height(34.dp))
-            Canvas(Modifier.size(230.dp).align(Alignment.CenterHorizontally)) {
+            Spacer(Modifier.height(6.dp))
+            Scramble(url, mono(10.sp, Ox.Dim), forever = true, maxLines = 2)
+            Spacer(Modifier.height(16.dp))
+            // Stages, so it never looks frozen.
+            val stages = listOf(
+                Triple("ENGINE", engineReady, if (engineReady) "READY" else "UNPACKING PYTHON + FFMPEG (FIRST LAUNCH ONLY)"),
+                Triple("CARD", false, "ASKING THE SITE FOR TITLE + ART"),
+                Triple("FORMATS", false, "YT-DLP READING EVERY QUALITY"),
+            )
+            stages.forEachIndexed { i, (name, done, what) ->
+                val active = !done && (i == 0 || stages[i - 1].second || (i > 0 && engineReady))
+                Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BasicText(
+                        if (done) "■" else if (active) listOf("◐", "◓", "◑", "◒")[tick % 4] else "□",
+                        style = mono(12.sp, if (done) Ox.Acid else if (active) Ox.Ice else Ox.Faint, w = 800),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    BasicText(name, style = mono(10.sp, if (done || active) Ox.Bone else Ox.Faint, w = 800), modifier = Modifier.width(70.dp))
+                    BasicText(what, style = mono(9.sp, if (active) Ox.Ice else Ox.Dim), maxLines = 1)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            // Live yt-dlp output.
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .height(92.dp)
+                    .border(1.dp, Ox.Faint)
+                    .padding(8.dp)
+            ) {
+                if (log.isEmpty()) BasicText("> waiting for yt-dlp…", style = mono(9.sp, Ox.Faint))
+                log.forEachIndexed { i, l ->
+                    val last = i == log.lastIndex
+                    if (last) Scramble("> $l", mono(9.sp, Ox.Acid), maxLines = 1, msPerChar = 4)
+                    else BasicText("> $l", style = mono(9.sp, Ox.Dim), maxLines = 1)
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            Canvas(Modifier.size(150.dp).align(Alignment.CenterHorizontally)) {
                 val r = size.minDimension / 2f
                 for (i in 1..4) drawCircle(Ox.Faint, r * i / 4f, style = Stroke(1.2f))
                 drawLine(Ox.Faint, Offset(center.x - r, center.y), Offset(center.x + r, center.y), 1f)
@@ -310,7 +345,7 @@ fun ProbeScreen(url: String, engineReady: Boolean, onAbort: () -> Unit) {
                     )
                 }
             }
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(18.dp))
             Chip("✕ ABORT", Ox.Dim, onClick = onAbort)
         }
     }

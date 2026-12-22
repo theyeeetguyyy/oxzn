@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -191,6 +192,17 @@ fun DeckScreen(vm: OxVm, p: Probe) {
 
             // Hint + extras
             Column(Modifier.padding(horizontal = 14.dp)) {
+                if (p.partial) {
+                    val log by vm.probeLog.collectAsState()
+                    val tk = rememberTicker(100)
+                    val secs = ((System.currentTimeMillis() - vm.probeStarted) / 100L) / 10f + tk * 0f
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
+                        BasicText(listOf("◐", "◓", "◑", "◒")[(tk / 2) % 4], style = mono(11.sp, Ox.Ice, w = 800))
+                        Spacer(Modifier.width(6.dp))
+                        BasicText("READING EXACT QUALITIES · %.1fs  ".format(secs), style = mono(9.sp, Ox.Ice, w = 800))
+                        BasicText(log.lastOrNull() ?: "", style = mono(8.sp, Ox.Dim), maxLines = 1)
+                    }
+                }
                 Row(verticalAlignment = Alignment.Bottom) {
                     BasicText(if (dragging) "now let go over a slot." else "drag it into a slot.", style = serif(25.sp, Ox.Bone))
                     Spacer(Modifier.weight(1f))
