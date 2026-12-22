@@ -33,7 +33,7 @@ import com.oxzn.app.R
  */
 object Deck {
     const val ID = DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID
-    private const val CH = "oxzn_deck"
+    private const val CH = "oxzn_deck2"
 
     @Volatile var art: Bitmap? = null
     @Volatile var artFor: String? = null
@@ -60,7 +60,7 @@ object Deck {
 
     fun channel(ctx: Context) {
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CH, "Now playing (oxzn deck)", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CH, "Now playing (oxzn deck)", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 setShowBadge(false); enableVibration(false); setSound(null, null)
             }
         )
@@ -148,6 +148,7 @@ object Deck {
             .setSilent(true)
             .setOngoing(playing)
             .setColor(vivid)
+            .setColorized(true)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
