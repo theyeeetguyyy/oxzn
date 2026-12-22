@@ -258,6 +258,23 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             }
             Toggle("REDUCE FLASHING", "softer beat hits, no strobing, slower visuals. on for photosensitive eyes", vm.calm) { vm.useCalm(it) }
             Toggle("LIVE NOTIFICATION STRIP", "a moving visual strip with controls in your notification shade while music plays", strip) { strip = it; prefs.liveStrip = it }
+            Toggle("FIND LYRICS ONLINE", "when a song has no .lrc file, ask LRCLIB once for synced lyrics and keep them for offline", vm.lyricsOnline) { vm.useLyricsOnline(it) }
+            Row(
+                Modifier.fillMaxWidth().clickable {
+                    com.oxzn.app.Sfx.play("whoosh", 0.6f)
+                    val i = android.content.Intent(android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                        .putExtra(android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, android.content.ComponentName(ctx, com.oxzn.app.viz.OxWall::class.java))
+                    runCatching { ctx.startActivity(i) }.onFailure { runCatching { ctx.startActivity(android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) } }
+                }.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    BasicText("LIVE WALLPAPER", style = display(18.sp, Ox.Ink, w = 800, track = (-0.03).em))
+                    BasicText("put the visuals behind your home screen. they follow your engine and dance to oxzn's music", style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)))
+                }
+                BasicText("SET ↗", style = display(16.sp, Ox.Acid, w = 900), modifier = Modifier.background(Ox.Ink).padding(horizontal = 8.dp, vertical = 5.dp))
+            }
+            BasicText("WIDGET: long-press your home screen → widgets → oxzn", style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)), modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             Toggle("LIVE LOCK-SCREEN ART", "swaps the media card's artwork for a fresh generated poster every few seconds", liveArt) { liveArt = it; prefs.liveArt = it }
             Toggle("SHARE = INSTANT", "share a link to oxzn and it downloads with your last pick, no screens", instant) { instant = it; prefs.instantShare = it }
 

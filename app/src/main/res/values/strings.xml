@@ -4,4 +4,7 @@
     <string name="sc_paste">Paste &amp; go</string>
     <string name="sc_paste_long">Paste the link and go</string>
     <string name="sc_archive">Archive</string>
+    <string name="widget_desc">your music, alive on the home screen</string>
+    <string name="wall_desc">oxzn visuals behind your apps, moving to whatever you play</string>
+    <string name="wall_name">oxzn wall</string>
 </resources>

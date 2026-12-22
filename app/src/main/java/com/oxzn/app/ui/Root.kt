@@ -140,13 +140,16 @@ fun OxRoot(vm: OxVm) {
     var folderCard by remember { mutableStateOf(!vm.prefs.folderAsked && vm.folder == null) }
     LaunchedEffect(vm.folder) { if (vm.folder != null) folderCard = false }
 
-    BackHandler(enabled = vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.grabOpen || stage !is Stage.Idle) {
+    BackHandler(enabled = vm.settingsOpen || vm.archiveOpen || vm.typing || vm.crateOpen || vm.pickerOpen || vm.deskOpen || vm.statsOpen || vm.zen || vm.grabOpen || stage !is Stage.Idle) {
         when {
             vm.typing -> vm.typing = false
             vm.settingsOpen -> vm.settingsOpen = false
             vm.archiveOpen -> vm.archiveOpen = false
             vm.pickerOpen -> vm.pickerOpen = false
+            vm.deskOpen -> vm.deskOpen = false
+            vm.statsOpen -> vm.statsOpen = false
             vm.crateOpen -> vm.crateOpen = false
+            vm.zen -> vm.zen = false
             stage !is Stage.Idle -> vm.reset()
             else -> vm.grabOpen = false
         }
@@ -310,6 +313,18 @@ fun OxRoot(vm: OxVm) {
             enter = fadeIn(tween(200)) + scaleIn(tween(260), initialScale = 1.1f),
             exit = fadeOut(tween(180)),
         ) { PickerScreen(vm) }
+
+        AnimatedVisibility(
+            visible = vm.deskOpen,
+            enter = slideInHorizontally(spring(dampingRatio = 0.8f, stiffness = 380f)) { it },
+            exit = slideOutVertically(tween(260)) { it },
+        ) { DeskScreen(vm) }
+
+        AnimatedVisibility(
+            visible = vm.statsOpen,
+            enter = fadeIn(tween(160)) + scaleIn(spring(dampingRatio = 0.6f, stiffness = 300f), initialScale = 0.3f),
+            exit = fadeOut(tween(200)) + androidx.compose.animation.scaleOut(tween(220), targetScale = 1.6f),
+        ) { StatsScreen(vm) }
 
         // first launch: give oxzn its folder
         if (folderCard && vm.folder == null && !grabVisible) {

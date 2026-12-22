@@ -32,7 +32,13 @@ object Art {
 
     fun cover(path: String?): Bitmap? {
         if (path == null) return null
-        return coverCache.getOrPut(path) { runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
+        synchronized(coverCache) {
+            if (coverCache.containsKey(path)) return coverCache[path]
+            if (coverCache.size > 40) coverCache.clear()
+            val b = runCatching { BitmapFactory.decodeFile(path) }.getOrNull()
+            coverCache[path] = b
+            return b
+        }
     }
 
     private fun lerp(a: Int, b: Int, t: Float): Int {

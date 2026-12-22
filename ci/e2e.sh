@@ -94,13 +94,22 @@ tap_text "$c"; sleep 3; shot 25-picker
 adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*2/10)) 300; sleep 2; shot 26-picker-scrolled
 adb shell input keyevent KEYCODE_BACK; sleep 1
 # notification shade with the live strip
-adb shell cmd statusbar expand-notifications; sleep 3; shot 27-shade
-adb shell cmd statusbar collapse; sleep 1
+tap_text "DESK"; sleep 3; shot 29-desk
+tap_text "NIGHTCORE"; sleep 1
+adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*2/10)) 300; sleep 1; shot 29b-desk-lower
+adb shell input keyevent KEYCODE_BACK; sleep 1
+tap_text "STATS"; sleep 3; shot 30-stats
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input swipe $((SW/2)) 2 $((SW/2)) $((SH*7/10)) 300; sleep 1
+adb shell input swipe $((SW/2)) 2 $((SW/2)) $((SH*7/10)) 300; sleep 3; shot 27-shade
+adb shell input keyevent KEYCODE_BACK; sleep 1
 # grab overlay + archive still reachable
 tap_text "+ GRAB"; sleep 2; shot 28-grab
 tap_text "ARCHIVE ↗"; sleep 2; shot 08-archive
 adb shell input keyevent KEYCODE_BACK; sleep 1
+tap_text "+ GRAB"; sleep 2
 tap_text "oxzn"; sleep 2; shot 09-settings
+adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*2/10)) 300; sleep 1; shot 09b-settings-lower
 adb shell input keyevent KEYCODE_BACK; sleep 1
 
 # --- YouTube probe (runner IPs are often bot-checked by YouTube; this is best effort)

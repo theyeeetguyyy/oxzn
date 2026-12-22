@@ -283,6 +283,31 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 }
         )
 
+        // sleep timer: the visuals sink into black along with the sound
+        val sleepAt by com.oxzn.app.fx.Fx.sleepAt.collectAsState()
+        if (sleepAt > 0) {
+            var dim by remember { mutableFloatStateOf(0f) }
+            LaunchedEffect(sleepAt) {
+                while (true) {
+                    val left = sleepAt - System.currentTimeMillis()
+                    val total = com.oxzn.app.fx.Fx.sleepTotal.value.coerceAtLeast(1L)
+                    // darken gently across the whole timer, hard in the final 30s
+                    dim = (0.35f * (1f - left / total.toFloat()) + if (left < 30_000) (1f - left / 30_000f) * 0.65f else 0f).coerceIn(0f, 1f)
+                    delay(500)
+                }
+            }
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+        }
+
+        if (vm.zen) {
+            BasicText(
+                "ZEN ×",
+                style = mono(9.sp, Color.White.copy(alpha = 0.5f), w = 800),
+                modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(14.dp).clickable { vm.zen = false; Sfx.play("off") }.padding(6.dp),
+            )
+            return@Box
+        }
+
         // engine sticker, top right under the corner furniture
         Column(
             Modifier
@@ -299,6 +324,26 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             BasicText(preset.name, style = mono(8.sp, Color.Black, w = 800))
         }
 
+        // live tempo under the engine sticker
+        val lp = rememberLivePulse()
+        Column(
+            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 116.dp, end = 14.dp),
+            horizontalAlignment = Alignment.End,
+        ) {
+            lp.tick
+            if (playing && lp.f.bpm > 0) {
+                BasicText(
+                    "${lp.f.bpm.toInt()} BPM",
+                    style = mono(9.sp, Color.Black, w = 800),
+                    modifier = Modifier.graphicsLayer { rotationZ = -3f; scaleX = 1f + lp.f.kick * 0.25f; scaleY = scaleX }.background(Color.White).padding(horizontal = 6.dp, vertical = 3.dp),
+                )
+            }
+            val la by com.oxzn.app.fx.Fx.loopA.collectAsState()
+            val lb by com.oxzn.app.fx.Fx.loopB.collectAsState()
+            if (la >= 0 && lb > la) BasicText("LOOP ${fmtDur(la / 1000)}→${fmtDur(lb / 1000)}", style = mono(8.sp, Color.Black, w = 800), modifier = Modifier.padding(top = 4.dp).background(Ox.Acid).padding(4.dp))
+            if (sleepAt > 0) BasicText("SLEEP ON", style = mono(8.sp, Color.White, w = 800), modifier = Modifier.padding(top = 4.dp).background(Color.Black).padding(4.dp))
+        }
+
         // the title, sprayed on
         Column(
             Modifier
@@ -306,6 +351,9 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 .navigationBarsPadding()
                 .padding(start = 14.dp, end = 14.dp, bottom = (118 + bottomInset).dp)
         ) {
+            if (now != null && vm.lyrics) {
+                LyricLayer(now, pos, vm.lyricsOnline, Modifier.padding(bottom = 12.dp))
+            }
             if (now != null) {
                 Tag(now!!.title, ink)
                 Spacer(Modifier.height(6.dp))
@@ -350,6 +398,12 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 Sticker(when (repeat) { 1 -> "REPEAT 1"; 2 -> "REPEAT ALL"; else -> "REPEAT —" }, Color.Black, Color.White, -2f) { Hub.cycleRepeat(ctx); Sfx.play("chip") }
                 Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.useAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
                 Sticker("CRATE ↑ ${tracks.size}", Ox.Bone, Color.Black, -4f) { vm.crateOpen = true; Sfx.play("whoosh", 0.6f) }
+                Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
+                Sticker(if (vm.lyrics) "LYRICS ■" else "LYRICS □", if (vm.lyrics) Color.White else Color.Black, if (vm.lyrics) Color.Black else Color.White, -3f) { vm.useLyrics(!vm.lyrics); Sfx.play(if (vm.lyrics) "on" else "off") }
+                Sticker("BRAKE", Color.Black, Ox.Flare, 2f) { com.oxzn.app.fx.Fx.brake.value++; Sfx.play("cancel") }
+                Sticker("ZEN", Color.Black, Color.White, -2f) { vm.zen = true; Sfx.play("whoosh", 0.4f) }
+                Sticker("STATS", Ox.Ice, Color.Black, 4f) { vm.statsOpen = true; Sfx.play("whoosh", 0.6f) }
+                if (now != null) Sticker("POSTER ↗", Color.White, Color.Black, -3f) { scope.launch { runCatching { sharePoster(ctx, now!!) } }; Sfx.play("ping") }
                 Sticker("+ GRAB", Ox.Acid, Color.Black, 3f) { vm.grabOpen = true; Sfx.play("whoosh", 0.6f) }
             }
         }
@@ -432,7 +486,7 @@ private fun Tag(title: String, ink: com.oxzn.app.viz.Ink) {
 }
 
 @Composable
-private fun Sticker(text: String, bg: Color, fg: Color, tilt: Float, onClick: () -> Unit) {
+internal fun Sticker(text: String, bg: Color, fg: Color, tilt: Float, onClick: () -> Unit) {
     BasicText(
         text,
         style = mono(11.sp, fg, w = 800),

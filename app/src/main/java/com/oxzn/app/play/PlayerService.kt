@@ -66,7 +66,7 @@ class PlayerService : MediaSessionService() {
         })
         val rf = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-                DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf<AudioProcessor>(tee)).build()
+                DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf<AudioProcessor>(com.oxzn.app.fx.Desk(), tee)).build()
         }
         player = ExoPlayer.Builder(this, rf)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
@@ -83,7 +83,34 @@ class PlayerService : MediaSessionService() {
                 setShowBadge(false); setSound(null, null); enableVibration(false)
             }
         )
+        com.oxzn.app.fx.Fx.load(this)
+        player.addListener(object : Player.Listener {
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                android.util.Log.i("oxzn", "playWhenReady=$playWhenReady reason=$reason")
+            }
+            override fun onPlaybackSuppressionReasonChanged(reason: Int) {
+                android.util.Log.i("oxzn", "suppression=$reason")
+            }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { Now.playing = isPlaying }
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                mediaItem?.mediaMetadata?.let { md ->
+                    val ex = md.extras
+                    Now.track = Track(
+                        uri = mediaItem.mediaId, name = "", title = md.title?.toString() ?: ex?.getString("title") ?: "", artist = md.artist?.toString() ?: "",
+                        durationMs = 0, size = 0, modified = 0, cover = ex?.getString("cover"),
+                        pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL,
+                    )
+                }
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) return
+                val md = mediaItem?.mediaMetadata ?: return
+                Stats.started(this@PlayerService, md.title?.toString() ?: "", md.artist?.toString() ?: "", md.extras?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL)
+            }
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                android.util.Log.e("oxzn", "player error", error)
+            }
+        })
         scope.launch { stripLoop() }
+        scope.launch { deskLoop() }
         scope.launch { artLoop() }
     }
 
@@ -130,10 +157,14 @@ class PlayerService : MediaSessionService() {
         var shown = false
         var lastLog = 0L
         var fails = 0
+        var nowWidgets: IntArray? = null
+        var widgetCheck = 0L
         while (scope.isActive) {
             try {
                 val has = player.mediaItemCount > 0 && player.playbackState != Player.STATE_IDLE
-                if (!prefs.liveStrip || !has) {
+                if (nowWidgets == null || System.currentTimeMillis() - widgetCheck > 10_000) { nowWidgets = OxWidget.ids(this@PlayerService); widgetCheck = System.currentTimeMillis() }
+                val wantStrip = prefs.liveStrip
+                if ((!wantStrip && nowWidgets!!.isEmpty()) || !has) {
                     if (shown) { cancelStrip(); shown = false }
                     delay(800); continue
                 }
@@ -148,9 +179,10 @@ class PlayerService : MediaSessionService() {
                     Pulse.analyze(frame, playing, calm)
                     Art.strip(bmp, frame, pal, t, Art.cover(cover), calm)
                 }
-                postStrip(bmp, title, artist, playing)
-                if (!shown) android.util.Log.i("oxzn", "live strip posted")
-                shown = true
+                if (wantStrip) postStrip(bmp, title, artist, playing) else if (shown) cancelStrip()
+                OxWidget.push(this@PlayerService, nowWidgets!!, bmp, title, artist, playing)
+                if (!shown && wantStrip) android.util.Log.i("oxzn", "live strip posted")
+                shown = wantStrip
                 val nowMs = System.currentTimeMillis()
                 if (nowMs - lastLog > 5000) {
                     lastLog = nowMs
@@ -164,6 +196,55 @@ class PlayerService : MediaSessionService() {
                 android.util.Log.e("oxzn", "live strip failed", e)
                 if (++fails > 5) { delay(10_000); fails = 0 } else delay(1000)
             }
+        }
+    }
+
+    /** Speed and pitch, the tape-stop brake, A-B loop and the sleep timer, all run here so they work with the screen off. */
+    private suspend fun deskLoop() {
+        val Fx = com.oxzn.app.fx.Fx
+        scope.launch {
+            kotlinx.coroutines.flow.combine(Fx.speed, Fx.pitch) { a, b -> a to b }.collect { (sp, pt) ->
+                runCatching { player.playbackParameters = androidx.media3.common.PlaybackParameters(sp, pt) }
+            }
+        }
+        scope.launch {
+            Fx.brake.collect { n ->
+                if (n == 0) return@collect
+                // wind down like a deck losing power, pause, then snap back to normal so the next play is clean
+                val sp = Fx.speed.value; val pt = Fx.pitch.value
+                for (i in 1..14) {
+                    val k = 1f - i / 14f
+                    val e = k * k
+                    runCatching { player.playbackParameters = androidx.media3.common.PlaybackParameters((sp * e).coerceAtLeast(0.1f), (pt * e).coerceAtLeast(0.1f)) }
+                    delay(45)
+                }
+                player.pause()
+                player.playbackParameters = androidx.media3.common.PlaybackParameters(sp, pt)
+            }
+        }
+        var lastTick = System.currentTimeMillis()
+        while (scope.isActive) {
+            try {
+                val nowMs = System.currentTimeMillis()
+                if (player.isPlaying) {
+                    val md = player.mediaMetadata
+                    Stats.tick(this@PlayerService, md.title?.toString() ?: "", md.artist?.toString() ?: "", (nowMs - lastTick).coerceAtMost(1000))
+                }
+                lastTick = nowMs
+                val a = Fx.loopA.value; val b = Fx.loopB.value
+                if (a >= 0 && b > a && player.isPlaying && player.currentPosition >= b) player.seekTo(a)
+                val at = Fx.sleepAt.value
+                if (at > 0) {
+                    val left = at - System.currentTimeMillis()
+                    // fade the last 30 seconds out
+                    Fx.master = (left / 30_000f).coerceIn(0f, 1f)
+                    if (left <= 0) {
+                        player.pause(); Fx.sleepAt.value = 0; Fx.sleepTotal.value = 0
+                        delay(400); Fx.master = 1f
+                    }
+                } else if (Fx.master != 1f) Fx.master = 1f
+            } catch (e: Throwable) { android.util.Log.w("oxzn", "desk loop", e) }
+            delay(if (Fx.loopB.value > 0) 40 else 250)
         }
     }
 
@@ -230,8 +311,10 @@ class PlayerService : MediaSessionService() {
             val md = item.mediaMetadata.buildUpon().setArtworkData(bytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER).build()
             runCatching { player.replaceMediaItem(idx, item.buildUpon().setMediaMetadata(md).build()) }
             delay(400)
-            // If swapping the item made playback stutter on this phone, stop doing it.
-            if (player.playbackState == Player.STATE_BUFFERING || player.currentPosition + 200 < before) {
+            val wasPlaying = player.playWhenReady
+            delay(1600)
+            // If swapping the item made playback stutter or stop on this phone, undo the harm and stop doing it.
+            if (player.playbackState == Player.STATE_BUFFERING || player.currentPosition + 200 < before || (wasPlaying && !player.isPlaying)) {
                 liveArtBroken = true
                 android.util.Log.w("oxzn", "live artwork disabled: replacing the item interrupted playback")
             } else {

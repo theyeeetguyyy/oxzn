@@ -65,6 +65,12 @@ class Prefs(ctx: Context) {
     var calm: Boolean
         get() = p.getBoolean("calm", false)
         set(v) = p.edit().putBoolean("calm", v).apply()
+    var lyrics: Boolean
+        get() = p.getBoolean("lyrics", true)
+        set(v) = p.edit().putBoolean("lyrics", v).apply()
+    var lyricsOnline: Boolean
+        get() = p.getBoolean("lyricsOnline", true)
+        set(v) = p.edit().putBoolean("lyricsOnline", v).apply()
     var theme: String
         get() = p.getString("theme", "ACID") ?: "ACID"
         set(v) = p.edit().putString("theme", v).apply()

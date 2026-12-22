@@ -132,6 +132,7 @@ object Crate {
                 while (c.moveToNext()) {
                     val docId = c.getString(0); val name = c.getString(1) ?: continue; val mime = c.getString(2)
                     if (mime == DocumentsContract.Document.MIME_TYPE_DIR) { stack.add(docId); continue }
+                    if (name.endsWith(".lrc", true)) { Lyrics.sidecars[name.substringBeforeLast('.').lowercase()] = DocumentsContract.buildDocumentUriUsingTree(tree, docId).toString(); continue }
                     if (!isAudio(name, mime)) continue
                     val u = DocumentsContract.buildDocumentUriUsingTree(tree, docId).toString()
                     out[u] = Found(u, name, c.getLong(3), c.getLong(4), null)
@@ -149,6 +150,7 @@ object Crate {
         )?.use { c ->
             while (c.moveToNext()) {
                 val name = c.getString(1) ?: continue
+                if (name.endsWith(".lrc", true)) { Lyrics.sidecars[name.substringBeforeLast('.').lowercase()] = android.content.ContentUris.withAppendedId(coll, c.getLong(0)).toString(); continue }
                 if (!isAudio(name, c.getString(2))) continue
                 val u = android.content.ContentUris.withAppendedId(coll, c.getLong(0)).toString()
                 out[u] = Found(u, name, c.getLong(3), c.getLong(4) * 1000, null)

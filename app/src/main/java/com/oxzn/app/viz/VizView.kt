@@ -50,6 +50,13 @@ object Gpu {
     fun selfTest(): List<String> = Base.values().filter { it.gpu }.mapNotNull { b -> if (shader(b) == null) b.name else null }
 
     fun isBroken(b: Base) = b in broken
+
+    /** A private copy of an engine for another thread (the live wallpaper), so uniforms never collide. */
+    fun fresh(b: Base): Any? {
+        if (!ok || !b.gpu || b in broken) return null
+        val src = Shaders.src(b) ?: return null
+        return runCatching { compile(src) }.getOrNull()
+    }
 }
 
 fun inkOf(p: Preset, track: Track?): Ink {
@@ -105,16 +112,19 @@ fun VizView(
     }
 }
 
+private val GpuDraw by lazy { GpuPainter(false) }
+
 @androidx.annotation.RequiresApi(33)
-private object GpuDraw {
+class GpuPainter(private val own: Boolean) {
     private var lastBmp: android.graphics.Bitmap? = null
     private var lastShader: BitmapShader? = null
+    private val mine = HashMap<Base, Any?>()
 
     fun draw(
         s: androidx.compose.ui.graphics.drawscope.DrawScope, preset: Preset, frame: Pulse.Frame, tt: Float,
         ink: Ink, calm: Boolean, cb: android.graphics.Bitmap,
     ): Boolean {
-        val sh = Gpu.shader(preset.base) as? RuntimeShader ?: return false
+        val sh = (if (own) mine.getOrPut(preset.base) { Gpu.fresh(preset.base) } else Gpu.shader(preset.base)) as? RuntimeShader ?: return false
         fun u(name: String, vararg v: Float) = runCatching {
             when (v.size) { 1 -> sh.setFloatUniform(name, v[0]); 2 -> sh.setFloatUniform(name, v[0], v[1]); 3 -> sh.setFloatUniform(name, v[0], v[1], v[2]); else -> sh.setFloatUniform(name, v[0], v[1], v[2], v[3]) }
         }
@@ -147,7 +157,7 @@ private object GpuDraw {
 /** Gentle motion so still previews and paused screens never look dead. */
 private fun fake(f: Pulse.Frame, t: Float) { repeat(40) { fakeIdle(f, t) } }
 
-private fun fakeIdle(f: Pulse.Frame, t: Float) {
+internal fun fakeIdle(f: Pulse.Frame, t: Float) {
     for (i in 0 until Pulse.BANDS) {
         val v = 0.25f + 0.2f * kotlin.math.sin(t * 0.8f + i * 0.35f) * kotlin.math.cos(t * 0.3f + i * 0.11f)
         f.bands[i] = f.bands[i] * 0.9f + v * (1f - i / 80f) * 0.1f
