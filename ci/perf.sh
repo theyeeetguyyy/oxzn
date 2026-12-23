@@ -129,6 +129,8 @@ for f in sorted(glob.glob('shots/perf-*.txt')):
             for i, x in enumerate(parts):
                 if re.match(r'^[\d.]+$', x) and i >= 8: cpu.append(float(x)); break
     except Exception: pass
+    if not tot:
+        print(f"{lab:12s} no data (that build could not run on this emulator)"); continue
     print(f"{lab:12s} frames={tot.group(1) if tot else '?':>5} janky={jank.group(2) if jank else '?':>5}% "
           f"p50={p['50'].group(1) if p['50'] else '?'}ms p90={p['90'].group(1) if p['90'] else '?'}ms p99={p['99'].group(1) if p['99'] else '?'}ms "
           f"ui-work med={st.median(ui) if ui else 0:.2f}ms p90={pct(ui, .9):.2f}ms (of which rebuild/animate {st.median(rt) if rt else 0:.2f}ms) "
