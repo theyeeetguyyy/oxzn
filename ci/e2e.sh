@@ -11,7 +11,7 @@ adb logcat -c
 adb install -r out/oxzn-x86_64.apk || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
+shot() { timeout 30 adb exec-out screencap -p > "shots/$1.png"; [ -s "shots/$1.png" ] || echo "no picture for $1"; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml shots/ui.xml >/dev/null 2>&1; }
 has() { dump; grep -q "$1" shots/ui.xml; }
 center() {

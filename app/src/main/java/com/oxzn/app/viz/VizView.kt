@@ -117,7 +117,7 @@ fun VizView(
         val cb = coverBmp ?: Covers.fallback(track, ink)
         // live on the wall: drawn at a lower resolution unless SHARP VISUALS is on; still previews stay sharp
         val drewGpu = Gpu.ok && preset.base.gpu && (
-            (!still && Viz.scale < 1f && lowNode != null && GpuDraw.drawLow(this, preset, frame, tt, ink, calm, cb, Viz.scale, lowNode as android.graphics.RenderNode)) ||
+            (!still && Viz.scale < 1f && !Viz.emulator && lowNode != null && GpuDraw.drawLow(this, preset, frame, tt, ink, calm, cb, Viz.scale, lowNode as android.graphics.RenderNode)) ||
                 GpuDraw.draw(this, preset, frame, tt, ink, calm, cb))
         if (!drewGpu) {
             CanvasViz.draw(this, preset, frame, tt, ink, state, calm, track?.title ?: "oxzn", measurer, display, coverImg)
@@ -237,6 +237,8 @@ object Covers {
 
 /** drawing quality for the live wall */
 object Viz {
+    /** GitHub's test emulator draws on a software GPU that dies on the half-size layer, so it draws full size */
+    val emulator = android.os.Build.HARDWARE.let { it == "ranchu" || it == "goldfish" }
     /** fraction of the screen's resolution GPU engines are drawn at (1 = sharp) */
     @Volatile var scale = 0.5f
 }
