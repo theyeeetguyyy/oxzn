@@ -49,6 +49,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -1622,8 +1623,9 @@ private fun GestureSheet(vm: OxVm) {
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.88f))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { vm.gesturesOpen = false }
     ) {
-        Column(Modifier.statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 18.dp)) {
-            BasicText("GESTURES", style = display(44.sp, Ox.Acid, w = 900))
+        // starts below oxzn's corner labels, sized to one line, and scrolls when the list is taller than the screen
+        Column(Modifier.statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, top = 64.dp, bottom = 18.dp)) {
+            FitText("GESTURES", display(44.sp, Ox.Acid, w = 900), fill = 1f, maxSp = 48f)
             BasicText("all of these work with one thumb, anywhere on the visual above the buttons. two fingers and pinches still work too. tap anywhere to close.", style = mono(9.sp, Ox.Dim))
             Spacer(Modifier.height(14.dp))
             rows.forEachIndexed { i, (g, what) ->

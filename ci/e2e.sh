@@ -186,7 +186,9 @@ sleep 2; shot 14-archive-shortcut
 
 # minimal mode and back
 adb shell am start -n $PKG/.MainActivity; sleep 3
-reveal "MINIMAL"; tap_text "MINIMAL"; sleep 3; shot 37-minimal
+tap_text "made by theyeetguy"; sleep 3
+tap_text "MINIMAL"; sleep 1
+tap_text "made by theyeetguy"; sleep 3; shot 37-minimal
 dump; r=$(center "SETTINGS"); ry=${r#* }; [ -n "$r" ] && adb shell input swipe $((SW*8/10)) $ry $((SW*2/10)) $ry 300; sleep 1
 tap_text "FULL OXZN"; sleep 3; shot 37b-full-again
 
