@@ -217,10 +217,11 @@ dump; rc=$(center "PLAIN"); ry=${rc#* }; [ -n "$rc" ] && adb shell input swipe $
 tap_text "SHUFFLE"; sleep 1
 adb shell input keyevent KEYCODE_BACK; sleep 1
 
+timeout 20 adb shell true || { echo "emulator is gone"; adb devices; }
 # speed: this build against the last one, same emulator
 . ci/perf.sh || true
 
-adb logcat -d > shots/logcat-full.txt
+timeout 90 adb logcat -d > shots/logcat-full.txt
 grep -E "FATAL EXCEPTION|E AndroidRuntime" -A 25 shots/logcat-full.txt > shots/crashes.txt || true
 grep -i -E "oxzn|youtubedl|AndroidRuntime|FATAL" shots/logcat-full.txt | tail -400 > shots/logcat.txt
 rm -f shots/ui.xml

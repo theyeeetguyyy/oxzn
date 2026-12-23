@@ -829,10 +829,12 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
             BasicText(
                 "NEW GESTURES · TAP TO SEE THEM ALL",
                 style = mono(9.sp, Color.Black, w = 800),
+                // under the NEXT strip on the left, clear of the tempo and song-part tags on the right
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
+                    .align(Alignment.TopStart)
                     .statusBarsPadding()
-                    .padding(top = 150.dp)
+                    .padding(top = 104.dp, start = 14.dp)
+                    .graphicsLayer { rotationZ = -2f }
                     .background(Color.White)
                     .clickable { vm.wallHintSeen = true; vm.gesturesOpen = true }
                     .padding(horizontal = 10.dp, vertical = 6.dp),

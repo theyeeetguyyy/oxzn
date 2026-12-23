@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,7 +62,9 @@ fun Grain(alpha: Float = 0.07f) {
         android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
     }
     val brush = remember { ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated)) }
-    val frame by produceState(0) { while (true) { delay(90); value++ } }
+    // the grain only crawls while music plays; when it's quiet the screen can sit still and draw nothing
+    val playing by com.oxzn.app.play.Hub.playing.collectAsState()
+    val frame by produceState(0, playing) { while (playing) { delay(90); value++ } }
     Canvas(Modifier.fillMaxSize()) {
         val r = Random(frame)
         val dx = r.nextInt(0, 160).toFloat()
