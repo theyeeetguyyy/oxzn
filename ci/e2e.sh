@@ -184,8 +184,8 @@ adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
 adb shell am start -a com.oxzn.app.ARCHIVE -n $PKG/.MainActivity
 sleep 2; shot 14-archive-shortcut
 
-# minimal mode and back
-adb shell am start -n $PKG/.MainActivity; sleep 3
+# minimal mode and back (the PLAYER action closes the archive left open by the shortcut test)
+adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity; sleep 3
 tap_text "made by theyeetguy"; sleep 3
 tap_text "MINIMAL"; sleep 1
 tap_text "made by theyeetguy"; sleep 3; shot 37-minimal
