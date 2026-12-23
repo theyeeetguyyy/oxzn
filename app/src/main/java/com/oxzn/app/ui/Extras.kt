@@ -79,20 +79,31 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-/** A UI-side listener on the music, redrawn every frame. */
+/** A UI-side listener on the music, redrawn every frame. Read [tick] only in draw code or graphicsLayer, never in composition. */
 class LivePulse {
     val f = Pulse.Frame()
     var tick by mutableIntStateOf(0)
+    internal var lastFrame = 0L
 }
 
+/**
+ * One listener for the whole screen: every part of the UI that follows the music shares it, so the
+ * spectrum is analysed once per frame on the main thread instead of once per widget.
+ */
+private val sharedLive = LivePulse()
+
 @Composable
-fun rememberLivePulse(): LivePulse {
-    val lp = remember { LivePulse() }
-    LaunchedEffect(Unit) {
-        while (true) {
-            withFrameNanos { }
-            Pulse.analyze(lp.f, Hub.playing.value, false)
-            lp.tick++
+fun rememberLivePulse(active: Boolean = true): LivePulse {
+    val lp = sharedLive
+    LaunchedEffect(active) {
+        while (active) {
+            withFrameNanos { t ->
+                if (t != lp.lastFrame) {
+                    lp.lastFrame = t
+                    Pulse.analyze(lp.f, Hub.playing.value, false)
+                    lp.tick++
+                }
+            }
         }
     }
     return lp
@@ -131,22 +142,24 @@ fun DeskScreen(vm: OxVm) {
             BasicText("everything here bends the sound live, on the phone, no internet.", style = serif(18.sp, Ox.Dim))
             Spacer(Modifier.height(14.dp))
 
-            // tempo + hit lamps
-            lp.tick
+            // tempo + hit lamps: everything that moves with the music is read while drawing, so the desk itself
+            // only rebuilds when you touch something
             val f = lp.f
+            val bpmNow by remember { androidx.compose.runtime.derivedStateOf { lp.tick; f.bpm.toInt() } }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(64.dp).drawBehind {
+                    lp.tick
                     val k = f.kick
                     drawCircle(Ox.Flare.copy(alpha = 0.25f + k * 0.75f), size.minDimension / 2 * (0.55f + k * 0.45f))
                     drawArc(Ox.Bone, -90f, f.phase * 360f, false, style = Stroke(4f))
                 })
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    BasicText(if (f.bpm > 0) "${f.bpm.toInt()}" else "—", style = display(46.sp, Ox.Bone))
+                    BasicText(if (bpmNow > 0) "$bpmNow" else "—", style = display(46.sp, Ox.Bone))
                     BasicText("BPM · HEARD LIVE", style = mono(9.sp, Ox.Dim, w = 700))
                 }
                 Spacer(Modifier.weight(1f))
-                Lamp("KICK", f.kick, Ox.Flare); Lamp("SNARE", f.snare, Ox.Ice); Lamp("HAT", f.hat, Ox.Acid)
+                Lamp("KICK", lp, { f.kick }, Ox.Flare); Lamp("SNARE", lp, { f.snare }, Ox.Ice); Lamp("HAT", lp, { f.hat }, Ox.Acid)
             }
             Spacer(Modifier.height(18.dp))
 
@@ -160,7 +173,7 @@ fun DeskScreen(vm: OxVm) {
             rev
             Row(Modifier.fillMaxWidth().height(230.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (i in 0 until 6) {
-                    Fader(i, Fx.eq[i], f.six[i], Modifier.weight(1f).fillMaxSize()) { db -> Fx.setBand(i, db); changed() }
+                    Fader(i, Fx.eq[i], lp, { f.six[i] }, Modifier.weight(1f).fillMaxSize()) { db -> Fx.setBand(i, db); changed() }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -298,15 +311,15 @@ fun DeskScreen(vm: OxVm) {
 }
 
 @Composable
-private fun Lamp(name: String, v: Float, c: Color) {
+private fun Lamp(name: String, lp: LivePulse, v: () -> Float, c: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(start = 8.dp)) {
-        Box(Modifier.size(22.dp).background(c.copy(alpha = 0.15f + v.coerceIn(0f, 1f) * 0.85f)).border(1.dp, c))
+        Box(Modifier.size(22.dp).drawBehind { lp.tick; drawRect(c.copy(alpha = 0.15f + v().coerceIn(0f, 1f) * 0.85f)) }.border(1.dp, c))
         BasicText(name, style = mono(7.sp, Ox.Dim, w = 800))
     }
 }
 
 @Composable
-private fun Fader(i: Int, db: Float, live: Float, modifier: Modifier, onChange: (Float) -> Unit) {
+private fun Fader(i: Int, db: Float, lp: LivePulse, live: () -> Float, modifier: Modifier, onChange: (Float) -> Unit) {
     var h by remember { mutableStateOf(1f) }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         BasicText((if (db > 0) "+" else "") + "%.0f".format(db), style = mono(9.sp, if (db != 0f) Ox.Acid else Ox.Dim, w = 800))
@@ -327,7 +340,8 @@ private fun Fader(i: Int, db: Float, live: Float, modifier: Modifier, onChange: 
                     val w = size.width; val hh = size.height
                     drawRect(Ox.Ink2)
                     // the band's live level glows behind the fader
-                    val lv = live.coerceIn(0f, 1f)
+                    lp.tick
+                    val lv = live().coerceIn(0f, 1f)
                     drawRect(Brush.verticalGradient(listOf(Ox.Flare.copy(alpha = 0.0f), Ox.Flare.copy(alpha = 0.75f))), Offset(0f, hh * (1 - lv)), Size(w, hh * lv))
                     // zero line and ticks
                     for (k in 0..8) drawLine(Ox.Faint, Offset(w * 0.2f, hh * k / 8f), Offset(w * 0.8f, hh * k / 8f), 1f)
@@ -379,7 +393,7 @@ private fun Bar(label: String, v: Float, lo: Float, hi: Float, fmt: (Float) -> S
 // ---------------------------------------------------------------- LYRICS
 
 @Composable
-fun LyricLayer(track: Track?, pos: Long, online: Boolean, modifier: Modifier = Modifier) {
+fun LyricLayer(track: Track?, pos: () -> Long, online: Boolean, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     var lines by remember(track?.uri) { mutableStateOf<List<Lyrics.Line>?>(null) }
     var state by remember(track?.uri) { mutableStateOf("") }
@@ -399,7 +413,8 @@ fun LyricLayer(track: Track?, pos: Long, online: Boolean, modifier: Modifier = M
             if (state.isNotEmpty()) BasicText(state, style = mono(9.sp, Color.White, w = 800), modifier = Modifier.background(Color.Black.copy(alpha = 0.6f)).padding(6.dp))
             return@Box
         }
-        val i = ls.indexOfLast { it.ms <= pos + 150 }
+        // only the line number is followed, so the lyrics rebuild when the line changes, not on every clock tick
+        val i by remember(ls) { androidx.compose.runtime.derivedStateOf { val p = pos(); ls.indexOfLast { it.ms <= p + 150 } } }
         val cur = ls.getOrNull(i)?.text.orEmpty()
         val next = ls.getOrNull(i + 1)?.text.orEmpty()
         Column {

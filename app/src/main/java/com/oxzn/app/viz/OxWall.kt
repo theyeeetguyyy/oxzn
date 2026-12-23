@@ -47,7 +47,7 @@ class OxWall : WallpaperService() {
             override fun run() {
                 if (!visible) return
                 drawOnce()
-                h.postDelayed(this, if (Now.playing) 22L else 50L)
+                h.postDelayed(this, if (Now.playing) 33L else 500L) // 30 fps with music, nearly still without
             }
         }
 

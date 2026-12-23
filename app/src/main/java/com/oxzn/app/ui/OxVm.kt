@@ -62,6 +62,19 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var calm by mutableStateOf(prefs.calm)
         private set
 
+    /** the song a visual was picked for by hand; nothing automatic replaces it until the next song */
+    var heldFor: String? = null
+
+    /** a visual you chose yourself: it stays for the rest of this song */
+    fun chooseViz(i: Int) { heldFor = com.oxzn.app.play.Hub.now.value?.uri; pickViz(i) }
+
+    /** AUTO, drops, section cuts: only when you haven't picked one by hand for this song */
+    fun autoPickViz() {
+        val u = com.oxzn.app.play.Hub.now.value?.uri
+        if (heldFor != null && heldFor == u) return
+        pickViz(randomViz())
+    }
+
     fun pickViz(i: Int) {
         val n = com.oxzn.app.viz.Presets.available(com.oxzn.app.viz.Gpu.ok).size
         vizIndex = ((i % n) + n) % n
@@ -78,6 +91,13 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var shake by mutableStateOf(prefs.shake); private set
     fun useShake(on: Boolean) { shake = on; prefs.shake = on }
     var statsOpen by mutableStateOf(false)
+    var minimal by mutableStateOf(prefs.minimal); private set
+    fun useMinimal(on: Boolean) { minimal = on; prefs.minimal = on }
+    var smooth by mutableStateOf(prefs.smooth); private set
+    fun useSmooth(on: Boolean) { smooth = on; prefs.smooth = on }
+    /** a full-screen panel is up over the player, so the wall underneath can rest */
+    val wallCovered: Boolean get() = settingsOpen || archiveOpen || crateOpen || pickerOpen || deskOpen || statsOpen ||
+        tunerOpen || digOpen || skyOpen || grabOpen
     var vizPerSong by mutableStateOf(prefs.vizPerSong); private set
     fun useVizPerSong(on: Boolean) { vizPerSong = on; prefs.vizPerSong = on }
     var react by mutableStateOf(prefs.react.also { com.oxzn.app.viz.React.set(it) }); private set

@@ -142,6 +142,7 @@ class PlayerService : MediaSessionService() {
         scope.launch { while (true) { Now.posMs = player.currentPosition.coerceAtLeast(0); Now.durMs = player.duration.coerceAtLeast(0); delay(1000) } }
     }
 
+    private val power by lazy { getSystemService(android.os.PowerManager::class.java) }
     private val recentUris = ArrayDeque<String>()
     private fun keepGoing(uri: String?) {
         val here = Sonic.of(uri) ?: return
@@ -169,7 +170,7 @@ class PlayerService : MediaSessionService() {
         val f = Pulse.Frame()
         var mine = false
         while (scope.isActive) {
-            val want = prefs.glyph && player.isPlaying && !Glyphs.uiActive
+            val want = prefs.glyph && !prefs.minimal && player.isPlaying && !Glyphs.uiActive
             if (want) {
                 if (!Glyphs.running()) { Glyphs.start(this@PlayerService); mine = true }
                 if (mine) {
@@ -240,21 +241,27 @@ class PlayerService : MediaSessionService() {
                 if (has && Deck.enabled(this@PlayerService)) {
                     if (shown) { cancelStrip(); shown = false }
                     val playing = player.isPlaying
-                    withContext(Dispatchers.Default) { Pulse.analyze(frame, playing, prefs.calm); Deck.listen(frame) }
                     val key = "$playing|${player.currentMediaItem?.mediaId}"
                     val nowMs = System.currentTimeMillis()
-                    if (key != deckKey || (playing && nowMs - deckAt > 3000)) {
+                    // with the screen off nobody sees the deck: no listening, no redraws, until it comes back on
+                    val seen = power.isInteractive
+                    if (seen && playing) withContext(Dispatchers.Default) { Pulse.analyze(frame, true, prefs.calm); Deck.listen(frame) }
+                    if (key != deckKey || (playing && seen && nowMs - deckAt > 3000)) {
                         deckKey = key; deckAt = nowMs
                         Deck.guard(this@PlayerService)
-                        getSystemService(NotificationManager::class.java).notify(Deck.ID, Deck.build(this@PlayerService, live))
+                        // read the player here, draw the card on a worker thread
+                        val sn = Deck.snap(live)
+                        val n = withContext(Dispatchers.Default) { Deck.buildFrom(this@PlayerService, sn) }
+                        getSystemService(NotificationManager::class.java).notify(Deck.ID, n)
                     }
-                    delay(350); continue
+                    delay(if (seen) 350 else 1000); continue
                 }
                 val wantStrip = prefs.liveStrip
                 if ((!wantStrip && nowWidgets!!.isEmpty()) || !has) {
                     if (shown) { cancelStrip(); shown = false }
                     delay(800); continue
                 }
+                if (!power.isInteractive) { delay(1500); continue } // screen off: the strip and widgets wait
                 val playing = player.isPlaying
                 val t = (System.nanoTime() - t0) / 1e9f
                 val calm = prefs.calm

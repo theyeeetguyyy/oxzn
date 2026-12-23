@@ -6,6 +6,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -80,8 +81,15 @@ object Sonic {
     fun of(uri: String?): SongMap? = uri?.let { maps.value[it] }
 
     /** read every song in the crate that hasn't been read yet, the one playing first */
+    /** one low-priority thread: reading songs never competes with the screen or the music */
+    private val worker by lazy {
+        java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND + android.os.Process.THREAD_PRIORITY_LESS_FAVORABLE); r.run() }, "oxzn-sonic")
+        }.asCoroutineDispatcher()
+    }
+
     suspend fun readAll(ctx: Context, tracks: List<Track>, first: String?) = lock.withLock {
-        withContext(Dispatchers.IO) {
+        withContext(worker) {
             val d = dir ?: File(ctx.filesDir, "sonic").also { it.mkdirs(); dir = it }
             val have = HashMap(maps.value)
             // whatever's cached comes back instantly
@@ -100,6 +108,8 @@ object Sonic {
                     maps.value = maps.value + (t.uri to m)
                 }
                 progress.value = (i + 1) to todo.size
+                // a breather between songs so a big crate doesn't keep the phone busy (and warm) in one long run
+                kotlinx.coroutines.delay(1500)
             }
         }
     }

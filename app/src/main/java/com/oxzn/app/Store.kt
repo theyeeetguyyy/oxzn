@@ -113,6 +113,14 @@ class Prefs(ctx: Context) {
     var deckFix31: Boolean
         get() = p.getBoolean("deckFix31", false)
         set(v) = p.edit().putBoolean("deckFix31", v).apply()
+    /** MINIMAL: a quiet player, no live visuals, plain deck, no lights; cheap on battery */
+    var minimal: Boolean
+        get() = p.getBoolean("minimal", false)
+        set(v) = p.edit().putBoolean("minimal", v).apply()
+    /** let the screen run above 60 Hz (smoother, warmer) */
+    var smooth: Boolean
+        get() = p.getBoolean("smooth120", false)
+        set(v) = p.edit().putBoolean("smooth120", v).apply()
     var vizPerSong: Boolean
         get() = p.getBoolean("vizPerSong", true)
         set(v) = p.edit().putBoolean("vizPerSong", v).apply()

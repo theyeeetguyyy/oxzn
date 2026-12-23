@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Frame-time and CPU check: plays a song on the player screen and the desk, and reads Android's own
+# frame stats. Run once for this build and once for the previous release (old/oxzn-x86_64.apk) on the
+# same emulator, so the two can be compared. Needs shot/dump/has/tap_text from e2e.sh.
+PKG=com.oxzn.app
+
+frames() { # $1 label
+  adb shell dumpsys gfxinfo $PKG framestats > "shots/perf-$1.txt" 2>&1
+  pid=$(adb shell pidof $PKG | tr -d '\r')
+  adb shell top -b -n 3 -d 2 -p "$pid" 2>/dev/null | grep -E "^\s*$pid" > "shots/perf-$1-cpu.txt" || true
+}
+
+run_one() { # $1 build label
+  adb shell am force-stop $PKG; sleep 1
+  adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity; sleep 5
+  tap_text "LATER"; sleep 1
+  tap_text "CRATE ↗"; sleep 3
+  tap_text "Flickermood"; sleep 8
+  dump; grep -o 'text="#[0-9]*[^"]*"' shots/ui.xml | head -2 > "shots/perf-$1-engine.txt"
+  adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 20; frames "$1-wall"; shot "40-perf-$1-wall"
+  tap_text "DESK"; sleep 3
+  adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 12; frames "$1-desk"; shot "41-perf-$1-desk"
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  tap_text "CRATE"; sleep 3
+  adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 12; frames "$1-crate"; shot "42-perf-$1-crate"
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+}
+
+run_one new
+if [ -f old/oxzn-x86_64.apk ]; then
+  adb install -r -d old/oxzn-x86_64.apk && run_one old
+  adb install -r -d out/oxzn-x86_64.apk || true
+fi
+
+python3 - <<'P' > shots/perf-summary.txt
+import glob, re, statistics as st
+def pct(a, p):
+    a = sorted(a); return a[min(len(a)-1, int(len(a)*p))] if a else 0
+for f in sorted(glob.glob('shots/perf-*.txt')):
+    if f.endswith('-cpu.txt') or f.endswith('-engine.txt') or 'summary' in f: continue
+    lab = f[len('shots/perf-'):-4]
+    txt = open(f, errors='ignore').read()
+    tot = re.search(r'Total frames rendered: (\d+)', txt); jank = re.search(r'Janky frames: (\d+) \(([\d.]+)%\)', txt)
+    p = {k: re.search(k + r'th percentile: (\d+)ms', txt) for k in ('50', '90', '99')}
+    ui, rt = [], []
+    lines = txt.splitlines(); hdr = None
+    for l in lines:
+        if l.startswith('Flags,'):
+            hdr = l.strip(',').split(','); continue
+        if hdr and re.match(r'^\d', l):
+            v = l.strip(',').split(',')
+            if len(v) < len(hdr): continue
+            d = dict(zip(hdr, v))
+            try:
+                if int(d['Flags']) != 0: continue
+                a, s, c = int(d['AnimationStart']), int(d['SyncStart']), int(d['FrameCompleted'])
+                if a and s and c: ui.append((s - a) / 1e6); rt.append((c - s) / 1e6)
+            except Exception: pass
+        elif hdr and l.strip() == '---PROFILEDATA---': pass
+    cpu = []
+    try:
+        for l in open(f[:-4] + '-cpu.txt'):
+            parts = l.split()
+            for i, x in enumerate(parts):
+                if re.match(r'^[\d.]+$', x) and i >= 8: cpu.append(float(x)); break
+    except Exception: pass
+    print(f"{lab:12s} frames={tot.group(1) if tot else '?':>5} janky={jank.group(2) if jank else '?':>5}% "
+          f"p50={p['50'].group(1) if p['50'] else '?'}ms p90={p['90'].group(1) if p['90'] else '?'}ms p99={p['99'].group(1) if p['99'] else '?'}ms "
+          f"main-thread med={st.median(ui) if ui else 0:.2f}ms p90={pct(ui, .9):.2f}ms render med={st.median(rt) if rt else 0:.2f}ms "
+          f"cpu={','.join(str(c) for c in cpu)}")
+P
+cat shots/perf-summary.txt

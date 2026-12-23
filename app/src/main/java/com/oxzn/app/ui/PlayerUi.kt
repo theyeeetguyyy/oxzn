@@ -72,6 +72,8 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -126,8 +128,13 @@ fun presetAt(i: Int): Preset = presetsHere[((i % presetsHere.size) + presetsHere
 /* ================================================================== THE WALL (now playing) */
 
 @OptIn(ExperimentalFoundationApi::class)
+private var wallBuilds = 0L
+
 @Composable
-fun Wall(vm: OxVm, bottomInset: Int) {
+fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
+    if (vm.minimal) { MinimalWall(vm, bottomInset); return }
+    // a full-screen panel has been up for a moment: the visuals underneath stop drawing until it goes
+    val rest by androidx.compose.runtime.produceState(false, covered) { if (covered) { delay(700); value = true } else value = false }
     val ctx = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -139,10 +146,15 @@ fun Wall(vm: OxVm, bottomInset: Int) {
     val changes by Hub.changes.collectAsState()
     val preset = presetAt(vm.vizIndex)
     val ink = remember(preset.id, now?.uri) { inkOf(preset, now) }
+    // how often the whole wall rebuilds; logged so the emulator test can check it stays low
+    SideEffect { wallBuilds++ }
+    LaunchedEffect(Unit) { var last = wallBuilds; while (true) { delay(5000); android.util.Log.i("oxzn", "perf wall rebuilds/5s=${wallBuilds - last}"); last = wallBuilds } }
 
-    var pos by remember { mutableLongStateOf(0L) }
+    // the clock: read through posNow() by the parts that need it, so the whole wall doesn't rebuild five times a second
+    val posState = remember { mutableLongStateOf(0L) }
+    val posNow = remember { { posState.longValue } }
     var dur by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) { while (true) { pos = Hub.position(); dur = Hub.duration(); delay(200) } }
+    LaunchedEffect(Unit) { while (true) { posState.longValue = Hub.position(); dur = Hub.duration(); delay(200) } }
 
     // the song read ahead of time (see Sonic): where it drops, where its sections change
     val sMaps by com.oxzn.app.play.Sonic.maps.collectAsState()
@@ -153,7 +165,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         if (!vm.autoViz || !playing) return@LaunchedEffect
         while (true) {
             delay(if (smap != null) 75_000L else 20_000L + Random.nextLong(15_000L))
-            vm.pickViz(vm.randomViz())
+            vm.autoPickViz()
         }
     }
 
@@ -173,19 +185,20 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 // a drop crossed since the last look
                 smap.drops.firstOrNull { it in (prev + 1)..p }?.let {
                     dropHit = 1f
-                    if (vm.autoViz || vm.vizPerSong) vm.pickViz(vm.randomViz())
+                    if (vm.autoViz || vm.vizPerSong) vm.autoPickViz()
                     if (!vm.calm) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
                 // a section change crossed: AUTO cuts on it
                 if (vm.autoViz && smap.sections.any { it in (prev + 1)..p } && smap.drops.none { kotlin.math.abs(it - p) < 4000 })
-                    vm.pickViz(vm.randomViz())
+                    vm.autoPickViz()
             }
             prev = p
             val nd = smap.nextDrop(p)
             val dt = if (nd != null) nd - p else Long.MAX_VALUE
             val target = if (dt in 0..6000) (1f - dt / 6000f).let { it * it } else 0f
-            brace += (target - brace) * 0.25f
-            dropHit = (dropHit - 0.05f).coerceAtLeast(0f)
+            val nb = brace + (target - brace) * 0.25f
+            if (kotlin.math.abs(nb - brace) > 0.002f || (target == 0f && brace != 0f && nb < 0.002f)) brace = if (target == 0f && nb < 0.002f) 0f else nb
+            if (dropHit > 0f) dropHit = (dropHit - 0.05f).coerceAtLeast(0f)
             // sparse in the quiet parts, fuller for a while after each drop
             val here = smap.at(p)
             val after = smap.drops.any { p - it in 0..8000 }
@@ -194,22 +207,28 @@ fun Wall(vm: OxVm, bottomInset: Int) {
     }
 
     // DROP: when the music slams back in after a quieter stretch, the wall cuts to a new engine on that hit
-    val dropPulse = rememberLivePulse()
-    var calmAvg by remember { mutableFloatStateOf(0.3f) }
+    val dropPulse = rememberLivePulse(active = !rest)
     var lastDrop by remember { mutableLongStateOf(0L) }
     var dropFlash by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(dropPulse.tick) {
+    // (this used to restart an effect on every frame, which rebuilt the whole player 60 times a second)
+    val smapNow by androidx.compose.runtime.rememberUpdatedState(smap)
+    LaunchedEffect(rest) {
+        if (rest) return@LaunchedEffect
         val f = dropPulse.f
-        if (f.silent) return@LaunchedEffect
-        calmAvg = calmAvg * 0.995f + f.level * 0.005f
-        val now = System.currentTimeMillis()
-        if (smap == null && vm.autoViz && f.kick > 0.85f && f.level > calmAvg * 1.9f && f.level > 0.35f && now - lastDrop > 12_000) {
-            lastDrop = now
-            vm.pickViz(vm.randomViz())
-            if (!vm.calm) dropFlash = 1f
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        var avg = 0.3f
+        while (true) {
+            withFrameNanos { }
+            if (dropFlash > 0f) dropFlash = (dropFlash - 0.04f).coerceAtLeast(0f)
+            if (f.silent) continue
+            avg = avg * 0.995f + f.level * 0.005f
+            val now = System.currentTimeMillis()
+            if (smapNow == null && vm.autoViz && f.kick > 0.85f && f.level > avg * 1.9f && f.level > 0.35f && now - lastDrop > 12_000) {
+                lastDrop = now
+                vm.autoPickViz()
+                if (!vm.calm) dropFlash = 1f
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
         }
-        dropFlash = (dropFlash - 0.04f).coerceAtLeast(0f)
     }
 
     // shake the phone: CHAOS
@@ -225,7 +244,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 val now = System.currentTimeMillis()
                 if (g > 2.7f && now - last > 1200) {
                     last = now
-                    vm.pickViz(vm.randomViz()); Sfx.play("drop", 0.8f)
+                    vm.chooseViz(vm.randomViz()); Sfx.play("drop", 0.8f)
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             }
@@ -278,7 +297,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
     var volHud by remember { mutableFloatStateOf(0f) }
     var volShow by remember { mutableLongStateOf(0L) }
     fun shuffleVisual() {
-        vm.pickViz(vm.randomViz()); Sfx.play("drop", 0.7f)
+        vm.chooseViz(vm.randomViz()); Sfx.play("drop", 0.7f)
     }
     fun shuffleSongs() {
         val q = Hub.queue.value; val qi = Hub.index.value
@@ -306,8 +325,8 @@ fun Wall(vm: OxVm, bottomInset: Int) {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         prev?.let { old ->
             VizView(
-                old, now, playing, vm.calm,
-                Modifier.fillMaxSize().graphicsLayer {
+                old, now, playing, vm.calm, paused = rest,
+                modifier = Modifier.fillMaxSize().graphicsLayer {
                     val k = tr.value
                     // the outgoing engine gets shoved and dimmed as it's cut away
                     scaleX = 1f + k * 0.05f; scaleY = scaleX
@@ -316,8 +335,8 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             )
         }
         VizView(
-            shown, now, playing, vm.calm,
-            Modifier
+            shown, now, playing, vm.calm, paused = rest,
+            modifier = Modifier
                 .fillMaxSize()
                 .then(
                     if (prev != null) Modifier.drawWithContent {
@@ -346,8 +365,12 @@ fun Wall(vm: OxVm, bottomInset: Int) {
         // readability veil at the bottom
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
         // the last seconds before a drop go dark at the edges, like holding your breath
-        if (brace > 0.02f) Box(Modifier.fillMaxSize().background(Brush.radialGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = brace * 0.75f))))
-        if (dropHit > 0.02f && !vm.calm) Box(Modifier.fillMaxSize().background(ink.vivid.copy(alpha = dropHit * 0.22f)))
+        Canvas(Modifier.fillMaxSize()) {
+            val b = brace
+            if (b > 0.02f) drawRect(Brush.radialGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = b * 0.75f), center = center, radius = size.maxDimension / 2f))
+            val h = dropHit
+            if (h > 0.02f && !vm.calm) drawRect(ink.vivid.copy(alpha = h * 0.22f))
+        }
         // the screen's edge glows with the bass and flares on the kick
         if (!vm.calm) Canvas(Modifier.fillMaxSize()) {
             dropPulse.tick
@@ -438,7 +461,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                                         if (d.x < 0) { Hub.next(ctx); pop(end, "NEXT →") } else { Hub.prev(ctx); pop(end, "← BACK") }
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     } else if (ay > ax * 1.3f) {
-                                        vm.pickViz(vm.vizIndex + if (d.y < 0) 1 else -1)
+                                        vm.chooseViz(vm.vizIndex + if (d.y < 0) 1 else -1)
                                         Sfx.play("chip")
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     }
@@ -617,45 +640,9 @@ fun Wall(vm: OxVm, bottomInset: Int) {
             }
         }
 
-        // live tempo under the engine sticker (shares the wall's listener rather than running another)
-        val lp = dropPulse
-        Column(
-            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 116.dp, end = 14.dp),
-            horizontalAlignment = Alignment.End,
-        ) {
-            lp.tick
-            if (playing && lp.f.bpm > 0) {
-                BasicText(
-                    "${lp.f.bpm.toInt()} BPM",
-                    style = mono(9.sp, Color.Black, w = 800),
-                    modifier = Modifier.graphicsLayer { rotationZ = -3f; scaleX = 1f + lp.f.kick * 0.25f; scaleY = scaleX }.background(Color.White).padding(horizontal = 6.dp, vertical = 3.dp),
-                )
-            }
-            // where you are in the song, read ahead of time: a countdown before each drop
-            if (smap != null && playing) {
-                val p = pos
-                val nd = smap.nextDrop(p)
-                val (label, hot) = when {
-                    nd != null && nd - p in 0..10_000 -> "DROP IN 0:%02d".format(((nd - p) / 1000) + 1) to true
-                    smap.drops.any { p - it in 0..8000 } -> "THE DROP" to true
-                    p < smap.durMs * 0.08f -> "INTRO" to false
-                    p > smap.durMs * 0.92f -> "OUTRO" to false
-                    smap.at(p) < 0.3f -> "BREAKDOWN" to false
-                    nd != null && nd - p < 30_000 -> "BUILDING" to false
-                    else -> "RIDING IT" to false
-                }
-                BasicText(
-                    label,
-                    style = mono(9.sp, if (hot) Color.Black else Color.White, w = 800),
-                    modifier = Modifier.padding(top = 4.dp).graphicsLayer { rotationZ = 2f }
-                        .background(if (hot) Ox.Acid else Color.Black.copy(alpha = 0.7f)).padding(horizontal = 6.dp, vertical = 3.dp),
-                )
-            }
-            val la by com.oxzn.app.fx.Fx.loopA.collectAsState()
-            val lb by com.oxzn.app.fx.Fx.loopB.collectAsState()
-            if (la >= 0 && lb > la) BasicText("LOOP ${fmtDur(la / 1000)}→${fmtDur(lb / 1000)}", style = mono(8.sp, Color.Black, w = 800), modifier = Modifier.padding(top = 4.dp).background(Ox.Acid).padding(4.dp))
-            if (sleepAt > 0) BasicText("SLEEP ON", style = mono(8.sp, Color.White, w = 800), modifier = Modifier.padding(top = 4.dp).background(Color.Black).padding(4.dp))
-        }
+        // live tempo and where you are in the song, under the engine sticker. Its own small piece of
+        // screen, so the beat only redraws these labels and never the wall around them
+        LiveTags(dropPulse, smap, playing, posNow, sleepAt, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 116.dp, end = 14.dp))
 
         // the title, sprayed on
         Column(
@@ -665,7 +652,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 .padding(start = 14.dp, end = 14.dp, bottom = (186 + bottomInset).dp)
         ) {
             if (now != null && vm.lyrics) {
-                LyricLayer(now, pos, vm.lyricsOnline, Modifier.padding(bottom = 12.dp))
+                LyricLayer(now, posNow, vm.lyricsOnline, Modifier.padding(bottom = 12.dp))
             }
             if (now != null) {
                 val (tTitle, tArtist) = com.oxzn.app.play.Track.split(now!!.title, now!!.artist)
@@ -720,7 +707,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 .onGloballyPositioned { controlsTop = it.positionInWindow().y }
         ) {
             val sonicMaps by com.oxzn.app.play.Sonic.maps.collectAsState()
-            DripBar(pos, dur, ink, sonicMaps[now?.uri], onSeek = { f -> Hub.seek(ctx, (f * dur).toLong()) })
+            DripBar(posNow, dur, ink, sonicMaps[now?.uri], active = !rest, onSeek = { f -> Hub.seek(ctx, (f * dur).toLong()) })
             Spacer(Modifier.height(8.dp))
             // tools row
             Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
@@ -741,9 +728,14 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                     }
                 }
                 if (smap != null) {
-                    val nd = smap.nextDrop(pos)
+                    // which jump sticker to show only changes a few times a song
+                    val jump by remember(smap) { androidx.compose.runtime.derivedStateOf {
+                        val p = posNow(); val nd = smap.nextDrop(p)
+                        when { nd != null -> nd; p < smap.hookMs - 5000 -> -1L; else -> -2L }
+                    } }
+                    val nd = jump.takeIf { it >= 0 }
                     if (nd != null) Sticker("→ DROP", Ox.Acid, Color.Black, -3f) { Hub.seek(ctx, (nd - 4000).coerceAtLeast(0)); Sfx.play("chip") }
-                    else if (pos < smap.hookMs - 5000) Sticker("→ BEST PART", Ox.Acid, Color.Black, -3f) { Hub.seek(ctx, smap.hookMs); Sfx.play("chip") }
+                    else if (jump == -1L) Sticker("→ BEST PART", Ox.Acid, Color.Black, -3f) { Hub.seek(ctx, smap.hookMs); Sfx.play("chip") }
                 }
                 Sticker("TUNER ◉", Color(0xFFFFB84D), Color.Black, 2f) { vm.tunerOpen = true }
                 if (now != null) Sticker("✚ MOMENT", Color.White, Color.Black, -2f) {
@@ -754,6 +746,7 @@ fun Wall(vm: OxVm, bottomInset: Int) {
                 Sticker(if (vm.lyrics) "LYRICS ■" else "LYRICS □", if (vm.lyrics) Color.White else Color.Black, if (vm.lyrics) Color.Black else Color.White, -3f) { vm.useLyrics(!vm.lyrics); Sfx.play(if (vm.lyrics) "on" else "off") }
                 Sticker("GESTURES ?", Color.White, Color.Black, 2f) { vm.gesturesOpen = true; Sfx.play("chip") }
                 Sticker("ZEN", Color.Black, Color.White, -2f) { vm.zen = true; Sfx.play("whoosh", 0.4f) }
+                Sticker("MINIMAL", Color.White, Color.Black, 3f) { vm.useMinimal(true); Sfx.play("off") }
                 Sticker("BRAKE", Color.Black, Ox.Flare, 2f) { com.oxzn.app.fx.Fx.brake.value++; Sfx.play("cancel") }
                 Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.useAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
                 if (now != null) Sticker("POSTER ↗", Color.White, Color.Black, -3f) { scope.launch { runCatching { sharePoster(ctx, now!!) } }; Sfx.play("ping") }
@@ -869,6 +862,49 @@ fun Wall(vm: OxVm, bottomInset: Int) {
 }
 
 /** Title rendered as a tag: offset shadow, black outline, coloured fill, drips. */
+/** BPM, song-part label, loop and sleep tags. Reads the beat only while drawing and the clock through derived state. */
+@Composable
+private fun LiveTags(lp: LivePulse, smap: com.oxzn.app.play.Sonic.SongMap?, playing: Boolean, posNow: () -> Long, sleepAt: Long, modifier: Modifier) {
+    val bpm by remember { androidx.compose.runtime.derivedStateOf { lp.tick; lp.f.bpm.toInt() } }
+    val part by remember(smap) { androidx.compose.runtime.derivedStateOf {
+        val m = smap ?: return@derivedStateOf null
+        val p = posNow()
+        val nd = m.nextDrop(p)
+        when {
+            nd != null && nd - p in 0..10_000 -> "DROP IN 0:%02d".format(((nd - p) / 1000) + 1) to true
+            m.drops.any { p - it in 0..8000 } -> "THE DROP" to true
+            p < m.durMs * 0.08f -> "INTRO" to false
+            p > m.durMs * 0.92f -> "OUTRO" to false
+            m.at(p) < 0.3f -> "BREAKDOWN" to false
+            nd != null && nd - p < 30_000 -> "BUILDING" to false
+            else -> "RIDING IT" to false
+        }
+    } }
+    Column(modifier, horizontalAlignment = Alignment.End) {
+        if (playing && bpm > 0) {
+            BasicText(
+                "$bpm BPM",
+                style = mono(9.sp, Color.Black, w = 800),
+                modifier = Modifier.graphicsLayer { lp.tick; rotationZ = -3f; scaleX = 1f + lp.f.kick * 0.25f; scaleY = scaleX }.background(Color.White).padding(horizontal = 6.dp, vertical = 3.dp),
+            )
+        }
+        val pt = part
+        if (pt != null && playing) {
+            val (label, hot) = pt
+            BasicText(
+                label,
+                style = mono(9.sp, if (hot) Color.Black else Color.White, w = 800),
+                modifier = Modifier.padding(top = 4.dp).graphicsLayer { rotationZ = 2f }
+                    .background(if (hot) Ox.Acid else Color.Black.copy(alpha = 0.7f)).padding(horizontal = 6.dp, vertical = 3.dp),
+            )
+        }
+        val la by com.oxzn.app.fx.Fx.loopA.collectAsState()
+        val lb by com.oxzn.app.fx.Fx.loopB.collectAsState()
+        if (la >= 0 && lb > la) BasicText("LOOP ${fmtDur(la / 1000)}→${fmtDur(lb / 1000)}", style = mono(8.sp, Color.Black, w = 800), modifier = Modifier.padding(top = 4.dp).background(Ox.Acid).padding(4.dp))
+        if (sleepAt > 0) BasicText("SLEEP ON", style = mono(8.sp, Color.White, w = 800), modifier = Modifier.padding(top = 4.dp).background(Color.Black).padding(4.dp))
+    }
+}
+
 @Composable
 private fun Tag(title: String, ink: com.oxzn.app.viz.Ink, weight: Int = 900) {
     androidx.compose.foundation.layout.BoxWithConstraints {
@@ -912,9 +948,9 @@ internal fun Sticker(text: String, bg: Color, fg: Color, tilt: Float, onClick: (
  * Drag or tap anywhere to seek; while you drag, the wave flattens so you can aim.
  */
 @Composable
-private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, map: com.oxzn.app.play.Sonic.SongMap?, onSeek: (Float) -> Unit) {
+private fun DripBar(pos: () -> Long, dur: Long, ink: com.oxzn.app.viz.Ink, map: com.oxzn.app.play.Sonic.SongMap?, active: Boolean = true, onSeek: (Float) -> Unit) {
     var drag by remember { mutableStateOf<Float?>(null) }
-    val lp = rememberLivePulse()
+    val lp = rememberLivePulse(active)
     val haptic = LocalHapticFeedback.current
     val measurer = rememberTextMeasurer()
     // a little tick under your thumb every 5% while scrubbing
@@ -926,9 +962,11 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, map: com.ox
     }
     val playing by Hub.playing.collectAsState()
     // smooth the 200ms position ticks into a continuously moving head
-    var anchorPos by remember { mutableLongStateOf(pos) }
-    var anchorAt by remember { mutableLongStateOf(System.nanoTime()) }
-    LaunchedEffect(pos) { anchorPos = pos; anchorAt = System.nanoTime() }
+    // plain holders: written by the clock, read while drawing, so the bar never rebuilds for them
+    val anchor = remember { longArrayOf(pos(), System.nanoTime()) }
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { pos() }.collect { anchor[0] = it; anchor[1] = System.nanoTime() }
+    }
     var flat by remember { mutableFloatStateOf(0f) }
     val ampHolder = remember { floatArrayOf(7f) }
     LaunchedEffect(drag != null) {
@@ -943,12 +981,16 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, map: com.ox
         }
     }
     Column(Modifier.padding(horizontal = 14.dp)) {
-        Row {
+        // the time left only changes once a second; derived, so it doesn't rebuild the bar every frame
+        val left by remember(dur) { androidx.compose.runtime.derivedStateOf {
             lp.tick
-            val livePos = if (playing && drag == null) anchorPos + (System.nanoTime() - anchorAt) / 1_000_000 else anchorPos
+            val livePos = if (playing && drag == null) anchor[0] + (System.nanoTime() - anchor[1]) / 1_000_000 else anchor[0]
             val shown = drag?.let { (it * dur).toLong() } ?: livePos.coerceAtMost(dur)
+            ((dur - shown) / 1000).coerceAtLeast(0)
+        } }
+        Row {
             Spacer(Modifier.weight(1f))
-            BasicText("-" + fmtDur(((dur - shown) / 1000).coerceAtLeast(0)) + " / " + fmtDur(dur / 1000), style = mono(10.sp, Color.White.copy(alpha = 0.75f), w = 700))
+            BasicText("-" + fmtDur(left) + " / " + fmtDur(dur / 1000), style = mono(10.sp, Color.White.copy(alpha = 0.75f), w = 700))
         }
         Canvas(
             Modifier
@@ -969,7 +1011,7 @@ private fun DripBar(pos: Long, dur: Long, ink: com.oxzn.app.viz.Ink, map: com.ox
         ) {
             lp.tick
             val f = lp.f
-            val livePos = if (playing && drag == null) anchorPos + (System.nanoTime() - anchorAt) / 1_000_000 else anchorPos
+            val livePos = if (playing && drag == null) anchor[0] + (System.nanoTime() - anchor[1]) / 1_000_000 else anchor[0]
             val frac = drag ?: if (dur > 0) (livePos / dur.toFloat()).coerceIn(0f, 1f) else 0f
             val t = System.nanoTime() / 1e9f
             val w = size.width
@@ -1344,7 +1386,7 @@ fun PickerScreen(vm: OxVm) {
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState())) {
-                Chip("✦ SURPRISE", Ox.Flare, filled = true) { vm.pickViz(vm.randomViz()); vm.pickerOpen = false; Sfx.play("drop", 0.6f) }
+                Chip("✦ SURPRISE", Ox.Flare, filled = true) { vm.chooseViz(vm.randomViz()); vm.pickerOpen = false; Sfx.play("drop", 0.6f) }
                 Spacer(Modifier.width(6.dp))
                 listOf("ALL", "GPU", "CANVAS", "EATS COVER", "TIME", "♥ LOVED ${vm.lovedViz.size}").forEachIndexed { i, s ->
                     Chip(s, Ox.Acid, filled = filter == i) { filter = i }
@@ -1394,7 +1436,7 @@ fun PickerScreen(vm: OxVm) {
                             .border(if (sel) 3.dp else 1.dp, if (sel) Ox.Acid else Ox.Faint)
                             .clipToBounds()
                             .combinedClickable(
-                                onClick = { vm.pickViz(idx); vm.pickerOpen = false; Sfx.play("drop", 0.6f) },
+                                onClick = { vm.chooseViz(idx); vm.pickerOpen = false; Sfx.play("drop", 0.6f) },
                                 onLongClick = { vm.toggleLoved(p.id); Sfx.play(if (p.id in vm.lovedViz) "done" else "off") },
                             )
                     ) {

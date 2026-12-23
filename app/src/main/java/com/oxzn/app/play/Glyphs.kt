@@ -127,6 +127,8 @@ object Glyphs {
         }
     }
 
+    // show() runs on a background thread and stop() on the main one; one at a time so a frame never lands on a closed session
+    @Synchronized
     fun stop() {
         live = false
         gm?.let { m ->
@@ -144,6 +146,7 @@ object Glyphs {
     }
 
     /** called ~15x a second */
+    @Synchronized
     fun show(f: Pulse.Frame, playing: Boolean) {
         if (!live) return
         if (mm != null) { showMatrix(f, playing); return }

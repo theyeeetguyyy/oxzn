@@ -78,6 +78,8 @@ fun VizView(
     modifier: Modifier = Modifier,
     still: Boolean = false,
     stillT: Float = 7f,
+    /** hidden behind something opaque: keep the last frame and stop drawing */
+    paused: Boolean = false,
 ) {
     var t by remember { mutableFloatStateOf(if (still) stillT else 0f) }
     val frame = remember { Pulse.Frame().also { fake(it, stillT) } }
@@ -88,7 +90,7 @@ fun VizView(
     val coverImg: ImageBitmap? = remember(coverBmp) { coverBmp?.asImageBitmap() }
     val ink = remember(preset.id, track?.uri) { inkOf(preset, track) }
 
-    if (!still) {
+    if (!still && !paused) {
         LaunchedEffect(playing, calm) {
             val t0 = withFrameNanos { it }
             val base = t

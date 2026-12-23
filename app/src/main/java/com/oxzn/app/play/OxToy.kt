@@ -27,7 +27,12 @@ class OxToy : Service() {
     private var ready = false
     private val main = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
-        override fun run() { draw(); main.postDelayed(this, 2000) }
+        override fun run() {
+            // screen off, the phone's own once-a-minute nudge is enough; screen on, every 2 s
+            val on = getSystemService(android.os.PowerManager::class.java)?.isInteractive ?: true
+            if (on) draw()
+            main.postDelayed(this, if (on) 2000 else 15_000)
+        }
     }
 
     private val handler = object : Handler(Looper.getMainLooper()) {

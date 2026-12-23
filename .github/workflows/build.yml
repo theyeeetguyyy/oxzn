@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: build
@@ -106,6 +107,19 @@ jobs:
         with:
           name: apks
           path: out
+
+      - name: Previous build, for the speed comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p old
+          for id in $(gh run list -R "$GITHUB_REPOSITORY" -w build.yml -L 15 --json databaseId,number -q ".[] | select(.number < ${{ github.run_number }}) | .databaseId"); do
+            if gh run download "$id" -R "$GITHUB_REPOSITORY" -n apks -D old-dl 2>/dev/null && [ -f old-dl/oxzn-x86_64.apk ]; then
+              cp old-dl/oxzn-x86_64.apk old/; echo "comparing with run $id"; break
+            fi
+            rm -rf old-dl
+          done
+          ls -la old || true
 
       - name: Enable KVM
         run: |

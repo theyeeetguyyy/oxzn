@@ -88,7 +88,11 @@ fun OxRoot(vm: OxVm) {
     }
 
     // Nothing Glyph lights follow the music while oxzn is on screen
-    if (vm.glyph && com.oxzn.app.play.Glyphs.isNothing()) {
+    // the screen runs at 60 Hz unless you ask for more: on a 120 Hz phone that halves the drawing, and the heat
+    val act = LocalContext.current as? android.app.Activity
+    LaunchedEffect(vm.smooth) { act?.let { capRefresh(it, vm.smooth) } }
+
+    if (vm.glyph && !vm.minimal && com.oxzn.app.play.Glyphs.isNothing()) {
         val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
         var resumed by remember { mutableStateOf(true) }
         DisposableEffect(owner) {
@@ -106,10 +110,14 @@ fun OxRoot(vm: OxVm) {
             if (!resumed) { com.oxzn.app.play.Glyphs.stop(); return@LaunchedEffect }
             com.oxzn.app.play.Glyphs.start(gctx)
             val f = com.oxzn.app.play.Pulse.Frame()
-            while (true) {
-                com.oxzn.app.play.Pulse.analyze(f, com.oxzn.app.play.Hub.playing.value, vm.calm)
-                com.oxzn.app.play.Glyphs.show(f, com.oxzn.app.play.Hub.playing.value)
-                delay(66)
+            // the lights are drawn and sent off the main thread, so they never cost the screen a frame
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                while (true) {
+                    val on = com.oxzn.app.play.Hub.playing.value
+                    com.oxzn.app.play.Pulse.analyze(f, on, vm.calm)
+                    com.oxzn.app.play.Glyphs.show(f, on)
+                    delay(66)
+                }
             }
         }
         DisposableEffect(Unit) { onDispose { com.oxzn.app.play.Glyphs.uiActive = false; com.oxzn.app.play.Glyphs.stop() } }
@@ -229,7 +237,7 @@ fun OxRoot(vm: OxVm) {
             .fillMaxSize()
             .background(Ox.Ink)
     ) {
-        Wall(vm, bottomInset = jobs.size.coerceAtMost(4) * 60)
+        Wall(vm, bottomInset = jobs.size.coerceAtMost(4) * 60, covered = vm.wallCovered || grabVisible)
 
         AnimatedVisibility(
             visible = grabVisible,
@@ -437,6 +445,22 @@ fun OxRoot(vm: OxVm) {
             TypeScreen(vm)
         }
 
-        Box(Modifier.fillMaxSize().graphicsLayer { }) { Grain() }
+        if (!vm.minimal) Box(Modifier.fillMaxSize().graphicsLayer { }) { Grain() }
+    }
+}
+
+/** pick the display mode closest to 60 Hz at the same resolution, or let the phone run free */
+internal fun capRefresh(act: android.app.Activity, free: Boolean) {
+    if (android.os.Build.VERSION.SDK_INT < 30) return
+    runCatching {
+        val d = act.display ?: return
+        val cur = d.mode
+        val lp = act.window.attributes
+        lp.preferredDisplayModeId = if (free) 0 else d.supportedModes
+            .filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight && it.refreshRate >= 59f }
+            .minByOrNull { kotlin.math.abs(it.refreshRate - 60f) }?.modeId ?: 0
+        lp.preferredRefreshRate = if (free) 0f else 60f
+        act.window.attributes = lp
+        android.util.Log.i("oxzn", "perf refresh cap: ${if (free) "free" else "60"} (mode ${lp.preferredDisplayModeId}, now ${cur.refreshRate})")
     }
 }

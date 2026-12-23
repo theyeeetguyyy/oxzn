@@ -246,6 +246,9 @@ fun SettingsScreen(vm: OxVm, onPickFolder: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
 
+            Toggle("MINIMAL", "a quiet player: the cover, the title, three controls. no live visuals, a plain notification, no glyph lights. easy on the battery", vm.minimal) { vm.useMinimal(it) }
+            Toggle("120 HZ", "let the screen run above 60 hz. smoother, but the phone works harder and gets warmer", vm.smooth) { vm.useSmooth(it) }
+
             Knob("SAVE TO + PLAY FROM", Saver.folderLabel(ctx, vm.folder).uppercase(), "tap to pick a folder (oxzn/ in main storage is the home)") { vm.askFolder = true }
             if (vm.folder != null) {
                 Knob("", "RESET TO DOWNLOAD/OXZN", null) { prefs.folderUri = null; vm.folder = null }

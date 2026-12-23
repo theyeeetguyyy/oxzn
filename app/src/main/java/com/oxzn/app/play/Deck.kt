@@ -117,27 +117,48 @@ object Deck {
     private var coverFull: Bitmap? = null
     private var coverFor: String? = null
 
-    fun build(ctx: Context, player: Player): Notification {
+    /** what the deck shows, read from the player on its own thread so the drawing can happen anywhere */
+    class Snap(val mediaId: String?, val title: String, val artist: String, val pal: List<Int>, val cover: String?,
+               val playing: Boolean, val pos: Long, val dur: Long)
+
+    fun snap(player: Player): Snap {
+        val md = player.currentMediaItem?.mediaMetadata ?: player.mediaMetadata
+        val ex = player.currentMediaItem?.mediaMetadata?.extras
+        return Snap(
+            player.currentMediaItem?.mediaId,
+            ex?.getString("title") ?: md.title?.toString() ?: "oxzn",
+            md.artist?.toString() ?: "",
+            ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL,
+            ex?.getString("cover"),
+            player.isPlaying,
+            player.currentPosition.coerceAtLeast(0),
+            player.duration.takeIf { it > 0 } ?: 0L,
+        )
+    }
+
+    fun build(ctx: Context, player: Player): Notification = buildFrom(ctx, snap(player))
+
+    /** draws the deck; safe off the main thread, one at a time since the bitmaps are reused */
+    @Synchronized
+    fun buildFrom(ctx: Context, sn: Snap): Notification {
         channel(ctx)
-        val style = Prefs(ctx).deckStyle
-        if (style != PLAIN) runCatching { return buildEdition(ctx, player) }
+        val pr = Prefs(ctx)
+        val style = if (pr.minimal) PLAIN else pr.deckStyle
+        if (style != PLAIN) runCatching { return buildEdition(ctx, sn) }
             .onFailure { android.util.Log.w("oxzn", "deck edition failed, using the plain deck", it) }
-        return buildPlain(ctx, player)
+        return buildPlain(ctx, sn)
     }
 
     const val PLAIN = 99
 
-    private fun buildEdition(ctx: Context, player: Player): Notification {
-        val md = player.currentMediaItem?.mediaMetadata ?: player.mediaMetadata
-        val ex = player.currentMediaItem?.mediaMetadata?.extras
-        val pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL
-        val title = (ex?.getString("title") ?: md.title?.toString() ?: "oxzn")
-        val (t, a) = Track.split(title, md.artist?.toString() ?: "")
-        val playing = player.isPlaying
-        val id = player.currentMediaItem?.mediaId
-        if (coverFor != id) { coverFull = Art.cover(ex?.getString("cover")); coverFor = id }
+    private fun buildEdition(ctx: Context, sn: Snap): Notification {
+        val pal = sn.pal
+        val (t, a) = Track.split(sn.title, sn.artist)
+        val playing = sn.playing
+        val id = sn.mediaId
+        if (coverFor != id) { coverFull = Art.cover(sn.cover); coverFor = id }
         val ed = editionFor(ctx, id)
-        val song = DeckArt.Song(t, a, coverFull, pal, player.currentPosition.coerceAtLeast(0), player.duration.takeIf { it > 0 } ?: 0L, playing, (id ?: t).hashCode())
+        val song = DeckArt.Song(t, a, coverFull, pal, sn.pos, sn.dur, playing, (id ?: t).hashCode())
         val big = bigBmp ?: Bitmap.createBitmap(DeckArt.W, DeckArt.H, Bitmap.Config.ARGB_8888).also { bigBmp = it }
         val small = smallBmp ?: Bitmap.createBitmap(DeckArt.SW, DeckArt.SH, Bitmap.Config.ARGB_8888).also { smallBmp = it }
         DeckArt.render(ctx, big, ed, song)
@@ -180,16 +201,13 @@ object Deck {
             .build()
     }
 
-    private fun buildPlain(ctx: Context, player: Player): Notification {
-        val md = player.currentMediaItem?.mediaMetadata ?: player.mediaMetadata
-        val ex = player.currentMediaItem?.mediaMetadata?.extras
-        val pal = ex?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL
-        val title = (ex?.getString("title") ?: md.title?.toString() ?: "oxzn")
-        val (t, a) = Track.split(title, md.artist?.toString() ?: "")
-        val playing = player.isPlaying
-        ensureArt(player.currentMediaItem?.mediaId, pal, Art.cover(ex?.getString("cover")))
-        val pos = player.currentPosition.coerceAtLeast(0)
-        val dur = player.duration.takeIf { it > 0 } ?: 0L
+    private fun buildPlain(ctx: Context, sn: Snap): Notification {
+        val pal = sn.pal
+        val (t, a) = Track.split(sn.title, sn.artist)
+        val playing = sn.playing
+        if (sn.mediaId != artFor || art == null) ensureArt(sn.mediaId, pal, Art.cover(sn.cover))
+        val pos = sn.pos
+        val dur = sn.dur
         val vivid = pal[0]
 
         fun fill(rv: RemoteViews, big: Boolean) {
