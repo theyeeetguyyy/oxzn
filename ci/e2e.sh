@@ -217,7 +217,7 @@ dump; rc=$(center "PLAIN"); ry=${rc#* }; [ -n "$rc" ] && adb shell input swipe $
 tap_text "SHUFFLE"; sleep 1
 adb shell input keyevent KEYCODE_BACK; sleep 1
 
-timeout 20 adb shell true || { echo "emulator is gone"; adb devices; }
+ALIVE=1; timeout 20 adb shell true || { echo "emulator is gone"; adb devices; ALIVE=0; }
 # speed: this build against the last one, same emulator
 . ci/perf.sh || true
 
@@ -226,4 +226,6 @@ grep -E "FATAL EXCEPTION|E AndroidRuntime" -A 25 shots/logcat-full.txt > shots/c
 grep -i -E "oxzn|youtubedl|AndroidRuntime|FATAL" shots/logcat-full.txt | tail -400 > shots/logcat.txt
 rm -f shots/ui.xml
 ls -la shots
+# a test where the emulator vanished proved nothing, so it must not read as a pass
+[ "$ALIVE" = 1 ] || { echo "::error::the emulator died during the test; rerun it"; exit 1; }
 exit 0
