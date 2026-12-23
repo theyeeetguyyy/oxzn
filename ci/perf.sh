@@ -31,8 +31,7 @@ run_one() { # $1 build label
   adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 20; frames "$1-wall"; shot "40-perf-$1-wall"
   dump; grep -o 'text="#[0-9]*[^"]*"' shots/ui.xml | head -2 > "shots/perf-$1-engine.txt"
   # the desk sits at the end of the sticker row
-  dump; c=$(center "QUEUE"); qy=${c#* }
-  [ -n "$c" ] && { adb shell input swipe $((SW*9/10)) $qy $((SW/10)) $qy 300; sleep 1; adb shell input swipe $((SW*9/10)) $qy $((SW/10)) $qy 300; sleep 1; }
+  reveal "DESK"
   tap_text "DESK"; sleep 3
   if has "THE DESK"; then
     adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 15; frames "$B-desk"; shot "41-perf-$B-desk"
@@ -55,12 +54,16 @@ bench() {
   tap_text "CRATE ↗"; sleep 3
   tap_text "Flickermood"; sleep 6
   tap_re '#[0-9]{3}'; sleep 3; tap_text "#001"; sleep 3
-  mkdir -p shots/engines
+  mkdir -p shots/engines; rep=0
   for k in $(seq 1 125); do
     adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 2.5
     dump; e=$(grep -o 'text="#[0-9]\{3\}"' shots/ui.xml | head -1 | grep -o '[0-9]\{3\}')
     [ -z "$e" ] && e="x$k"
-    [ -f "shots/engines/$e.txt" ] && break
+    if [ -f "shots/engines/$e.txt" ]; then
+      rep=$((rep+1)); [ $rep -ge 4 ] && break
+      adb shell input swipe $((SW/2)) $((SH*40/100)) $((SW/2)) $((SH*12/100)) 220; sleep 1.5; continue
+    fi
+    rep=0
     adb shell dumpsys gfxinfo $PKG framestats > "shots/engines/$e.txt" 2>&1
     adb shell input swipe $((SW/2)) $((SH*35/100)) $((SW/2)) $((SH*15/100)) 180; sleep 1.2
   done

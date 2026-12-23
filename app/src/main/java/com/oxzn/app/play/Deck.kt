@@ -107,8 +107,9 @@ object Deck {
         if (pick >= 0) return pick
         val k = mediaId ?: "?"
         return dealt.getOrPut(k) {
-            var e = kotlin.random.Random.nextInt(DeckArt.editions.size)
-            if (e == lastEd) e = (e + 1) % DeckArt.editions.size
+            // MAGAZINE lets the cover's own text show through and reads as clutter, so it's only dealt when picked
+            val deck = DeckArt.editions.indices.filter { DeckArt.editions[it].name != "MAGAZINE" && it != lastEd }
+            val e = deck.random()
             lastEd = e; e
         }
     }

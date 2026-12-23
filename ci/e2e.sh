@@ -20,6 +20,14 @@ print(f"{(int(m[1])+int(m[3]))//2} {(int(m[2])+int(m[4]))//2}" if m else "")
 P
 }
 tap_text() { dump; c=$(center "$1"); [ -n "$c" ] && adb shell input tap $c; echo "tap $1 -> $c"; }
+# the player's sticker row scrolls sideways: slide it until the sticker is on screen (and not under the edge)
+reveal() {
+  for k in 1 2 3 4 5 6; do
+    dump; c=$(center "$1"); if [ -n "$c" ] && [ "${c% *}" -lt $((SW-30)) ] && [ "${c% *}" -gt 30 ]; then return 0; fi
+    q=$(center "QUEUE"); [ -z "$q" ] && q=$(center "TUNER"); [ -z "$q" ] && return 1; qy=${q#* }
+    adb shell input swipe $((SW*8/10)) $qy $((SW*3/10)) $qy 350; sleep 1
+  done
+}
 
 adb shell am start -n $PKG/.MainActivity
 sleep 6; shot 01-idle-boot
@@ -94,12 +102,13 @@ tap_text "$c"; sleep 3; shot 25-picker
 adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*2/10)) 300; sleep 2; shot 26-picker-scrolled
 adb shell input keyevent KEYCODE_BACK; sleep 1
 # notification shade with the live strip
-tap_text "DESK"; sleep 3; shot 29-desk
+reveal "DESK"; tap_text "DESK"; sleep 3; shot 29-desk
 tap_text "NIGHTCORE"; sleep 1
 adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*2/10)) 300; sleep 1; shot 29b-desk-lower
 adb shell input keyevent KEYCODE_BACK; sleep 1
-tap_text "STATS"; sleep 3; shot 30-stats
+reveal "STATS"; tap_text "STATS"; sleep 3; shot 30-stats
 adb shell input keyevent KEYCODE_BACK; sleep 1
+q=$(center "TUNER"); qy=${q#* }; [ -n "$q" ] && adb shell input swipe $((SW*2/10)) $qy $((SW*9/10)) $qy 300; sleep 1
 tap_text "QUEUE"; sleep 3; shot 31-queue
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell dumpsys notification --noredact > shots/notifs-full.txt 2>&1 || true
@@ -110,7 +119,7 @@ adb shell cmd statusbar collapse; sleep 1
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell am start -n $PKG/.MainActivity; sleep 3
 # gestures: the guide, then a drawn circle (shuffle) in the open middle of the wall
-tap_text "GESTURES ?"; sleep 2
+reveal "GESTURES ?"; tap_text "GESTURES ?"; sleep 2
 if has "all of these work"; then shot 32-gestures; adb shell input keyevent KEYCODE_BACK; sleep 1; fi
 CX=$((SW/2)); CY=$((SH*2/5)); R=$((SW/5))
 adb shell "input motionevent DOWN $((CX+R)) $CY; \
@@ -174,6 +183,12 @@ adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
 # open archive from the launcher shortcut intent
 adb shell am start -a com.oxzn.app.ARCHIVE -n $PKG/.MainActivity
 sleep 2; shot 14-archive-shortcut
+
+# minimal mode and back
+adb shell am start -n $PKG/.MainActivity; sleep 3
+reveal "MINIMAL"; tap_text "MINIMAL"; sleep 3; shot 37-minimal
+dump; r=$(center "SETTINGS"); ry=${r#* }; [ -n "$r" ] && adb shell input swipe $((SW*8/10)) $ry $((SW*2/10)) $ry 300; sleep 1
+tap_text "FULL OXZN"; sleep 3; shot 37b-full-again
 
 # the eight deck designs, one after another, from the picker in settings
 adb shell am force-stop $PKG; sleep 1

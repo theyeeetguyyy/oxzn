@@ -26,6 +26,8 @@ float noise(float2 p) {
     return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 float fbm(float2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + float2(1.7, 9.2); a *= 0.5; } return v; }
+// three octaves: the warp layers are blurred by the next step anyway, so the fine octaves cost GPU time for nothing
+float fbm3(float2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 3; i++) { v += a * noise(p); p = p * 2.03 + float2(1.7, 9.2); a *= 0.5; } return v * 1.14; }
 float3 pal(float t) { t = fract(t); float3 c = mix(cA, cC, smoothstep(0.0, 0.5, t)); return mix(c, cB, smoothstep(0.5, 1.0, t)); }
 float2x2 rot(float a) { float c = cos(a); float s = sin(a); return float2x2(c, -s, s, c); }
 float2 uvc0(float2 fc) { return (fc - 0.5 * iRes) / min(iRes.x, iRes.y); }
@@ -71,9 +73,9 @@ float3 post(float3 col, float2 fc) {
 half4 main(float2 fc) {
     float2 uv = uvc(fc) * (1.4 + k2 * 1.5);
     float t = 0.15 * (iTime + mT);
-    float2 q = float2(fbm(uv + t), fbm(uv + float2(5.2, 1.3) - t));
+    float2 q = float2(fbm3(uv + t), fbm3(uv + float2(5.2, 1.3) - t));
     float w = 2.0 + k1 * 3.0;
-    float2 r = float2(fbm(uv + w * q + float2(1.7, 9.2) + 0.3 * t), fbm(uv + w * q + float2(8.3, 2.8) - 0.2 * t));
+    float2 r = float2(fbm3(uv + w * q + float2(1.7, 9.2) + 0.3 * t), fbm3(uv + w * q + float2(8.3, 2.8) - 0.2 * t));
     float f = fbm(uv + (2.5 + bass * 3.0) * r);
     float3 col = pal(f * 1.4 + k3 + 0.2 * t) * (0.55 + 0.9 * f);
     col += cA * kick() * 0.3;
@@ -111,11 +113,11 @@ half4 main(float2 fc) {
 half4 main(float2 fc) {
     float2 uv = uvc(fc) * 0.95;
     float s = 2.0 + k2 * 4.0;
-    float2 d = float2(fbm(uv * s + iTime * 0.2), fbm(uv * s - iTime * 0.17 + 3.1)) - 0.5;
+    float2 d = float2(fbm3(uv * s + iTime * 0.2), fbm3(uv * s - iTime * 0.17 + 3.1)) - 0.5;
     float rip = sin(length(uv) * 30.0 - iTime * 6.0) * bass * 0.03;
     float2 p = uv + d * (0.1 + k1 * 0.25) * (0.5 + mid) + normalize(uv + 0.0001) * rip;
     float3 col = coverAt(mir(p)).rgb;
-    float drip = fbm(float2(uv.x * 22.0, iTime * 0.5)) * 0.2 * (0.3 + high);
+    float drip = fbm3(float2(uv.x * 22.0, iTime * 0.5)) * 0.2 * (0.3 + high);
     col = mix(col, coverAt(mir(p + float2(0.0, -drip))).rgb, 0.55);
     col = mix(col, pal(d.x + iTime * 0.05), 0.12 * k3);
     return half4(post(col, fc), 1.0);
@@ -241,14 +243,14 @@ half4 main(float2 fc) {
     z = rot(iTime * 0.05) * z;
     float2 c = float2(-0.8 + 0.2 * sin(iTime * 0.13 + k1 * 6.0) + energy * 0.02, 0.156 + 0.1 * cos(iTime * 0.11 + k1 * 3.0) + energy * 0.015);
     float it = 0.0;
-    for (int i = 0; i < 64; i++) {
+    for (int i = 0; i < 48; i++) {
         z = float2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
         if (dot(z, z) > 16.0) break;
         it += 1.0;
     }
-    float n = (it - log2(log2(dot(z, z) + 1.0) + 1.0)) / 64.0;
+    float n = (it - log2(log2(dot(z, z) + 1.0) + 1.0)) / 48.0;
     float3 col = pal(n * 3.0 + iTime * 0.05 + k3) * smoothstep(0.0, 0.12, n);
-    col = mix(col, cB * 0.6, step(63.0, it));
+    col = mix(col, cB * 0.6, step(47.0, it));
     return half4(post(col, fc), 1.0);
 }""",
         Base.TRUCHET to """
