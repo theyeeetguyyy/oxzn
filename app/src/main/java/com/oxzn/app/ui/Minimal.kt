@@ -121,7 +121,9 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
                     if (t.uri in hearts) BasicText("  ★", style = mono(10.sp, Ox.Flare, w = 800))
                 }
                 Spacer(Modifier.height(4.dp))
-                BasicText(title.uppercase(), style = display(if (title.length < 16) 40.sp else 28.sp, Ox.Bone, w = 900), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // a short title is sized to fit on one line (never broken mid-word); a long one wraps at spaces
+                if (title.length <= 16) FitText(title.uppercase(), display(40.sp, Ox.Bone, w = 900), fill = 1f, maxSp = 40f)
+                else BasicText(title.uppercase(), style = display(26.sp, Ox.Bone, w = 900), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 BasicText(artist.ifBlank { "unknown artist" }, style = serif(22.sp, Ox.Dim), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             } else {
                 BasicText("NOTHING ON.", style = display(40.sp, Ox.Bone, w = 900))
@@ -155,13 +157,13 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
 
             // three controls, as type
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                BasicText("◀◀", style = display(30.sp, Ox.Bone, w = 900), modifier = Modifier.clickable { Hub.prev(ctx) }.padding(12.dp))
+                BasicText("◀◀", style = display(26.sp, Ox.Bone, w = 900), maxLines = 1, softWrap = false, modifier = Modifier.clickable { Hub.prev(ctx) }.padding(10.dp))
                 BasicText(
                     if (playing) "PAUSE" else "PLAY",
-                    style = display(30.sp, Color.Black, w = 900),
-                    modifier = Modifier.background(Ox.Acid).border(2.dp, Color.Black).clickable { Hub.toggle(ctx) }.padding(horizontal = 22.dp, vertical = 10.dp),
+                    style = display(26.sp, Color.Black, w = 900), maxLines = 1, softWrap = false,
+                    modifier = Modifier.background(Ox.Acid).border(2.dp, Color.Black).clickable { Hub.toggle(ctx) }.padding(horizontal = 18.dp, vertical = 10.dp),
                 )
-                BasicText("▶▶", style = display(30.sp, Ox.Bone, w = 900), modifier = Modifier.clickable { Hub.next(ctx) }.padding(12.dp))
+                BasicText("▶▶", style = display(26.sp, Ox.Bone, w = 900), maxLines = 1, softWrap = false, modifier = Modifier.clickable { Hub.next(ctx) }.padding(10.dp))
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.horizontalScroll(rememberScrollState())) {
