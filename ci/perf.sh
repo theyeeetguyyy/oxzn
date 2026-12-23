@@ -20,6 +20,7 @@ Q
 ); [ -n "$c" ] && adb shell input tap $c; echo "tap /$1/ -> $c"; }
 
 run_one() { # $1 build label
+  local B=$1
   adb shell am force-stop $PKG; sleep 1
   adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity; sleep 5
   tap_text "LATER"; sleep 1
@@ -30,16 +31,16 @@ run_one() { # $1 build label
   adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 20; frames "$1-wall"; shot "40-perf-$1-wall"
   dump; grep -o 'text="#[0-9]*[^"]*"' shots/ui.xml | head -2 > "shots/perf-$1-engine.txt"
   # the desk sits at the end of the sticker row
-  dump; c=$(center "QUEUE"); set -- $c
-  [ -n "$2" ] && { adb shell input swipe $((SW*9/10)) $2 $((SW/10)) $2 300; sleep 1; adb shell input swipe $((SW*9/10)) $2 $((SW/10)) $2 300; sleep 1; }
+  dump; c=$(center "QUEUE"); qy=${c#* }
+  [ -n "$c" ] && { adb shell input swipe $((SW*9/10)) $qy $((SW/10)) $qy 300; sleep 1; adb shell input swipe $((SW*9/10)) $qy $((SW/10)) $qy 300; sleep 1; }
   tap_text "DESK"; sleep 3
   if has "THE DESK"; then
-    adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 15; frames "$1-desk"; shot "41-perf-$1-desk"
+    adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 15; frames "$B-desk"; shot "41-perf-$B-desk"
     adb shell input keyevent KEYCODE_BACK; sleep 2
   fi
   tap_re 'CRATE ↑[^"]*'; sleep 3
   if has "SHUFFLE ALL"; then
-    adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 15; frames "$1-crate"; shot "42-perf-$1-crate"
+    adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 15; frames "$B-crate"; shot "42-perf-$B-crate"
     adb shell input keyevent KEYCODE_BACK; sleep 2
   fi
 }
@@ -71,8 +72,9 @@ for f in sorted(glob.glob('shots/perf-*.txt')):
             d = dict(zip(hdr, v))
             try:
                 if int(d['Flags']) != 0: continue
-                a, s, c = int(d['AnimationStart']), int(d['SyncStart']), int(d['FrameCompleted'])
-                if a and s and c: ui.append((s - a) / 1e6); rt.append((c - s) / 1e6)
+                a, ds, sq = int(d['AnimationStart']), int(d['DrawStart']), int(d['SyncQueued'])
+                p0 = int(d['PerformTraversalsStart'])
+                if a and sq: ui.append((sq - a) / 1e6); rt.append((p0 - a) / 1e6)
             except Exception: pass
         elif hdr and l.strip() == '---PROFILEDATA---': pass
     cpu = []
@@ -84,7 +86,7 @@ for f in sorted(glob.glob('shots/perf-*.txt')):
     except Exception: pass
     print(f"{lab:12s} frames={tot.group(1) if tot else '?':>5} janky={jank.group(2) if jank else '?':>5}% "
           f"p50={p['50'].group(1) if p['50'] else '?'}ms p90={p['90'].group(1) if p['90'] else '?'}ms p99={p['99'].group(1) if p['99'] else '?'}ms "
-          f"main-thread med={st.median(ui) if ui else 0:.2f}ms p90={pct(ui, .9):.2f}ms render med={st.median(rt) if rt else 0:.2f}ms "
+          f"ui-work med={st.median(ui) if ui else 0:.2f}ms p90={pct(ui, .9):.2f}ms (of which rebuild/animate {st.median(rt) if rt else 0:.2f}ms) "
           f"cpu={','.join(str(c) for c in cpu)}")
 P
 cat shots/perf-summary.txt
