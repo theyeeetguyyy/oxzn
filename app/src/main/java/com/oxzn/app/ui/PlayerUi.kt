@@ -127,9 +127,9 @@ fun presetAt(i: Int): Preset = presetsHere[((i % presetsHere.size) + presetsHere
 
 /* ================================================================== THE WALL (now playing) */
 
-@OptIn(ExperimentalFoundationApi::class)
 private var wallBuilds = 0L
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
     if (vm.minimal) { MinimalWall(vm, bottomInset); return }
