@@ -85,6 +85,7 @@ fun VizView(
 ) {
     var t by remember { mutableFloatStateOf(if (still) stillT else 0f) }
     val frame = remember { Pulse.Frame().also { fake(it, stillT) } }
+    if (!still) LaunchedEffect(preset.base) { android.util.Log.i("oxzn", "viz ${preset.base.name}") }
     val state = remember(preset.id) { VizState() }
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val display = remember { display(80.sp) }
