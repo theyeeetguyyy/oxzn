@@ -83,7 +83,9 @@ sleep 3; shot 21-crate
 tap_text "Flickermood"
 sleep 6; shot 22-playing
 # minimal mode: on from its sticker, a look, then back to the full player from its own chip
-reveal "MINIMAL"; tap_text "MINIMAL"; sleep 3; shot 22b-minimal
+tap_text "made by theyeetguy"; sleep 3
+tap_text "MINIMAL"; sleep 1
+tap_text "✕"; sleep 3; shot 22b-minimal
 dump; r=$(center "SETTINGS"); ry=${r#* }; [ -n "$r" ] && adb shell input swipe $((SW*8/10)) $ry $((SW*2/10)) $ry 300; sleep 1
 shot 22c-minimal-chips
 tap_text "FULL OXZN"; sleep 3; shot 22d-full-again
