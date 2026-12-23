@@ -5,6 +5,9 @@ set -x
 mkdir -p shots
 PKG=com.oxzn.app
 adb logcat -c
+# stream the log from the start, so the last lines survive if the emulator dies
+( adb logcat -v time > shots/live-logcat.txt 2>&1 & )
+( while sleep 5; do echo "$(date +%T) $(free -m | awk '/Mem:/{print "host used="$3"MB free="$7"MB"}') $(ps -eo rss,comm | awk '/qemu/{print "qemu rss="int($1/1024)"MB"}')"; done > shots/host-mem.txt 2>&1 & )
 adb install -r out/oxzn-x86_64.apk || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 

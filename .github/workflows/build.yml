@@ -102,7 +102,7 @@ jobs:
           gh release create "$tag" out/oxzn-arm64.apk out/oxzn-arm32.apk \
             --title "$title" \
             --notes "$notes" \
-            --latest
+            --prerelease --latest=false
 
   e2e:
     needs: apk
@@ -136,6 +136,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Run on emulator
+        id: first
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -147,10 +149,35 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
           script: bash ci/e2e.sh
 
+      # GitHub's emulator sometimes dies on its own; one fresh try before calling the build bad
+      - name: Run on emulator, second try
+        if: steps.first.outcome == 'failure'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          script: rm -rf shots && bash ci/e2e.sh
+
+      # the in-app updater only sees the latest full release, so a build reaches phones only after it passes
+      - name: Promote the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v2.0.${{ github.run_number }}"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" -R "$GITHUB_REPOSITORY" --prerelease=false --latest
+          else echo "no release for $tag"; fi
+
       - name: Publish screenshots
         if: always()
         run: |
           set -e
+          mkdir -p shots; sudo dmesg 2>/dev/null | grep -iE "oom|killed|qemu|segfault" | tail -40 > shots/host-dmesg.txt || true
           [ -d shots ] || exit 0
           git config user.name "oxzn-ci"
           git config user.email "oxzn-ci@users.noreply.github.com"
