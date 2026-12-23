@@ -382,10 +382,11 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
             }
         }
 
-        // gestures, all on the open wall (the controls at the bottom own their own touches):
-        // tap play/pause · double tap new visual (on the title: fave) · swipe ←→ track · swipe ↑↓ visual · hold = scrub ring
-        // draw a circle = shuffle the songs · two fingers ↑↓ volume · two fingers ←→ skip 10s · two-finger tap fave
-        // pinch in = queue · pinch out = zen
+        // gestures, all on the open wall, all doable with one thumb (the controls at the bottom own their own touches):
+        // tap play/pause · double tap new visual (on the title: fave; on the left/right edge: -/+10s)
+        // swipe ←→ track · swipe ↑↓ in the top half: visual · in the bottom half: ↑ queue, ↓ zen
+        // slide up/down along either edge: volume · hold = scrub ring · draw a circle = shuffle the songs
+        // (the old two-finger moves and pinches still work as extras)
         Box(
             Modifier
                 .fillMaxSize()
@@ -417,6 +418,7 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
                                 val t = System.currentTimeMillis()
                                 if (t - lastTap < 300) {
                                     pendingTap?.cancel(); pendingTap = null
+                                    val edge = 0.22f * size.width
                                     if (titleRect.contains(win)) {
                                         now?.let { tr ->
                                             val on = com.oxzn.app.play.Faves.toggle(ctx, tr.uri)
@@ -424,6 +426,12 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
                                             pop(down.position, if (on) "★ FAVE" else "☆")
                                             Sfx.play(if (on) "done" else "off")
                                         }
+                                    } else if (down.position.x < edge || down.position.x > size.width - edge) {
+                                        // the outer strips skip, like a video player: left back 10 s, right ahead 10 s
+                                        val fwd = down.position.x > size.width / 2
+                                        Hub.seek(ctx, Hub.position() + if (fwd) 10_000L else -10_000L)
+                                        pop(down.position, if (fwd) "+10s" else "−10s")
+                                        Sfx.play("chip")
                                     } else {
                                         shuffleVisual(); pop(down.position, "NEW VISUAL ✦")
                                     }
@@ -440,6 +448,31 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
                                     }
                                 }
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            result == 1 && run {
+                                // a thumb sliding up or down along either edge is the volume
+                                val e = 56.dp.toPx()
+                                val d0 = end - down.position
+                                (down.position.x < e || down.position.x > size.width - e) && kotlin.math.abs(d0.y) > kotlin.math.abs(d0.x)
+                            } -> {
+                                pendingTap?.cancel(); pendingTap = null
+                                val am = ctx.getSystemService(android.media.AudioManager::class.java)
+                                val vMax = am?.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC) ?: 15
+                                val v0 = am?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: 0
+                                val span = 300.dp.toPx()
+                                while (true) {
+                                    val ev = awaitPointerEvent()
+                                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: ev.changes.first()
+                                    if (!ch.pressed) break
+                                    val dy = ch.position.y - down.position.y
+                                    val nv = (v0 + (-dy / span) * vMax).roundToInt().coerceIn(0, vMax)
+                                    if (am != null && nv != am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)) {
+                                        am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, nv, 0)
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    volHud = nv / vMax.toFloat(); volShow = System.currentTimeMillis()
+                                    ch.consume()
+                                }
                             }
                             result == 1 || result == 2 -> {
                                 if (result == 1) while (true) {
@@ -459,6 +492,11 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
                                         // too short to mean anything: ignore
                                     } else if (ax > ay * 1.8f && ax > 90.dp.toPx()) {
                                         if (d.x < 0) { Hub.next(ctx); pop(end, "NEXT →") } else { Hub.prev(ctx); pop(end, "← BACK") }
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    } else if (ay > ax * 1.3f && down.position.y > size.height * 0.5f) {
+                                        // the bottom half, where the thumb lives: up opens the queue, down is zen
+                                        if (d.y < 0) { vm.queueOpen = true; pop(end, "QUEUE"); Sfx.play("whoosh", 0.6f) }
+                                        else { vm.zen = !vm.zen; pop(end, if (vm.zen) "ZEN" else "BACK"); Sfx.play(if (vm.zen) "on" else "off") }
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     } else if (ay > ax * 1.3f) {
                                         vm.chooseViz(vm.vizIndex + if (d.y < 0) 1 else -1)
@@ -1559,17 +1597,16 @@ internal suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.tw
 private fun GestureSheet(vm: OxVm) {
     val rows = buildList {
         add("TAP" to "play / pause")
-        add("DOUBLE TAP" to "a new visual")
+        add("DOUBLE TAP THE MIDDLE" to "a new visual")
         add("DOUBLE TAP THE TITLE" to "fave the song")
         add("SWIPE ← →" to "next / previous song")
-        add("SWIPE ↑ ↓" to "next / previous visual")
+        add("SWIPE ↑ ↓ UP TOP" to "next / previous visual")
+        add("SWIPE ↑ DOWN LOW" to "open the queue")
+        add("SWIPE ↓ DOWN LOW" to "zen: only the visuals (again to come back)")
+        add("SLIDE ALONG AN EDGE ↑ ↓" to "volume, left or right edge")
+        add("DOUBLE TAP AN EDGE" to "left: back 10 s · right: ahead 10 s")
         add("DRAW A CIRCLE" to "shuffle the songs")
         add("HOLD" to "scrub ring: turn your finger round to seek")
-        add("TWO FINGERS ↑ ↓" to "volume")
-        add("TWO FINGERS ← →" to "skip 10 seconds (further = more)")
-        add("TWO-FINGER TAP" to "fave the song")
-        add("PINCH IN" to "open the queue")
-        add("PINCH OUT" to "zen: only the visuals")
         if (vm.shake) add("SHAKE" to "a new visual")
         add("DRAG THE TIME BAR" to "seek, with a tick every 5%")
     }
@@ -1579,7 +1616,7 @@ private fun GestureSheet(vm: OxVm) {
     ) {
         Column(Modifier.statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 18.dp)) {
             BasicText("GESTURES", style = display(44.sp, Ox.Acid, w = 900))
-            BasicText("all of these work anywhere on the visual, above the buttons. tap anywhere to close.", style = mono(9.sp, Ox.Dim))
+            BasicText("all of these work with one thumb, anywhere on the visual above the buttons. two fingers and pinches still work too. tap anywhere to close.", style = mono(9.sp, Ox.Dim))
             Spacer(Modifier.height(14.dp))
             rows.forEachIndexed { i, (g, what) ->
                 // dealt onto the table one by one, each landing a little crooked

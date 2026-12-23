@@ -10,20 +10,38 @@ frames() { # $1 label
   adb shell top -b -n 3 -d 2 -p "$pid" 2>/dev/null | grep -E "^\s*$pid" > "shots/perf-$1-cpu.txt" || true
 }
 
+tap_re() { # tap the first element whose text matches a regex
+  dump; c=$(python3 - "$1" <<'Q'
+import re, sys
+x = open('shots/ui.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'text="(%s)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % sys.argv[1], x)
+print(f"{(int(m[2])+int(m[4]))//2} {(int(m[3])+int(m[5]))//2}" if m else "")
+Q
+); [ -n "$c" ] && adb shell input tap $c; echo "tap /$1/ -> $c"; }
+
 run_one() { # $1 build label
   adb shell am force-stop $PKG; sleep 1
   adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity; sleep 5
   tap_text "LATER"; sleep 1
   tap_text "CRATE ↗"; sleep 3
   tap_text "Flickermood"; sleep 8
-  dump; grep -o 'text="#[0-9]*[^"]*"' shots/ui.xml | head -2 > "shots/perf-$1-engine.txt"
+  # the same visual for both builds: open the visuals page and pick the second engine
+  tap_re '#[0-9]{3}'; sleep 3; tap_text "#002"; sleep 3
   adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 20; frames "$1-wall"; shot "40-perf-$1-wall"
+  dump; grep -o 'text="#[0-9]*[^"]*"' shots/ui.xml | head -2 > "shots/perf-$1-engine.txt"
+  # the desk sits at the end of the sticker row
+  dump; c=$(center "QUEUE"); set -- $c
+  [ -n "$2" ] && { adb shell input swipe $((SW*9/10)) $2 $((SW/10)) $2 300; sleep 1; adb shell input swipe $((SW*9/10)) $2 $((SW/10)) $2 300; sleep 1; }
   tap_text "DESK"; sleep 3
-  adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 12; frames "$1-desk"; shot "41-perf-$1-desk"
-  adb shell input keyevent KEYCODE_BACK; sleep 1
-  tap_text "CRATE"; sleep 3
-  adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 12; frames "$1-crate"; shot "42-perf-$1-crate"
-  adb shell input keyevent KEYCODE_BACK; sleep 1
+  if has "THE DESK"; then
+    adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 15; frames "$1-desk"; shot "41-perf-$1-desk"
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+  fi
+  tap_re 'CRATE ↑[^"]*'; sleep 3
+  if has "SHUFFLE ALL"; then
+    adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 15; frames "$1-crate"; shot "42-perf-$1-crate"
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+  fi
 }
 
 run_one new
