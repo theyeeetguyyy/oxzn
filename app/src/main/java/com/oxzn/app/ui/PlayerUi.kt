@@ -740,7 +740,7 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
                 }
             } else {
                 FitText("TAP TO PLAY.", display(70.sp, Color.White), fill = 0.95f)
-                BasicText("${tracks.size} songs in your crate.", style = serif(26.sp, Color.White))
+                BasicText("${tracks.size} ${if (tracks.size == 1) "song" else "songs"} in your crate.", style = serif(26.sp, Color.White))
             }
         }
 

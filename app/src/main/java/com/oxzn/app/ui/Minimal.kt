@@ -125,7 +125,7 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
                 BasicText(artist.ifBlank { "unknown artist" }, style = serif(22.sp, Ox.Dim), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             } else {
                 BasicText("NOTHING ON.", style = display(40.sp, Ox.Bone, w = 900))
-                BasicText("${tracks.size} songs in your crate.", style = serif(22.sp, Ox.Dim))
+                BasicText("${tracks.size} ${if (tracks.size == 1) "song" else "songs"} in your crate.", style = serif(22.sp, Ox.Dim))
             }
             // the room left over goes between the words and the controls, not under the cover
             Spacer(Modifier.weight(1f))

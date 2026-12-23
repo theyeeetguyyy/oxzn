@@ -444,7 +444,7 @@ private fun UpdateRow() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            BasicText("UPDATES · v2.0.${com.oxzn.app.play.AppUpdate.current(ctx)}", style = display(18.sp, Ox.Ink, w = 800, track = (-0.03).em))
+            BasicText("UPDATES · v2.0.${com.oxzn.app.play.AppUpdate.current(ctx)}", style = display(18.sp, Ox.Ink, w = 800, track = (-0.03).em), maxLines = 1, modifier = Modifier.padding(end = 8.dp))
             BasicText(line, style = mono(9.sp, Ox.Ink.copy(alpha = 0.6f)))
         }
         if (btn.isNotEmpty()) BasicText(

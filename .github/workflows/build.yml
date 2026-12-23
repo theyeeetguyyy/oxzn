@@ -91,9 +91,15 @@ jobs:
         run: |
           tag="v2.0.${{ github.run_number }}"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          title="oxzn $tag"
+          notes="Install oxzn-arm64.apk on any phone from the last ~7 years. oxzn-arm32.apk is only for very old phones."
+          if git log -1 --format=%B | grep -q '\[stable\]'; then
+            title="oxzn $tag · STABLE"
+            notes="The stable build. $notes"
+          fi
           gh release create "$tag" out/oxzn-arm64.apk out/oxzn-arm32.apk \
-            --title "oxzn $tag" \
-            --notes "Install oxzn-arm64.apk on any phone from the last ~7 years. oxzn-arm32.apk is only for very old phones." \
+            --title "$title" \
+            --notes "$notes" \
             --latest
 
   e2e:

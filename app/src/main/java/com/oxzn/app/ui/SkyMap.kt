@@ -88,7 +88,7 @@ fun SkyMapScreen(vm: OxVm) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
-                    BasicText("SKY MAP", style = display(44.sp, Color(0xFFDDE6FF), w = 900))
+                    FitText("SKY MAP", display(44.sp, Color(0xFFDDE6FF), w = 900), fill = 0.95f, maxSp = 44f)
                     BasicText("your crate as stars, placed by how they sound. touch one to hear it, drag to wander.", style = mono(9.sp, Ox.Dim))
                 }
                 BasicText("✕", style = display(26.sp, Ox.Bone), modifier = Modifier.clickable { vm.skyOpen = false }.padding(6.dp))

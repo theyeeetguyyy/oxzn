@@ -100,7 +100,8 @@ P
 echo "current engine $c"
 tap_text "$c"; sleep 3; shot 25-picker
 adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*2/10)) 300; sleep 2; shot 26-picker-scrolled
-adb shell input keyevent KEYCODE_BACK; sleep 1
+# close the picker only if it's still up (a pick closes it, and BACK would then leave the app)
+has "SURPRISE" && adb shell input keyevent KEYCODE_BACK; sleep 1
 # notification shade with the live strip
 reveal "DESK"; tap_text "DESK"; sleep 3; shot 29-desk
 tap_text "NIGHTCORE"; sleep 1
@@ -188,9 +189,11 @@ sleep 2; shot 14-archive-shortcut
 adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity; sleep 3
 tap_text "made by theyeetguy"; sleep 3
 tap_text "MINIMAL"; sleep 1
-tap_text "made by theyeetguy"; sleep 3; shot 37-minimal
+tap_text "✕"; sleep 3; shot 37-minimal
+# back to the full player from the minimal screen's own chip, or from settings if that chip is out of reach
 dump; r=$(center "SETTINGS"); ry=${r#* }; [ -n "$r" ] && adb shell input swipe $((SW*8/10)) $ry $((SW*2/10)) $ry 300; sleep 1
 tap_text "FULL OXZN"; sleep 3; shot 37b-full-again
+if has "FULL OXZN"; then tap_text "made by theyeetguy"; sleep 2; tap_text "MINIMAL"; sleep 1; tap_text "✕"; sleep 2; fi
 
 # the eight deck designs, one after another, from the picker in settings
 adb shell am force-stop $PKG; sleep 1

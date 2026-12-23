@@ -52,6 +52,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -242,7 +243,8 @@ private fun Modifier.pointerInputTrail(onMove: (Offset) -> Unit) =
 fun Chip(text: String, color: Color, filled: Boolean = false, onClick: () -> Unit) {
     BasicText(
         text,
-        style = mono(10.sp, if (filled) Ox.Ink else color, w = 700),
+        // filled chips pick the text colour that reads on their fill (a black chip gets light text)
+        style = mono(10.sp, if (filled) (if (color.luminance() < 0.35f) Ox.Bone else Ox.Ink) else color, w = 700),
         modifier = Modifier
             .background(if (filled) color else Color.Transparent)
             .border(1.dp, color)
