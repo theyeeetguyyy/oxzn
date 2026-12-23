@@ -86,9 +86,9 @@ sleep 6; shot 22-playing
 tap_text "made by theyeetguy"; sleep 3
 tap_text "MINIMAL"; sleep 1
 tap_text "✕"; sleep 3; shot 22b-minimal
-dump; r=$(center "SETTINGS"); ry=${r#* }; [ -n "$r" ] && adb shell input swipe $((SW*8/10)) $ry $((SW*2/10)) $ry 300; sleep 1
-shot 22c-minimal-chips
 tap_text "FULL OXZN"; sleep 3; shot 22d-full-again
+# if it's still minimal, turn it off from settings so the rest of the test sees the full player
+if has "FULL OXZN"; then tap_text "made by theyeetguy"; sleep 2; tap_text "MINIMAL"; sleep 1; tap_text "✕"; sleep 2; fi
 q=$(center "TUNER"); qy=${q#* }; [ -n "$q" ] && adb shell input swipe $((SW*2/10)) $qy $((SW*9/10)) $qy 300; sleep 1
 for k in $(seq 1 12); do
   adb shell input swipe $((SW/2)) $((SH*5/10)) $((SW/2)) $((SH*2/10)) 220

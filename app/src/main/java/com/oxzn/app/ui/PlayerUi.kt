@@ -771,7 +771,9 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
                 if (now != null) {
                     val fv = now!!.uri in hearts
                     Sticker(if (fv) "★" else "☆", if (fv) Ox.Flare else Color.Black, if (fv) Color.Black else Color.White, 4f) {
-                        val on = com.oxzn.app.play.Faves.toggle(ctx, now!!.uri); if (on) heartBurst(); Sfx.play(if (on) "done" else "off")
+                        // the song can end between drawing this and the tap, so read it again here
+                        val u = now?.uri ?: return@Sticker
+                        val on = com.oxzn.app.play.Faves.toggle(ctx, u); if (on) heartBurst(); Sfx.play(if (on) "done" else "off")
                     }
                 }
                 if (smap != null) {
@@ -786,7 +788,8 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
                 }
                 Sticker("TUNER ◉", Color(0xFFFFB84D), Color.Black, 2f) { vm.tunerOpen = true }
                 if (now != null) Sticker("✚ MOMENT", Color.White, Color.Black, -2f) {
-                    com.oxzn.app.play.Reel.mark(ctx, now!!.uri, Hub.position()); pop(Offset(200f, 900f), "MOMENT SAVED"); Sfx.play("done")
+                    val u = now?.uri ?: return@Sticker
+                    com.oxzn.app.play.Reel.mark(ctx, u, Hub.position()); pop(Offset(200f, 900f), "MOMENT SAVED"); Sfx.play("done")
                 }
                 Sticker("DESK", Ox.Flare, Color.Black, 3f) { vm.deskOpen = true; Sfx.play("whoosh", 0.6f) }
                 Sticker("STATS", Ox.Ice, Color.Black, 4f) { vm.statsOpen = true; Sfx.play("whoosh", 0.6f) }
@@ -796,7 +799,7 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
                 Sticker("MINIMAL", Color.White, Color.Black, 3f) { vm.useMinimal(true); Sfx.play("off") }
                 Sticker("BRAKE", Color.Black, Ox.Flare, 2f) { com.oxzn.app.fx.Fx.brake.value++; Sfx.play("cancel") }
                 Sticker(if (vm.autoViz) "AUTO ■" else "AUTO □", if (vm.autoViz) Ox.Ice else Color.Black, if (vm.autoViz) Color.Black else Color.White, 2f) { vm.useAuto(!vm.autoViz); Sfx.play(if (vm.autoViz) "on" else "off") }
-                if (now != null) Sticker("POSTER ↗", Color.White, Color.Black, -3f) { scope.launch { runCatching { sharePoster(ctx, now!!) } }; Sfx.play("ping") }
+                if (now != null) Sticker("POSTER ↗", Color.White, Color.Black, -3f) { val t = now ?: return@Sticker; scope.launch { runCatching { sharePoster(ctx, t) } }; Sfx.play("ping") }
             }
             Spacer(Modifier.height(6.dp))
             Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {

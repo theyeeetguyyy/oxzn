@@ -167,6 +167,9 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.horizontalScroll(rememberScrollState())) {
+                // the way back to the full player comes first, so it's never scrolled out of reach
+                Chip("FULL OXZN", Ox.Flare) { vm.useMinimal(false); Sfx.play("on") }
+                Spacer(Modifier.width(6.dp))
                 Chip("CRATE ${tracks.size}", Ox.Bone) { vm.crateOpen = true }
                 Spacer(Modifier.width(6.dp))
                 Chip("QUEUE ${(q.size - qi - 1).coerceAtLeast(0)}", Ox.Bone) { vm.queueOpen = true }
@@ -174,8 +177,7 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
                 Chip("+ GRAB", Ox.Acid) { vm.grabOpen = true }
                 Spacer(Modifier.width(6.dp))
                 Chip("SETTINGS", Ox.Dim) { vm.settingsOpen = true }
-                Spacer(Modifier.width(6.dp))
-                Chip("FULL OXZN ↗", Ox.Flare) { vm.useMinimal(false); Sfx.play("on") }
+
             }
         }
     }
