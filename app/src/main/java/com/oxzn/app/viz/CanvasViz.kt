@@ -15,6 +15,9 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -104,31 +107,58 @@ object CanvasViz {
         val wedge = TAU / sym
         val n = Pulse.BANDS
         val sun = p.k3 > 0.7f
+        // one native call per band instead of one per spoke: up to ~1000 separate shapes a frame became 48 batches
         rotate(t * 8f * (p.k1 - 0.5f), c) {
-            for (sIdx in 0 until sym) {
-                val base = sIdx * wedge
+            drawIntoCanvas { cv ->
+                val nc = cv.nativeCanvas
+                val b = rbBuf.get()!!
+                val per = sym * 2
+                if (b.lines.size < per * 4) b.lines = FloatArray(per * 4)
+                if (b.dots.size < per * n * 2) b.dots = FloatArray(per * n * 2)
+                val pt = b.paint
+                var dk = 0
                 for (i in 0 until n) {
                     val v = f.bands[i]
                     val len = m * 0.34f * v
-                    val col = lerp(ink.vivid, ink.light, i / n.toFloat())
-                    for (dir in intArrayOf(-1, 1)) {
-                        val a = base + wedge / 2 + dir * (i + 0.5f) / n * (wedge / 2)
-                        val dx = cos(a); val dy = sin(a)
-                        if (sun) {
-                            val path = scratch().apply {
-                                moveTo(c.x + dx * r0, c.y + dy * r0)
+                    pt.color = lerp(ink.vivid, ink.light, i / n.toFloat()).toArgb()
+                    if (sun) b.path.reset()
+                    var k = 0
+                    val pk = r0 + m * 0.34f * f.peaks[i] + 6f
+                    for (sIdx in 0 until sym) {
+                        val base = sIdx * wedge
+                        for (side in 0..1) {
+                            val dir = if (side == 0) -1 else 1
+                            val a = base + wedge / 2 + dir * (i + 0.5f) / n * (wedge / 2)
+                            val dx = cos(a); val dy = sin(a)
+                            if (sun) {
                                 val a2 = a + dir * wedge / n / 2
-                                lineTo(c.x + cos(a2) * (r0 + len), c.y + sin(a2) * (r0 + len))
-                                lineTo(c.x + cos(a2) * r0, c.y + sin(a2) * r0)
-                                close()
+                                b.path.moveTo(c.x + dx * r0, c.y + dy * r0)
+                                b.path.lineTo(c.x + cos(a2) * (r0 + len), c.y + sin(a2) * (r0 + len))
+                                b.path.lineTo(c.x + cos(a2) * r0, c.y + sin(a2) * r0)
+                                b.path.close()
+                            } else {
+                                b.lines[k++] = c.x + dx * r0; b.lines[k++] = c.y + dy * r0
+                                b.lines[k++] = c.x + dx * (r0 + len); b.lines[k++] = c.y + dy * (r0 + len)
+                                b.dots[dk++] = c.x + dx * pk; b.dots[dk++] = c.y + dy * pk
                             }
-                            drawPath(path, col)
-                        } else {
-                            drawLine(col, Offset(c.x + dx * r0, c.y + dy * r0), Offset(c.x + dx * (r0 + len), c.y + dy * (r0 + len)), strokeWidth = (TAU * r0 / (sym * n * 2)) * 1.3f, cap = StrokeCap.Round)
-                            val pk = r0 + m * 0.34f * f.peaks[i] + 6f
-                            drawCircle(ink.light, 2.2f, Offset(c.x + dx * pk, c.y + dy * pk))
                         }
                     }
+                    if (sun) {
+                        pt.style = android.graphics.Paint.Style.FILL
+                        nc.drawPath(b.path, pt)
+                    } else {
+                        pt.style = android.graphics.Paint.Style.STROKE
+                        pt.strokeCap = android.graphics.Paint.Cap.ROUND
+                        pt.strokeWidth = (TAU * r0 / (sym * n * 2)) * 1.3f
+                        nc.drawLines(b.lines, 0, k, pt)
+                    }
+                }
+                if (!sun && dk > 0) {
+                    pt.color = ink.light.toArgb()
+                    pt.style = android.graphics.Paint.Style.STROKE
+                    pt.strokeCap = android.graphics.Paint.Cap.ROUND
+                    pt.strokeWidth = 4.4f
+                    nc.drawPoints(b.dots, 0, dk, pt)
                 }
             }
         }
@@ -448,6 +478,13 @@ object CanvasViz {
             drawPath(path, lerp(ink.light, ink.vivid, v), style = Stroke(width = 1.5f + v * 6f + kick * 3f))
         }
     }
+
+    private class RbarsBuf {
+        var lines = FloatArray(64); var dots = FloatArray(64)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val path = android.graphics.Path()
+    }
+    private val rbBuf = ThreadLocal.withInitial { RbarsBuf() }
 
     // one reusable path per drawing thread for shapes drawn hundreds of times a frame (the recording keeps its own copy)
     private val scratchTl = ThreadLocal.withInitial { Path() }

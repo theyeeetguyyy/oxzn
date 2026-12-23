@@ -305,7 +305,7 @@ half4 main(float2 fc) {
     float3 col = cB * 0.2;
     for (int i = 0; i < 5; i++) {
         float fi = float(i);
-        float y = 0.35 + 0.1 * fi + 0.08 * sin(uv.x * (3.0 + fi) + iTime * (0.3 + 0.1 * fi)) + 0.06 * fbm(float2(uv.x * 4.0 + fi, iTime * 0.2));
+        float y = 0.35 + 0.1 * fi + 0.08 * sin(uv.x * (3.0 + fi) + iTime * (0.3 + 0.1 * fi)) + 0.06 * fbm3(float2(uv.x * 4.0 + fi, iTime * 0.2));
         float d = uv.y - y;
         float a = exp(-abs(d) * (16.0 - k1 * 8.0)) * (0.35 + band(fi / 5.0) * 1.2);
         col += pal(fi * 0.2 + k2 + uv.x * 0.3) * a * smoothstep(-0.25, 0.25, -d);

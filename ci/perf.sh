@@ -89,7 +89,8 @@ for r in rows: print(f"#{r[4]:>4}  {r[0]:9.1f}  {r[1]:9.2f}  {r[2]:9.2f}  {r[3]:
 Q
   rm -rf shots/engines
 }
-bench
+# timing every engine takes ~30 minutes, so it only runs when asked for
+[ -f ci/BENCH ] && bench
 if [ -f old/oxzn-x86_64.apk ]; then
   adb install -r -d old/oxzn-x86_64.apk && run_one old
   adb install -r -d out/oxzn-x86_64.apk || true
