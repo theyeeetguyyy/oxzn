@@ -91,6 +91,8 @@ jobs:
         run: |
           tag="v2.0.${{ github.run_number }}"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # test-only changes build and run the emulator test but publish nothing
+          if git log -1 --format=%B | grep -q '\[ci-only\]'; then echo "test-only build, no release"; exit 0; fi
           title="oxzn $tag"
           notes="Install oxzn-arm64.apk on any phone from the last ~7 years. oxzn-arm32.apk is only for very old phones."
           if git log -1 --format=%B | grep -q '\[stable\]'; then

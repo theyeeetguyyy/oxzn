@@ -82,6 +82,12 @@ tap_text "CRATE ↗"
 sleep 3; shot 21-crate
 tap_text "Flickermood"
 sleep 6; shot 22-playing
+# minimal mode: on from its sticker, a look, then back to the full player from its own chip
+reveal "MINIMAL"; tap_text "MINIMAL"; sleep 3; shot 22b-minimal
+dump; r=$(center "SETTINGS"); ry=${r#* }; [ -n "$r" ] && adb shell input swipe $((SW*8/10)) $ry $((SW*2/10)) $ry 300; sleep 1
+shot 22c-minimal-chips
+tap_text "FULL OXZN"; sleep 3; shot 22d-full-again
+q=$(center "TUNER"); qy=${q#* }; [ -n "$q" ] && adb shell input swipe $((SW*2/10)) $qy $((SW*9/10)) $qy 300; sleep 1
 for k in $(seq 1 12); do
   adb shell input swipe $((SW/2)) $((SH*5/10)) $((SW/2)) $((SH*2/10)) 220
   sleep 2.2
@@ -184,16 +190,6 @@ adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
 # open archive from the launcher shortcut intent
 adb shell am start -a com.oxzn.app.ARCHIVE -n $PKG/.MainActivity
 sleep 2; shot 14-archive-shortcut
-
-# minimal mode and back (the PLAYER action closes the archive left open by the shortcut test)
-adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity; sleep 3
-tap_text "made by theyeetguy"; sleep 3
-tap_text "MINIMAL"; sleep 1
-tap_text "✕"; sleep 3; shot 37-minimal
-# back to the full player from the minimal screen's own chip, or from settings if that chip is out of reach
-dump; r=$(center "SETTINGS"); ry=${r#* }; [ -n "$r" ] && adb shell input swipe $((SW*8/10)) $ry $((SW*2/10)) $ry 300; sleep 1
-tap_text "FULL OXZN"; sleep 3; shot 37b-full-again
-if has "FULL OXZN"; then tap_text "made by theyeetguy"; sleep 2; tap_text "MINIMAL"; sleep 1; tap_text "✕"; sleep 2; fi
 
 # the eight deck designs, one after another, from the picker in settings
 adb shell am force-stop $PKG; sleep 1
