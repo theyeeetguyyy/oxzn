@@ -176,10 +176,10 @@ fun Modifier.sideways(): Modifier = this.layout { m, c ->
 }
 
 @Composable
-fun Blink(periodMs: Int = 900): Float {
+fun Blink(periodMs: Int = 900): androidx.compose.runtime.State<Float> {
+    // a State, read inside graphicsLayer, so blinking redraws one dot and rebuilds nothing
     val t = rememberInfiniteTransition(label = "blink")
-    val a by t.animateFloat(1f, 0.15f, infiniteRepeatable(tween(periodMs / 2), RepeatMode.Reverse), label = "a")
-    return a
+    return t.animateFloat(1f, 0.15f, infiniteRepeatable(tween(periodMs / 2), RepeatMode.Reverse), label = "a")
 }
 
 @Composable

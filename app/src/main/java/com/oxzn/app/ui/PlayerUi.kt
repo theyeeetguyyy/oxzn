@@ -259,12 +259,18 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
     LaunchedEffect(Unit) { com.oxzn.app.play.Faves.load(ctx) }
     // a song with a pinned visual always opens on it; otherwise every new song gets a fresh visual
     var lastSong by remember { mutableStateOf<String?>(null) }
+    // warm up the next song: its cover is read into memory before it starts, so the change is instant
+    LaunchedEffect(now?.uri) {
+        val q = Hub.queue.value; val i = Hub.index.value
+        val nx = q.getOrNull(i + 1) ?: return@LaunchedEffect
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.oxzn.app.play.Art.cover(nx.cover) }
+    }
     LaunchedEffect(now?.uri) {
         val u = now?.uri ?: return@LaunchedEffect
         val pin = pins[u]
         if (pin != null) vm.pickViz(pin)
         else if (vm.vizPerSong && lastSong != null && lastSong != u) {
-            vm.pickViz(vm.randomViz())
+            vm.pickViz(vm.musicViz())
         }
         lastSong = u
     }

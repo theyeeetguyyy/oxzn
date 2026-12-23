@@ -188,13 +188,14 @@ object MoreViz {
         for ((i, ch) in txt.withIndex()) {
             val b = (i * (Pulse.BANDS - 1) / (n - 1).coerceAtLeast(1))
             val v = f.bands[b]
-            val lay = measurer.measure(ch.toString(), style.copy(color = if (v > 0.55f) ink.vivid else ink.light))
+            // measured once per letter and size (the measurer caches it); the colour is given at draw time
+            val lay = measurer.measure(ch.toString(), style)
             val dy = -v * fs * 0.9f * (if (p.k3 > 0.5f) sin(t * 3f + i) else 1f)
             rotate((v - 0.3f) * (if (i % 2 == 0) 18f else -18f), Offset(x + fs * 0.3f, cy)) {
-                drawText(lay, topLeft = Offset(x, cy - lay.size.height / 2f + dy))
+                drawText(lay, color = if (v > 0.55f) ink.vivid else ink.light, topLeft = Offset(x, cy - lay.size.height / 2f + dy))
             }
             // a reflection, quieter
-            drawText(measurer.measure(ch.toString(), style.copy(color = ink.vivid.copy(alpha = 0.18f))), topLeft = Offset(x, cy + lay.size.height * 0.55f - dy * 0.3f))
+            drawText(lay, color = ink.vivid, alpha = 0.18f, topLeft = Offset(x, cy + lay.size.height * 0.55f - dy * 0.3f))
             x += fs * 0.62f
         }
     }

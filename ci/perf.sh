@@ -46,6 +46,47 @@ run_one() { # $1 build label
 }
 
 run_one new
+
+# every engine, one after another, on this build: what each costs to draw
+bench() {
+  adb shell am force-stop $PKG; sleep 1
+  adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity; sleep 5
+  tap_text "LATER"; sleep 1
+  tap_text "CRATE ↗"; sleep 3
+  tap_text "Flickermood"; sleep 6
+  tap_re '#[0-9]{3}'; sleep 3; tap_text "#001"; sleep 3
+  mkdir -p shots/engines
+  for k in $(seq 1 125); do
+    adb shell dumpsys gfxinfo $PKG reset >/dev/null; sleep 2.5
+    dump; e=$(grep -o 'text="#[0-9]\{3\}"' shots/ui.xml | head -1 | grep -o '[0-9]\{3\}')
+    [ -z "$e" ] && e="x$k"
+    [ -f "shots/engines/$e.txt" ] && break
+    adb shell dumpsys gfxinfo $PKG framestats > "shots/engines/$e.txt" 2>&1
+    adb shell input swipe $((SW/2)) $((SH*35/100)) $((SW/2)) $((SH*15/100)) 180; sleep 1.2
+  done
+  python3 - <<'Q' > shots/engines.txt
+import glob, re, statistics as st
+rows = []
+for f in glob.glob('shots/engines/*.txt'):
+    hdr = None; rec = []; ren = []; ui = []
+    for l in open(f, errors='ignore'):
+        if l.startswith('Flags,'): hdr = l.strip().strip(',').split(','); continue
+        if hdr and re.match(r'^\d', l):
+            d = dict(zip(hdr, l.strip().strip(',').split(',')))
+            try:
+                if int(d['Flags']) != 0: continue
+                rec.append((int(d['SyncQueued']) - int(d['DrawStart'])) / 1e6)
+                ui.append((int(d['PerformTraversalsStart']) - int(d['AnimationStart'])) / 1e6)
+                ren.append((int(d['FrameCompleted']) - int(d['SyncStart'])) / 1e6)
+            except Exception: pass
+    if rec: rows.append((st.median(ren), st.median(rec), st.median(ui), len(rec), f.split('/')[-1][:-4]))
+rows.sort(reverse=True)
+print("engine  render-ms  record-ms  update-ms  frames   (render = drawing the pixels, record = drawing calls on the main thread)")
+for r in rows: print(f"#{r[4]:>4}  {r[0]:9.1f}  {r[1]:9.2f}  {r[2]:9.2f}  {r[3]:6d}")
+Q
+  rm -rf shots/engines
+}
+bench
 if [ -f old/oxzn-x86_64.apk ]; then
   adb install -r -d old/oxzn-x86_64.apk && run_one old
   adb install -r -d out/oxzn-x86_64.apk || true

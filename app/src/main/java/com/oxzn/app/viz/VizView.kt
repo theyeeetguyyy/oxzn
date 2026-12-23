@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.oxzn.app.play.Art
@@ -86,7 +88,10 @@ fun VizView(
     val state = remember(preset.id) { VizState() }
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val display = remember { display(80.sp) }
-    val coverBmp = remember(track?.cover) { Art.cover(track?.cover) }
+    // the cover is read off the main thread, so a song change never waits on the disk
+    val coverBmp by androidx.compose.runtime.produceState(Art.cachedCover(track?.cover), track?.cover) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Art.cover(track?.cover) }
+    }
     val coverImg: ImageBitmap? = remember(coverBmp) { coverBmp?.asImageBitmap() }
     val ink = remember(preset.id, track?.uri) { inkOf(preset, track) }
 
@@ -104,10 +109,15 @@ fun VizView(
         }
     }
 
+    // each wall view keeps its own small offscreen layer for the lower-resolution drawing
+    val lowNode: Any? = remember { if (Build.VERSION.SDK_INT >= 33 && !still) android.graphics.RenderNode("oxzn-viz") else null }
     Canvas(modifier) {
         val tt = t
-        val drewGpu = Gpu.ok && preset.base.gpu &&
-            GpuDraw.draw(this, preset, frame, tt, ink, calm, coverBmp ?: Covers.fallback(track, ink))
+        val cb = coverBmp ?: Covers.fallback(track, ink)
+        // live on the wall: drawn at a lower resolution unless SHARP VISUALS is on; still previews stay sharp
+        val drewGpu = Gpu.ok && preset.base.gpu && (
+            (!still && Viz.scale < 1f && lowNode != null && GpuDraw.drawLow(this, preset, frame, tt, ink, calm, cb, Viz.scale, lowNode as android.graphics.RenderNode)) ||
+                GpuDraw.draw(this, preset, frame, tt, ink, calm, cb))
         if (!drewGpu) {
             CanvasViz.draw(this, preset, frame, tt, ink, state, calm, track?.title ?: "oxzn", measurer, display, coverImg)
         }
@@ -126,13 +136,53 @@ class GpuPainter(private val own: Boolean) {
         s: androidx.compose.ui.graphics.drawscope.DrawScope, preset: Preset, frame: Pulse.Frame, tt: Float,
         ink: Ink, calm: Boolean, cb: android.graphics.Bitmap,
     ): Boolean {
-        val sh = (if (own) mine.getOrPut(preset.base) { Gpu.fresh(preset.base) } else Gpu.shader(preset.base)) as? RuntimeShader ?: return false
+        val sh = prepare(preset, frame, tt, ink, calm, cb, s.size.width, s.size.height) ?: return false
+        s.drawRect(ShaderBrush(sh))
+        return true
+    }
+
+    private val lowPaint = android.graphics.Paint()
+
+    /**
+     * Draws the engine into a smaller offscreen layer and stretches it to fill [s]. The shader runs once per
+     * pixel, so half the width and height is a quarter of the GPU work; the grain on top hides the softness.
+     */
+    fun drawLow(
+        s: androidx.compose.ui.graphics.drawscope.DrawScope, preset: Preset, frame: Pulse.Frame, tt: Float,
+        ink: Ink, calm: Boolean, cb: android.graphics.Bitmap, scale: Float, node: android.graphics.RenderNode,
+    ): Boolean {
+        var ok = false
+        s.drawIntoCanvas { c ->
+            val nc = c.nativeCanvas
+            if (!nc.isHardwareAccelerated) return@drawIntoCanvas
+            val w = (s.size.width * scale).toInt().coerceAtLeast(1)
+            val h = (s.size.height * scale).toInt().coerceAtLeast(1)
+            val sh = prepare(preset, frame, tt, ink, calm, cb, w.toFloat(), h.toFloat()) ?: return@drawIntoCanvas
+            node.setPosition(0, 0, w, h)
+            node.setUseCompositingLayer(true, null)
+            val rc = node.beginRecording(w, h)
+            lowPaint.shader = sh
+            rc.drawRect(0f, 0f, w.toFloat(), h.toFloat(), lowPaint)
+            node.endRecording()
+            nc.save()
+            nc.scale(s.size.width / w, s.size.height / h)
+            nc.drawRenderNode(node)
+            nc.restore()
+            ok = true
+        }
+        return ok
+    }
+
+    private fun prepare(
+        preset: Preset, frame: Pulse.Frame, tt: Float, ink: Ink, calm: Boolean, cb: android.graphics.Bitmap, rw: Float, rh: Float,
+    ): RuntimeShader? {
+        val sh = (if (own) mine.getOrPut(preset.base) { Gpu.fresh(preset.base) } else Gpu.shader(preset.base)) as? RuntimeShader ?: return null
         fun u(name: String, vararg v: Float) = runCatching {
             when (v.size) { 1 -> sh.setFloatUniform(name, v[0]); 2 -> sh.setFloatUniform(name, v[0], v[1]); 3 -> sh.setFloatUniform(name, v[0], v[1], v[2]); else -> sh.setFloatUniform(name, v[0], v[1], v[2], v[3]) }
         }
         val b = frame.bands
         fun avg(a: Int, z: Int): Float { var x = 0f; for (i in a until z) x += b[i]; return x / (z - a) }
-        u("iRes", s.size.width, s.size.height)
+        u("iRes", rw, rh)
         u("iTime", tt * (if (calm) 0.7f else 1f))
         u("bass", frame.bass); u("mid", frame.mid); u("high", frame.high); u("level", frame.level)
         u("beat", if (calm) frame.beat * 0.25f else frame.beat); u("energy", frame.energy)
@@ -152,8 +202,7 @@ class GpuPainter(private val own: Boolean) {
         }
         runCatching { sh.setInputShader("cover", lastShader!!) }
         u("coverRes", cb.width.toFloat(), cb.height.toFloat())
-        s.drawRect(ShaderBrush(sh))
-        return true
+        return sh
     }
 }
 
@@ -183,6 +232,12 @@ object Covers {
         last = key to b
         return b
     }
+}
+
+/** drawing quality for the live wall */
+object Viz {
+    /** fraction of the screen's resolution GPU engines are drawn at (1 = sharp) */
+    @Volatile var scale = 0.5f
 }
 
 /** how hard the wall follows the music, set from the Desk */

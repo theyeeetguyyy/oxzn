@@ -92,22 +92,11 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
                 .padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = (14 + bottomInset).dp)
         ) {
-            // masthead
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText("oxzn", style = display(22.sp, Ox.Acid, w = 900))
-                Spacer(Modifier.width(8.dp))
-                BasicText("MINIMAL", style = mono(9.sp, Ox.Dim, w = 800))
-                Spacer(Modifier.weight(1f))
-                BasicText(
-                    "FULL OXZN ↗",
-                    style = mono(9.sp, Color.Black, w = 800),
-                    modifier = Modifier.background(Ox.Bone).clickable { vm.useMinimal(false); Sfx.play("on") }.padding(horizontal = 8.dp, vertical = 5.dp),
-                )
-            }
-            Spacer(Modifier.height(26.dp))
-
+            // oxzn's own corner labels sit up here, so the sleeve starts below them
+            Spacer(Modifier.height(64.dp))
             // the sleeve: a flat block of the song's colour, the cover pressed on top with a hard shadow
-            Box(Modifier.fillMaxWidth(0.82f).aspectRatio(1f).align(Alignment.CenterHorizontally)) {
+            // the sleeve shrinks on short screens instead of pushing the controls off the bottom
+            Box(Modifier.fillMaxWidth(0.86f).weight(4f, fill = false).aspectRatio(1f, matchHeightConstraintsFirst = true).align(Alignment.CenterHorizontally)) {
                 Box(Modifier.fillMaxSize().offset(10.dp, 10.dp).background(vivid))
                 Box(
                     Modifier.fillMaxSize().graphicsLayer { rotationZ = -1.5f }.background(Color(pal[1]))
@@ -123,7 +112,7 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
                     )
                 }
             }
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(28.dp))
 
             if (t != null) {
                 val (title, artist) = com.oxzn.app.play.Track.split(t.title, t.artist)
@@ -132,13 +121,14 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
                     if (t.uri in hearts) BasicText("  ★", style = mono(10.sp, Ox.Flare, w = 800))
                 }
                 Spacer(Modifier.height(4.dp))
-                BasicText(title.uppercase(), style = display(if (title.length < 16) 40.sp else 28.sp, Ox.Bone, w = 900), maxLines = 3)
-                BasicText(artist.ifBlank { "unknown artist" }, style = serif(22.sp, Ox.Dim), maxLines = 1)
+                BasicText(title.uppercase(), style = display(if (title.length < 16) 40.sp else 28.sp, Ox.Bone, w = 900), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                BasicText(artist.ifBlank { "unknown artist" }, style = serif(22.sp, Ox.Dim), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             } else {
                 BasicText("NOTHING ON.", style = display(40.sp, Ox.Bone, w = 900))
                 BasicText("${tracks.size} songs in your crate.", style = serif(22.sp, Ox.Dim))
             }
-            Spacer(Modifier.height(18.dp))
+            // the room left over goes between the words and the controls, not under the cover
+            Spacer(Modifier.weight(1f))
 
             // where you are: a row of tick marks, filled up to now. Tap one to jump there.
             val d = dur.longValue
@@ -182,6 +172,8 @@ fun MinimalWall(vm: OxVm, bottomInset: Int) {
                 Chip("+ GRAB", Ox.Acid) { vm.grabOpen = true }
                 Spacer(Modifier.width(6.dp))
                 Chip("SETTINGS", Ox.Dim) { vm.settingsOpen = true }
+                Spacer(Modifier.width(6.dp))
+                Chip("FULL OXZN ↗", Ox.Flare) { vm.useMinimal(false); Sfx.play("on") }
             }
         }
     }

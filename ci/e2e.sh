@@ -175,6 +175,30 @@ adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
 adb shell am start -a com.oxzn.app.ARCHIVE -n $PKG/.MainActivity
 sleep 2; shot 14-archive-shortcut
 
+# the eight deck designs, one after another, from the picker in settings
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -a com.oxzn.app.PLAYER -n $PKG/.MainActivity; sleep 5
+tap_text "LATER"; sleep 1
+tap_text "CRATE ↗"; sleep 3
+tap_text "Flickermood"; sleep 6
+tap_text "made by theyeetguy"; sleep 3
+for i in $(seq 1 8); do has "DECK DESIGN" && break; adb shell input swipe $((SW/2)) $((SH*3/4)) $((SW/2)) $((SH/3)) 300; sleep 1; done
+for e in SWISS TICKET NEON FRAKTUR 8-BIT RISO TERMINAL MAGAZINE; do
+  dump; c=$(center "$e")
+  if [ -z "$c" ] || [ "${c% *}" -gt $((SW-40)) ]; then
+    rc=$(center "SHUFFLE"); [ -z "$rc" ] && rc=$(center "PLAIN"); ry=${rc#* }
+    [ -n "$rc" ] && adb shell input swipe $((SW*4/5)) $ry $((SW/5)) $ry 300; sleep 1
+    dump; c=$(center "$e")
+  fi
+  [ -n "$c" ] && adb shell input tap $c
+  sleep 5
+  adb shell cmd statusbar expand-notifications; sleep 3; shot "50-deck-$e"
+  adb shell cmd statusbar collapse; sleep 1
+done
+dump; rc=$(center "PLAIN"); ry=${rc#* }; [ -n "$rc" ] && adb shell input swipe $((SW/5)) $ry $((SW*4/5)) $ry 300; sleep 1
+tap_text "SHUFFLE"; sleep 1
+adb shell input keyevent KEYCODE_BACK; sleep 1
+
 # speed: this build against the last one, same emulator
 . ci/perf.sh || true
 

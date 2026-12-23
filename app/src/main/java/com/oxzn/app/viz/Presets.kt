@@ -113,5 +113,17 @@ object Presets {
         out
     }
 
+    /** how intense an engine feels, 0 calm and slow to 1 hard and busy; MATCH THE MUSIC picks by this */
+    fun heat(p: Preset): Float = when (p.base) {
+        Base.AURORA -> 0.08f; Base.STARS -> 0.12f; Base.ORRERY -> 0.18f; Base.PLASMA -> 0.22f; Base.TOPO -> 0.22f
+        Base.LISSA -> 0.25f; Base.PHYLLO -> 0.28f; Base.CHLADNI -> 0.3f; Base.VORONOI -> 0.3f; Base.EPI -> 0.32f
+        Base.HARMONO -> 0.34f; Base.QUASI -> 0.35f; Base.JULIA -> 0.36f; Base.METABALLS -> 0.38f; Base.MOIRE -> 0.4f
+        Base.VSCOPE -> 0.4f; Base.ATTRACT -> 0.42f; Base.CLIQUID -> 0.42f; Base.TRUCHET -> 0.44f; Base.HEX -> 0.45f
+        Base.SLIT -> 0.46f; Base.GYROID -> 0.48f; Base.DRIPS -> 0.48f; Base.HALFTONE -> 0.5f; Base.SUPERF -> 0.52f
+        Base.SPECTRO -> 0.52f; Base.DITHER -> 0.55f; Base.RIDGE -> 0.58f; Base.RASTER -> 0.6f; Base.CSWIRL -> 0.62f
+        Base.DROSTE -> 0.64f; Base.KALEIDO -> 0.68f; Base.LETTERS -> 0.7f; Base.CKALEIDO -> 0.74f; Base.POLYTUN -> 0.76f
+        Base.RBARS -> 0.8f; Base.BEATGRID -> 0.86f; Base.BEATRING -> 0.88f; Base.WILD -> 0.92f; Base.CGLITCH -> 0.96f
+    }
+
     fun available(gpu: Boolean) = if (gpu) all else all.filter { !it.base.gpu }
 }

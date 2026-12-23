@@ -78,6 +78,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-text")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
+    // installs the baseline profiles below (and the ones Compose ships) on a sideloaded APK, so the code is compiled ahead of time
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.documentfile:documentfile:1.0.1")

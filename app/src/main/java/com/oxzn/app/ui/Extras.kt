@@ -229,7 +229,9 @@ fun DeskScreen(vm: OxVm) {
             }
             Spacer(Modifier.height(8.dp))
             Chip(if (vm.vizPerSong) "NEW VISUAL EACH SONG ■" else "NEW VISUAL EACH SONG □", Ox.Ice, filled = vm.vizPerSong) { vm.useVizPerSong(!vm.vizPerSong); Sfx.play(if (vm.vizPerSong) "on" else "off") }
-            BasicText("songs with a pinned visual always keep theirs.", style = mono(9.sp, Ox.Dim))
+            Spacer(Modifier.height(6.dp))
+            Chip(if (vm.matchMusic) "MATCH THE MUSIC ■" else "MATCH THE MUSIC □", Ox.Acid, filled = vm.matchMusic) { vm.useMatchMusic(!vm.matchMusic); Sfx.play(if (vm.matchMusic) "on" else "off") }
+            BasicText("match the music: calm songs and quiet parts get calm visuals, loud and fast ones get intense ones. a pinned visual always wins, and one you pick by hand stays for the rest of the song.", style = mono(9.sp, Ox.Dim))
 
             Spacer(Modifier.height(20.dp))
             BasicText("FEEL IT", style = display(22.sp, Ox.Bone))

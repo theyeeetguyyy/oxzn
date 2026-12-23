@@ -30,12 +30,23 @@ object Art {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val coverCache = HashMap<String, Bitmap?>()
 
+    /** the cover if it's already in memory, without touching the disk */
+    fun cachedCover(path: String?): Bitmap? = path?.let { synchronized(coverCache) { coverCache[it] } }
+
     fun cover(path: String?): Bitmap? {
         if (path == null) return null
         synchronized(coverCache) {
             if (coverCache.containsKey(path)) return coverCache[path]
-            if (coverCache.size > 40) coverCache.clear()
-            val b = runCatching { BitmapFactory.decodeFile(path) }.getOrNull()
+            // a handful of covers, each shrunk to at most ~720 px: big thumbnails held at full size used
+            // a lot of memory, and the garbage collector working to free it costs battery
+            if (coverCache.size > 12) coverCache.clear()
+            val b = runCatching {
+                val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(path, o)
+                var s = 1
+                while (maxOf(o.outWidth, o.outHeight) / (s * 2) >= 720) s *= 2
+                BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = s })
+            }.getOrNull()
             coverCache[path] = b
             return b
         }

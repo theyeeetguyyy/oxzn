@@ -115,7 +115,7 @@ object CanvasViz {
                         val a = base + wedge / 2 + dir * (i + 0.5f) / n * (wedge / 2)
                         val dx = cos(a); val dy = sin(a)
                         if (sun) {
-                            val path = Path().apply {
+                            val path = scratch().apply {
                                 moveTo(c.x + dx * r0, c.y + dy * r0)
                                 val a2 = a + dir * wedge / n / 2
                                 lineTo(c.x + cos(a2) * (r0 + len), c.y + sin(a2) * (r0 + len))
@@ -425,7 +425,7 @@ object CanvasViz {
                     0 -> drawCircle(col, r, o)
                     1 -> rotate(t * 20f * (if (gx % 2 == 0) 1 else -1), o) { drawRect(col, o - Offset(r, r), Size(r * 2, r * 2)) }
                     else -> {
-                        val path = Path().apply { moveTo(o.x, o.y - r); lineTo(o.x + r, o.y + r); lineTo(o.x - r, o.y + r); close() }
+                        val path = scratch().apply { moveTo(o.x, o.y - r); lineTo(o.x + r, o.y + r); lineTo(o.x - r, o.y + r); close() }
                         drawPath(path, col)
                     }
                 }
@@ -448,6 +448,10 @@ object CanvasViz {
             drawPath(path, lerp(ink.light, ink.vivid, v), style = Stroke(width = 1.5f + v * 6f + kick * 3f))
         }
     }
+
+    // one reusable path per drawing thread for shapes drawn hundreds of times a frame (the recording keeps its own copy)
+    private val scratchTl = ThreadLocal.withInitial { Path() }
+    private fun scratch(): Path = scratchTl.get()!!.also { it.reset() }
 
     @Suppress("unused") private fun mx(a: Float, b: Float) = max(a, b)
     @Suppress("unused") private val bm = BlendMode.Plus

@@ -72,7 +72,38 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     fun autoPickViz() {
         val u = com.oxzn.app.play.Hub.now.value?.uri
         if (heldFor != null && heldFor == u) return
-        pickViz(randomViz())
+        pickViz(musicViz())
+    }
+
+    var matchMusic by mutableStateOf(prefs.matchMusic); private set
+    fun useMatchMusic(on: Boolean) { matchMusic = on; prefs.matchMusic = on }
+
+    /** where this moment of the song sits from calm (0) to intense (1), from oxzn's read of it; null if not read yet */
+    fun moodAt(uri: String?, posMs: Long): Float? {
+        val m = com.oxzn.app.play.Sonic.of(uri) ?: return null
+        val all = com.oxzn.app.play.Sonic.maps.value.values
+        // loudness against the rest of your crate, so a quiet crate still spreads out
+        val loud = if (all.size >= 6) all.count { it.energy < m.energy }.toFloat() / (all.size - 1) else m.energy
+        val tempo = if (m.bpm > 0) ((m.bpm - 70f) / 110f).coerceIn(0f, 1f) else 0.5f
+        var t = loud * 0.6f + tempo * 0.3f + m.bright * 0.1f
+        if (posMs > 5000) t += (m.at(posMs) - 0.5f) * 0.35f     // this part of the song: breakdown or full (not the intro)
+        if (m.drops.any { posMs - it in 0..8000 }) t += 0.2f      // just after a drop
+        return t.coerceIn(0f, 1f)
+    }
+
+    /** a visual that fits what's playing right now; random when the song hasn't been read or the switch is off */
+    fun musicViz(): Int {
+        if (!matchMusic) return randomViz()
+        val target = moodAt(com.oxzn.app.play.Hub.now.value?.uri, com.oxzn.app.play.Hub.position()) ?: return randomViz()
+        val all = com.oxzn.app.viz.Presets.available(com.oxzn.app.viz.Gpu.ok)
+        val pool = (if (lovedOnly) all.indices.filter { all[it].id in lovedViz } else all.indices.toList()).ifEmpty { all.indices.toList() }
+        var near = emptyList<Int>()
+        var band = 0.12f
+        while (near.size < 4 && band < 1f) { near = pool.filter { kotlin.math.abs(com.oxzn.app.viz.Presets.heat(all[it]) - target) <= band }; band += 0.08f }
+        if (near.isEmpty()) return randomViz()
+        val i = fresh(near).random()
+        markShown(i, pool.size)
+        return i
     }
 
     fun pickViz(i: Int) {
@@ -93,6 +124,8 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var statsOpen by mutableStateOf(false)
     var minimal by mutableStateOf(prefs.minimal); private set
     fun useMinimal(on: Boolean) { minimal = on; prefs.minimal = on }
+    var sharp by mutableStateOf(prefs.sharp.also { com.oxzn.app.viz.Viz.scale = if (it) 1f else 0.5f }); private set
+    fun useSharp(on: Boolean) { sharp = on; prefs.sharp = on; com.oxzn.app.viz.Viz.scale = if (on) 1f else 0.5f }
     var smooth by mutableStateOf(prefs.smooth); private set
     fun useSmooth(on: Boolean) { smooth = on; prefs.smooth = on }
     /** a full-screen panel is up over the player, so the wall underneath can rest */
@@ -111,13 +144,22 @@ class OxVm(app: Application) : AndroidViewModel(app) {
     var lovedOnly by mutableStateOf(prefs.lovedOnly); private set
     fun useLovedOnly(on: Boolean) { lovedOnly = on; prefs.lovedOnly = on }
     /** a different visual at random: from the loved ones when LOVED ONLY is on */
+    /** visuals shown lately; a shuffle bag, so one doesn't come back until most of the others have had a turn */
+    private val recentViz = ArrayDeque<Int>()
+    private fun markShown(i: Int, pool: Int) {
+        recentViz.remove(i); recentViz.addLast(i)
+        while (recentViz.size > (pool * 3 / 4).coerceAtLeast(1)) recentViz.removeFirst()
+    }
+    private fun fresh(cands: List<Int>): List<Int> =
+        cands.filter { it != vizIndex && it !in recentViz }.ifEmpty { cands.filter { it != vizIndex } }.ifEmpty { cands }
+
     fun randomViz(): Int {
         val all = com.oxzn.app.viz.Presets.available(com.oxzn.app.viz.Gpu.ok)
         val pool = if (lovedOnly) all.indices.filter { all[it].id in lovedViz } else all.indices.toList()
         val use = pool.ifEmpty { all.indices.toList() }
         if (use.size == 1) return use[0]
-        var i = use.random()
-        if (i == vizIndex) i = use.filter { it != vizIndex }.random()
+        val i = fresh(use).random()
+        markShown(i, use.size)
         return i
     }
     var zen by mutableStateOf(false)

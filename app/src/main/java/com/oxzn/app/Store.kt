@@ -121,6 +121,14 @@ class Prefs(ctx: Context) {
     var smooth: Boolean
         get() = p.getBoolean("smooth120", false)
         set(v) = p.edit().putBoolean("smooth120", v).apply()
+    /** pick visuals that fit the song: calm songs and quiet parts get calm engines, loud and fast ones get intense ones */
+    var matchMusic: Boolean
+        get() = p.getBoolean("matchMusic", true)
+        set(v) = p.edit().putBoolean("matchMusic", v).apply()
+    /** draw GPU visuals at full resolution (sharper, warmer) instead of half */
+    var sharp: Boolean
+        get() = p.getBoolean("sharp", false)
+        set(v) = p.edit().putBoolean("sharp", v).apply()
     var vizPerSong: Boolean
         get() = p.getBoolean("vizPerSong", true)
         set(v) = p.edit().putBoolean("vizPerSong", v).apply()

@@ -288,7 +288,7 @@ fun OxRoot(vm: OxVm) {
                     Box(
                         Modifier
                             .size(6.dp)
-                            .alpha(if (ready) 1f else b)
+                            .graphicsLayer { alpha = if (ready) 1f else b.value }
                             .background(if (ready) Ox.Acid else Ox.Ice)
                     )
                     Spacer(Modifier.width(6.dp))

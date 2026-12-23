@@ -163,6 +163,8 @@ object Deck {
         val small = smallBmp ?: Bitmap.createBitmap(DeckArt.SW, DeckArt.SH, Bitmap.Config.ARGB_8888).also { smallBmp = it }
         DeckArt.render(ctx, big, ed, song)
         DeckArt.renderSmall(ctx, small, ed, song)
+        // the card around the picture takes the picture's own edge colour, so it reads as one piece, edge to edge
+        val edge = edgeColor(big)
         val layout = if (DeckArt.editions[ed % DeckArt.editions.size].zone == DeckArt.Zone.RIGHT) R.layout.deck_ed_right else R.layout.deck_ed_bottom
         val bigRv = RemoteViews(ctx.packageName, layout).apply {
             setImageViewBitmap(R.id.deck_img, big)
@@ -193,7 +195,7 @@ object Deck {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setOngoing(playing)
-            .setColor(shade(pal[0]))
+            .setColor(edge)
             .setColorized(true)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -253,6 +255,17 @@ object Deck {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
+    }
+
+    /** average colour along the picture's border */
+    private fun edgeColor(b: Bitmap): Int {
+        var r = 0L; var g = 0L; var bl = 0L; var n = 0
+        fun add(c: Int) { r += android.graphics.Color.red(c); g += android.graphics.Color.green(c); bl += android.graphics.Color.blue(c); n++ }
+        val w = b.width; val h = b.height
+        for (x in 0 until w step 8) { add(b.getPixel(x, 1)); add(b.getPixel(x, h - 2)) }
+        for (y in 0 until h step 8) { add(b.getPixel(1, y)); add(b.getPixel(w - 2, y)) }
+        if (n == 0) return android.graphics.Color.BLACK
+        return android.graphics.Color.rgb((r / n).toInt(), (g / n).toInt(), (bl / n).toInt())
     }
 
     private fun tint(rv: RemoteViews, id: Int, color: Int) {
