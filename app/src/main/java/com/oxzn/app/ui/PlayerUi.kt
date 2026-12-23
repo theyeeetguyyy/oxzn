@@ -328,7 +328,9 @@ fun Wall(vm: OxVm, bottomInset: Int, covered: Boolean = false) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    // once a panel fully covers the wall, the wall isn't drawn at all (Android skips a layer at zero alpha),
+    // so nothing underneath costs the GPU while you're in the crate, desk or settings
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (rest) 0f else 1f }.background(Color.Black)) {
         prev?.let { old ->
             VizView(
                 old, now, playing, vm.calm, paused = rest,
