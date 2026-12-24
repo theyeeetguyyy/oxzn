@@ -82,7 +82,9 @@ object Engine {
             m.contains("Requested format is not available", true) || m.contains("Only images are available", true) ||
             // YouTube also just hangs up on addresses it distrusts; another client asks a different endpoint
             m.contains("Unable to download API page", true) || m.contains("Remote end closed connection", true) ||
-            m.contains("HTTP Error 429", true) || m.contains("Failed to extract any player response", true)
+            m.contains("HTTP Error 429", true) || m.contains("Failed to extract any player response", true) ||
+            // YouTube's rate-limit wording ("This content isn't available, try again later")
+            m.contains("content isn", true) && m.contains("available", true)
     }
 
     /**
@@ -116,6 +118,8 @@ object Engine {
             m.contains("Private video", true) -> "Private video, only its owner can play it"
             m.contains("members-only", true) || m.contains("join this channel", true) -> "Members-only video"
             m.contains("Video unavailable", true) || m.contains("not available", true) -> "Not available here, or taken down"
+            m.contains("content isn", true) && m.contains("available", true) ->
+                "YouTube is limiting this network for now. Tried 5 ways. Switch Wi-Fi/data, or wait an hour and retry"
             m.contains("Remote end closed connection", true) || m.contains("Unable to download API page", true) ->
                 "YouTube hung up. Tried 5 ways on a fresh yt-dlp. Switch Wi-Fi/data and retry"
             m.contains("Unable to download webpage", true) || m.contains("timed out", true) ||

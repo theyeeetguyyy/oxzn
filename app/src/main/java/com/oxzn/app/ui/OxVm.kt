@@ -248,9 +248,12 @@ class OxVm(app: Application) : AndroidViewModel(app) {
             } catch (t: Throwable) {
                 android.util.Log.w("oxzn", "probe failed: $url", t)
                 val raw = t.message?.ifBlank { null } ?: "couldn't read that link"
-                val line = raw.lines().lastOrNull { it.contains("ERROR") }?.substringAfter("ERROR:")?.trim()
-                    ?: raw.lines().lastOrNull { it.isNotBlank() }?.trim() ?: raw
+                val line = (raw.lines().lastOrNull { it.contains("ERROR") }?.substringAfter("ERROR:")?.trim()
+                    ?: raw.lines().lastOrNull { it.isNotBlank() }?.trim() ?: raw)
+                    .replace(Regex("""^\[\w+]\s*[\w-]{6,}:\s*"""), "") // drop "[youtube] abc123: "
                 val friendly = when {
+                    line.contains("content isn", true) && line.contains("available", true) ->
+                        "YouTube is limiting this network for now. oxzn tried 5 ways on a fresh yt-dlp. Switch between Wi-Fi and mobile data, or wait an hour."
                     line.contains("confirm you", true) && line.contains("bot", true) ->
                         "YouTube wants a bot check on this network. oxzn updated yt-dlp and tried 5 ways. Switch between Wi-Fi and mobile data, then try again."
                     line.contains("Remote end closed connection", true) || line.contains("Unable to download API page", true) ->
