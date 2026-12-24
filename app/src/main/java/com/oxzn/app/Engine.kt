@@ -43,14 +43,79 @@ object Engine {
         }
     }
 
+    private var appCtx: Context? = null
+
     suspend fun boot(ctx: Context) = withContext(Dispatchers.IO) {
+        appCtx = ctx.applicationContext
         try {
             yt.init(ctx)
             FFmpeg.getInstance().init(ctx)
             Store.engineReady.value = true
             Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: cliVersion()
+            // YouTube changes every few weeks; an old yt-dlp (like the one that ships inside the app)
+            // gets bot-walled, so refresh it at once instead of waiting for the 3-day timer.
+            val p = Prefs(ctx)
+            if (p.autoUpdate && ageDays(Store.engineVersion.value) > 10 &&
+                System.currentTimeMillis() - p.lastUpdateCheck > 6L * 3600 * 1000) {
+                update(ctx, p.nightly)
+            }
         } catch (t: Throwable) {
             Store.engineError.value = t.message ?: t.javaClass.simpleName
+        }
+    }
+
+    /** days since the yt-dlp build in [v] ("2025.11.12" or "2026.12.06.164452"); huge if unknown */
+    fun ageDays(v: String?): Long {
+        val m = Regex("""(\d{4})\.(\d{1,2})\.(\d{1,2})""").find(v ?: return 9999) ?: return 9999
+        return runCatching {
+            val (y, mo, d) = m.destructured
+            val then = java.time.LocalDate.of(y.toInt(), mo.toInt(), d.toInt())
+            java.time.temporal.ChronoUnit.DAYS.between(then, java.time.LocalDate.now())
+        }.getOrDefault(9999)
+    }
+
+    /** YouTube's "sign in to confirm you're not a bot" wall and its cousins */
+    fun botWall(msg: String?): Boolean {
+        val m = msg ?: return false
+        return m.contains("not a bot", true) || m.contains("confirm you", true) && m.contains("sign in", true) ||
+            m.contains("HTTP Error 403", true) || m.contains("PO Token", true) ||
+            m.contains("Requested format is not available", true) || m.contains("Only images are available", true)
+    }
+
+    /**
+     * Ways to ask YouTube again after a bot wall, mildest first. Step 1 is the same ask on a
+     * freshly updated yt-dlp; then IPv4 (mobile networks hand out IPv6 ranges YouTube distrusts),
+     * then player clients that need no proof-of-origin token.
+     */
+    val RUNGS = 5
+    fun rung(r: YoutubeDLRequest, step: Int) {
+        if (step >= 2) r.addOption("--force-ipv4")
+        when (step) {
+            3 -> r.addOption("--extractor-args", "youtube:player_client=android_vr,tv_simply")
+            4 -> r.addOption("--extractor-args", "youtube:player_client=tv,web_safari,mweb")
+        }
+    }
+
+    /** Updates yt-dlp unless that happened in the last 6 hours. */
+    suspend fun freshen(ctx: Context) {
+        val p = Prefs(ctx)
+        if (System.currentTimeMillis() - p.lastUpdateCheck < 6L * 3600 * 1000) return
+        update(ctx, p.nightly)
+    }
+
+    /** Plain words for the errors people actually hit. */
+    fun friendly(raw: String?): String {
+        val m = raw ?: return "something broke"
+        return when {
+            m.contains("not a bot", true) || m.contains("confirm you", true) && m.contains("sign in", true) ->
+                "YouTube wants a bot check on this network. oxzn updated yt-dlp and tried 5 ways. Switch Wi-Fi or mobile data, then tap to retry"
+            m.contains("confirm your age", true) || m.contains("age-restricted", true) -> "Age-restricted: YouTube only plays it to signed-in accounts"
+            m.contains("Private video", true) -> "Private video, only its owner can play it"
+            m.contains("members-only", true) || m.contains("join this channel", true) -> "Members-only video"
+            m.contains("Video unavailable", true) || m.contains("not available", true) -> "Not available here, or taken down"
+            m.contains("Unable to download webpage", true) || m.contains("timed out", true) ||
+                m.contains("Failed to resolve", true) || m.contains("Network is unreachable", true) -> "Couldn't reach the site. Check the connection"
+            else -> m
         }
     }
 
@@ -66,6 +131,7 @@ object Engine {
             val ch = if (nightly) YoutubeDL.UpdateChannel.NIGHTLY else YoutubeDL.UpdateChannel.STABLE
             val st = yt.updateYoutubeDL(ctx, ch)
             Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: cliVersion()
+            android.util.Log.i("oxzn", "engine update $st -> yt-dlp ${Store.engineVersion.value}")
             Prefs(ctx).lastUpdateCheck = System.currentTimeMillis()
             when (st) {
                 YoutubeDL.UpdateStatus.DONE -> "updated to ${Store.engineVersion.value}"
@@ -73,6 +139,7 @@ object Engine {
                 else -> "done"
             }
         } } catch (t: Throwable) {
+            android.util.Log.w("oxzn", "engine update failed", t)
             "update failed: ${t.message?.take(80)}"
         } finally {
             Store.updating.value = false
@@ -82,15 +149,36 @@ object Engine {
     suspend fun probe(url: String, onLine: (String) -> Unit = {}): Probe = withContext(Dispatchers.IO) {
         val playlistUrl = Links.looksLikePlaylist(url)
         val pureList = url.contains("playlist?list=", true) || url.contains("/sets/", true)
-        val req = YoutubeDLRequest(url).apply {
+        var req = YoutubeDLRequest(url).apply {
             addOption("--dump-single-json")
             addOption("--flat-playlist")
             addOption("--no-warnings")
             if (!pureList) addOption("--no-playlist")
         }
         // stderr is merged so yt-dlp's "[youtube] Downloading…" chatter streams in live.
-        val res = using { yt.execute(req, "probe-${System.nanoTime()}", true) { _, _, line -> onLine(line) } }
-        parse(url, JSONObject(res.out.trim().lines().last { it.startsWith("{") }), playlistUrl)
+        val yt1 = Links.site(url) == "YOUTUBE"
+        var step = 0
+        while (true) {
+            if (step > 0) {
+                if (step == 1) { onLine("[oxzn] YouTube asked for a bot check, updating yt-dlp"); appCtx?.let { freshen(it) } }
+                else onLine("[oxzn] bot check again, trying another way ($step/${RUNGS - 1})")
+                rung(req, step)
+            }
+            try {
+                val res = using { yt.execute(req, "probe-${System.nanoTime()}", true) { _, _, line -> onLine(line) } }
+                return@withContext parse(url, JSONObject(res.out.trim().lines().last { it.startsWith("{") }), playlistUrl)
+            } catch (t: Throwable) {
+                if (t is YoutubeDL.CanceledException || !yt1 || !botWall(t.message) || step >= RUNGS - 1) throw t
+                step++
+                android.util.Log.i("oxzn", "yt ladder probe: step $step after ${t.message?.lines()?.lastOrNull { it.contains("ERROR") }?.take(140)}")
+                // each try builds its options fresh, so the ladder never stacks two client lists
+                req = YoutubeDLRequest(url).apply {
+                    addOption("--dump-single-json"); addOption("--flat-playlist"); addOption("--no-warnings")
+                    if (!pureList) addOption("--no-playlist")
+                }
+            }
+        }
+        error("unreachable")
     }
 
     private fun parse(url: String, o: JSONObject, playlistUrl: Boolean): Probe {

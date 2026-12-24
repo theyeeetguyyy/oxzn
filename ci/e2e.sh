@@ -167,8 +167,9 @@ adb shell input keyevent KEYCODE_BACK; sleep 1
 # --- YouTube probe (runner IPs are often bot-checked by YouTube; this is best effort)
 adb shell am start -a android.intent.action.SEND -t text/plain \
   --es android.intent.extra.TEXT "https://www.youtube.com/watch?v=jNQXAC9IVRw" -n $PKG/.MainActivity
-for i in $(seq 1 30); do has "VIDEO · MP4" && break; has "NOPE" && break; sleep 3; done
+for i in $(seq 1 70); do has "VIDEO · MP4" && break; has "NOPE" && break; sleep 3; done
 sleep 2; shot 10-youtube
+adb logcat -d | grep -E "yt ladder|updated to|update failed" > shots/yt-ladder.txt; adb shell run-as com.oxzn.app ls files 2>/dev/null | head -0
 cp shots/ui.xml shots/10-youtube.xml
 
 # drag test: drag the card (grab it by its site tag) onto the smallest video slot
@@ -226,6 +227,7 @@ ALIVE=1; timeout 20 adb shell true || { echo "emulator is gone"; adb devices; AL
 
 timeout 90 adb logcat -d > shots/logcat-full.txt
 grep -E "FATAL EXCEPTION|E AndroidRuntime" -A 25 shots/logcat-full.txt > shots/crashes.txt || true
+grep -E "yt ladder|engine|ytdlp|yt-dlp" shots/logcat-full.txt | tail -60 > shots/yt-engine.txt || true
 grep -i -E "oxzn|youtubedl|AndroidRuntime|FATAL" shots/logcat-full.txt | tail -400 > shots/logcat.txt
 rm -f shots/ui.xml
 ls -la shots

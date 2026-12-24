@@ -118,8 +118,13 @@ class DownloadService : Service() {
                 }
                 cur = Store.job(id) ?: return
             }
+            val onYoutube = Links.site(cur.url) == "YOUTUBE"
+            var step = 0
+            while (true) {
             val req = Engine.buildRequest(cur, work, prefs)
+            if (step > 0) Engine.rung(req, step)
             if (Store.updating.value) Store.edit(id) { it.copy(phase = "engine updating") }
+            try {
             Engine.using { YoutubeDL.getInstance().execute(req, id.toString(), false) { p, eta, line ->
                 val sp = speedRe.find(line)?.groupValues?.get(1)?.replace("iB", "B")
                 val it2 = itemRe.find(line)?.let { "${it.groupValues[1]}/${it.groupValues[2]}" }
@@ -134,6 +139,21 @@ class DownloadService : Service() {
                 }
                 Store.job(id)?.let { j -> noteProgress(j) }
             } }
+            break
+            } catch (t: Throwable) {
+                // YouTube's bot wall: update yt-dlp, then climb the ladder of other ways to ask
+                if (t is YoutubeDL.CanceledException || !onYoutube || !Engine.botWall(t.message) ||
+                    step >= Engine.RUNGS - 1 || Store.job(id)?.state == JobState.CANCELED) throw t
+                step++
+                android.util.Log.i("oxzn", "yt ladder job $id: step $step after ${t.message?.lines()?.lastOrNull { it.contains("ERROR") }?.take(140)}")
+                if (step == 1) {
+                    Store.edit(id) { it.copy(phase = "bot check · updating yt-dlp", progress = 0f) }
+                    Engine.freshen(this)
+                }
+                Store.edit(id) { it.copy(phase = "bot check · try ${step + 1} of ${Engine.RUNGS}", progress = 0f, speed = null) }
+                work.deleteRecursively(); work.mkdirs()
+            }
+            }
             if (Store.job(id)?.state == JobState.CANCELED) throw YoutubeDL.CanceledException()
             val junk = setOf("jpg", "jpeg", "png", "webp", "part", "ytdl", "json", "temp", "vtt", "srt")
             val files = work.walkTopDown()
@@ -163,7 +183,7 @@ class DownloadService : Service() {
             if (Store.job(id)?.state == JobState.CANCELED) {
                 delay(700); Store.remove(id)
             } else {
-                Store.edit(id) { it.copy(state = JobState.FAILED, phase = "failed", error = clean(t.message)) }
+                Store.edit(id) { it.copy(state = JobState.FAILED, phase = "failed", error = Engine.friendly(clean(t.message))) }
             }
         } finally {
             work.deleteRecursively()
@@ -173,7 +193,10 @@ class DownloadService : Service() {
     private fun clean(msg: String?): String {
         if (msg.isNullOrBlank()) return "something broke"
         val err = msg.lines().lastOrNull { it.contains("ERROR", true) } ?: msg.lines().lastOrNull { it.isNotBlank() } ?: msg
-        return err.substringAfter("ERROR:").trim().take(160)
+        return err.substringAfter("ERROR:").trim()
+            .replace(Regex("""^\[\w+]\s*[\w-]{6,}:\s*"""), "") // drop "[youtube] tzN0ldaw3uU: "
+            .substringBefore(". Use --cookies").substringBefore(" Use --cookies")
+            .take(200)
     }
 
     private fun openApp(): PendingIntent = PendingIntent.getActivity(

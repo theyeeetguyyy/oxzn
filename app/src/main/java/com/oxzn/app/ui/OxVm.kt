@@ -252,7 +252,7 @@ class OxVm(app: Application) : AndroidViewModel(app) {
                     ?: raw.lines().lastOrNull { it.isNotBlank() }?.trim() ?: raw
                 val friendly = when {
                     line.contains("confirm you", true) && line.contains("bot", true) ->
-                        "YouTube wants proof you're human on this network. Flip between Wi-Fi and mobile data, then try again."
+                        "YouTube wants a bot check on this network. oxzn updated yt-dlp and tried 5 ways. Switch between Wi-Fi and mobile data, then try again."
                     line.contains("Unsupported URL", true) -> "oxzn can't read that site. YouTube and SoundCloud links work best."
                     line.contains("Private video", true) -> "That video is private."
                     line.contains("unavailable", true) -> "That one is unavailable (removed, private or blocked where you are)."
