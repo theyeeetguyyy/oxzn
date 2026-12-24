@@ -51,7 +51,7 @@ object Engine {
             yt.init(ctx)
             FFmpeg.getInstance().init(ctx)
             Store.engineReady.value = true
-            Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: cliVersion()
+            Store.engineVersion.value = cliVersion().takeIf { it != "?" } ?: runCatching { yt.version(ctx) }.getOrNull()
             // YouTube changes every few weeks; an old yt-dlp (like the one that ships inside the app)
             // gets bot-walled, so refresh it at once instead of waiting for the 3-day timer.
             val p = Prefs(ctx)
@@ -124,6 +124,32 @@ object Engine {
         }
     }
 
+    private fun directUpdate(ctx: Context, nightly: Boolean) {
+        val src = if (nightly) "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp"
+            else "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp"
+        val tmp = File(ctx.cacheDir, "yt-dlp.new")
+        var url = java.net.URL(src)
+        var conn: java.net.HttpURLConnection
+        var hops = 0
+        while (true) {
+            conn = (url.openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 15000; readTimeout = 30000; instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "oxzn")
+            }
+            val code = conn.responseCode
+            if (code in 300..399 && hops++ < 6) { url = java.net.URL(url, conn.getHeaderField("Location")); conn.disconnect(); continue }
+            if (code != 200) error("yt-dlp download: HTTP $code")
+            break
+        }
+        conn.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+        val head = tmp.inputStream().use { val b = ByteArray(2); it.read(b); String(b) }
+        if (tmp.length() < 1_000_000 || head != "#!") { tmp.delete(); error("yt-dlp download looked wrong") }
+        val dir = File(File(ctx.noBackupFilesDir, "youtubedl-android"), "yt-dlp")
+        dir.deleteRecursively(); dir.mkdirs()
+        tmp.copyTo(File(dir, "yt-dlp"), overwrite = true); tmp.delete()
+        yt.init_ytdlp(ctx, dir)
+    }
+
     private fun cliVersion(): String = runCatching {
         val r = YoutubeDLRequest(emptyList<String>()).apply { addOption("--version") }
         yt.execute(r, "ver-${System.nanoTime()}").out.trim().lines().last().trim()
@@ -134,8 +160,16 @@ object Engine {
         Store.updating.value = true
         try { exclusive {
             val ch = if (nightly) YoutubeDL.UpdateChannel.NIGHTLY else YoutubeDL.UpdateChannel.STABLE
-            val st = yt.updateYoutubeDL(ctx, ch)
-            Store.engineVersion.value = runCatching { yt.version(ctx) }.getOrNull() ?: cliVersion()
+            val st = try {
+                yt.updateYoutubeDL(ctx, ch)
+            } catch (t: Throwable) {
+                // the library asks GitHub's API first, which rate-limits busy networks;
+                // the release file itself is always downloadable, so fetch it straight
+                android.util.Log.w("oxzn", "library update failed, fetching yt-dlp directly", t)
+                directUpdate(ctx, nightly)
+                YoutubeDL.UpdateStatus.DONE
+            }
+            Store.engineVersion.value = cliVersion().takeIf { it != "?" } ?: runCatching { yt.version(ctx) }.getOrNull()
             android.util.Log.i("oxzn", "engine update $st -> yt-dlp ${Store.engineVersion.value}")
             Prefs(ctx).lastUpdateCheck = System.currentTimeMillis()
             when (st) {
