@@ -111,13 +111,13 @@ object Engine {
         val m = raw ?: return "something broke"
         return when {
             m.contains("not a bot", true) || m.contains("confirm you", true) && m.contains("sign in", true) ->
-                "YouTube wants a bot check on this network. oxzn updated yt-dlp and tried 5 ways. Switch Wi-Fi or mobile data, then tap to retry"
+                "YouTube asked for a bot check. Tried 5 ways on a fresh yt-dlp. Switch Wi-Fi/data and retry"
             m.contains("confirm your age", true) || m.contains("age-restricted", true) -> "Age-restricted: YouTube only plays it to signed-in accounts"
             m.contains("Private video", true) -> "Private video, only its owner can play it"
             m.contains("members-only", true) || m.contains("join this channel", true) -> "Members-only video"
             m.contains("Video unavailable", true) || m.contains("not available", true) -> "Not available here, or taken down"
             m.contains("Remote end closed connection", true) || m.contains("Unable to download API page", true) ->
-                "YouTube hung up on this network. oxzn updated yt-dlp and tried 5 ways. Switch Wi-Fi or mobile data, then tap to retry"
+                "YouTube hung up. Tried 5 ways on a fresh yt-dlp. Switch Wi-Fi/data and retry"
             m.contains("Unable to download webpage", true) || m.contains("timed out", true) ||
                 m.contains("Failed to resolve", true) || m.contains("Network is unreachable", true) -> "Couldn't reach the site. Check the connection"
             else -> m

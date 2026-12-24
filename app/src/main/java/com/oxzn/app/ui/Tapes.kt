@@ -83,7 +83,7 @@ private fun TapeRow(j: Job, onCancel: (Long) -> Unit, onRetry: (Long) -> Unit) {
         Modifier
             .padding(top = 6.dp)
             .fillMaxWidth()
-            .height(if (failed) 74.dp else 54.dp)
+            .height(if (failed) 78.dp else 54.dp)
             .background(if (failed) Ox.Flare.copy(alpha = 0.16f) else Ox.Ink2)
             .drawBehind {
                 if (failed) {
@@ -144,7 +144,7 @@ private fun RowBody(j: Job, pct: Int, fg: Color, sub: Color, done: Boolean, fail
             )
             Spacer(Modifier.height(2.dp))
             val line = when {
-                failed -> (j.error ?: "failed") + " · TAP TO RETRY"
+                failed -> (j.error ?: "failed") + " · TAP HERE"
                 done -> j.phase.uppercase()
                 else -> buildString {
                     append(j.phase.uppercase())
@@ -154,7 +154,7 @@ private fun RowBody(j: Job, pct: Int, fg: Color, sub: Color, done: Boolean, fail
                 }
             }
             // a failure gets room to say what went wrong in full
-            BasicText(line, style = mono(if (failed) 9.sp else 8.sp, sub).copy(lineHeight = if (failed) 12.sp else androidx.compose.ui.unit.TextUnit.Unspecified), maxLines = if (failed) 3 else 1, overflow = TextOverflow.Ellipsis)
+            BasicText(line, style = mono(if (failed) 9.sp else 8.sp, sub).copy(lineHeight = if (failed) 12.sp else androidx.compose.ui.unit.TextUnit.Unspecified), maxLines = if (failed) 4 else 1, overflow = TextOverflow.Ellipsis)
         }
         if (!failed) BasicText(j.label, style = mono(8.sp, sub, w = 700), modifier = Modifier.graphicsLayer { })
     }
