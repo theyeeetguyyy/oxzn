@@ -247,12 +247,14 @@ class OxVm(app: Application) : AndroidViewModel(app) {
                 throw c
             } catch (t: Throwable) {
                 android.util.Log.w("oxzn", "probe failed: $url", t)
-                val raw = t.message ?: "couldn't read that link"
+                val raw = t.message?.ifBlank { null } ?: "couldn't read that link"
                 val line = raw.lines().lastOrNull { it.contains("ERROR") }?.substringAfter("ERROR:")?.trim()
                     ?: raw.lines().lastOrNull { it.isNotBlank() }?.trim() ?: raw
                 val friendly = when {
                     line.contains("confirm you", true) && line.contains("bot", true) ->
                         "YouTube wants a bot check on this network. oxzn updated yt-dlp and tried 5 ways. Switch between Wi-Fi and mobile data, then try again."
+                    line.contains("Remote end closed connection", true) || line.contains("Unable to download API page", true) ->
+                        "YouTube hung up on this network. oxzn updated yt-dlp and tried 5 ways. Switch between Wi-Fi and mobile data, then try again."
                     line.contains("Unsupported URL", true) -> "oxzn can't read that site. YouTube and SoundCloud links work best."
                     line.contains("Private video", true) -> "That video is private."
                     line.contains("unavailable", true) -> "That one is unavailable (removed, private or blocked where you are)."

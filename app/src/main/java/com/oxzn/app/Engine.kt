@@ -169,10 +169,19 @@ object Engine {
                 else onLine("[oxzn] bot check again, trying another way ($step/${RUNGS - 1})")
                 rung(req, step)
             }
+            // stderr is merged into the output here, so a failure's own message comes back empty;
+            // keep the last lines so the error (and the bot-wall check) can see what yt-dlp said
+            val tail = ArrayDeque<String>()
             try {
-                val res = using { yt.execute(req, "probe-${System.nanoTime()}", true) { _, _, line -> onLine(line) } }
+                val res = using { yt.execute(req, "probe-${System.nanoTime()}", true) { _, _, line ->
+                    synchronized(tail) { tail.addLast(line); if (tail.size > 12) tail.removeFirst() }
+                    onLine(line)
+                } }
                 return@withContext parse(url, JSONObject(res.out.trim().lines().last { it.startsWith("{") }), playlistUrl)
-            } catch (t: Throwable) {
+            } catch (t0: Throwable) {
+                val said = synchronized(tail) { tail.joinToString("\n") }
+                val t = if (t0 !is YoutubeDL.CanceledException && t0.message.isNullOrBlank() && said.isNotBlank())
+                    com.yausername.youtubedl_android.YoutubeDLException(said) else t0
                 if (t is YoutubeDL.CanceledException || !yt1 || !botWall(t.message) || step >= RUNGS - 1) throw t
                 step++
                 android.util.Log.i("oxzn", "yt ladder probe: step $step after ${t.message?.lines()?.lastOrNull { it.contains("ERROR") }?.take(140)}")
