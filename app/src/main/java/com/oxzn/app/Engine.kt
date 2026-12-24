@@ -79,7 +79,10 @@ object Engine {
         val m = msg ?: return false
         return m.contains("not a bot", true) || m.contains("confirm you", true) && m.contains("sign in", true) ||
             m.contains("HTTP Error 403", true) || m.contains("PO Token", true) ||
-            m.contains("Requested format is not available", true) || m.contains("Only images are available", true)
+            m.contains("Requested format is not available", true) || m.contains("Only images are available", true) ||
+            // YouTube also just hangs up on addresses it distrusts; another client asks a different endpoint
+            m.contains("Unable to download API page", true) || m.contains("Remote end closed connection", true) ||
+            m.contains("HTTP Error 429", true) || m.contains("Failed to extract any player response", true)
     }
 
     /**
@@ -113,6 +116,8 @@ object Engine {
             m.contains("Private video", true) -> "Private video, only its owner can play it"
             m.contains("members-only", true) || m.contains("join this channel", true) -> "Members-only video"
             m.contains("Video unavailable", true) || m.contains("not available", true) -> "Not available here, or taken down"
+            m.contains("Remote end closed connection", true) || m.contains("Unable to download API page", true) ->
+                "YouTube hung up on this network. oxzn updated yt-dlp and tried 5 ways. Switch Wi-Fi or mobile data, then tap to retry"
             m.contains("Unable to download webpage", true) || m.contains("timed out", true) ||
                 m.contains("Failed to resolve", true) || m.contains("Network is unreachable", true) -> "Couldn't reach the site. Check the connection"
             else -> m
