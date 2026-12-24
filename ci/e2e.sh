@@ -177,6 +177,7 @@ dump
 from=$(center "YOUTUBE")
 to=$(center "360")
 [ -z "$to" ] && to=$(center "240")
+[ -z "$to" ] && to=$(center "480")
 echo "drag $from -> $to"
 if [ -n "$from" ] && [ -n "$to" ]; then
   set -- $from; fx=$(( $1 + 40 )); fy=$(( $2 + 40 ))
@@ -190,6 +191,7 @@ if [ -n "$from" ] && [ -n "$to" ]; then
     sleep 3
   done
   sleep 2; shot 13-yt-done
+  adb logcat -d | grep -E "yt ladder|job .* failed|engine update" > shots/yt-download.txt
 fi
 adb shell ls -la /sdcard/Download/oxzn > shots/files.txt 2>&1
 
