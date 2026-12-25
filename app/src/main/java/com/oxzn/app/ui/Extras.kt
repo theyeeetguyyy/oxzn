@@ -468,7 +468,42 @@ fun StatsScreen(vm: OxVm) {
             BasicText("drawn from what you actually played. it never leaves this phone.", style = serif(18.sp, Ox.Dim))
             Spacer(Modifier.height(10.dp))
 
-            // the fingerprint: hours of the day as a ring, songs as petals, all breathing with the music
+            NoiseRing()
+            Row(Modifier.fillMaxWidth()) {
+                Big("%.1f".format(totalMs / 3_600_000f), "HOURS", Modifier.weight(1f))
+                Big("${songs.size}", "SONGS", Modifier.weight(1f))
+                Big("${days.count { it.value > 30_000 }}", "DAYS", Modifier.weight(1f))
+                val peak = hours.indices.maxByOrNull { hours[it] } ?: 0
+                Big(if (totalMs > 0) "%02d".format(peak) else "—", "PEAK HOUR", Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(16.dp))
+            BasicText("MOST PLAYED", style = display(22.sp, Ox.Bone))
+            Spacer(Modifier.height(6.dp))
+            top.take(10).forEachIndexed { i, s ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BasicText("%02d".format(i + 1), style = display(20.sp, if (i == 0) Ox.Acid else Ox.Dim), modifier = Modifier.width(40.dp))
+                    Column(Modifier.weight(1f)) {
+                        BasicText(s.title, style = mono(11.sp, Ox.Bone, w = 800), maxLines = 1)
+                        Box(Modifier.fillMaxWidth((s.ms / max(1f, (top.firstOrNull()?.ms ?: 1L).toFloat())).coerceIn(0.03f, 1f)).height(6.dp).background(Color(s.pal.getOrElse(0) { 0 })))
+                    }
+                    BasicText("${s.plays}×", style = mono(10.sp, Ox.Dim, w = 800), modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+            Spacer(Modifier.height(60.dp))
+        }
+    }
+}
+
+
+/** the fingerprint: hours of the day as a ring, songs as petals, all breathing with the music */
+@Composable
+fun NoiseRing() {
+    val songs by Stats.songs.collectAsState()
+    val hours by Stats.hours.collectAsState()
+    val lp = rememberLivePulse()
+    val top = songs.values.sortedByDescending { it.ms }.take(24)
+    val measurer = rememberTextMeasurer()
+    // the fingerprint: hours of the day as a ring, songs as petals, all breathing with the music
             Canvas(Modifier.fillMaxWidth().aspectRatio(1f)) {
                 lp.tick
                 val c = Offset(size.width / 2, size.height / 2)
@@ -505,29 +540,6 @@ fun StatsScreen(vm: OxVm) {
                     drawText(e, topLeft = c + Offset(-e.size.width / 2f, R * 0.3f))
                 }
             }
-            Row(Modifier.fillMaxWidth()) {
-                Big("%.1f".format(totalMs / 3_600_000f), "HOURS", Modifier.weight(1f))
-                Big("${songs.size}", "SONGS", Modifier.weight(1f))
-                Big("${days.count { it.value > 30_000 }}", "DAYS", Modifier.weight(1f))
-                val peak = hours.indices.maxByOrNull { hours[it] } ?: 0
-                Big(if (totalMs > 0) "%02d".format(peak) else "—", "PEAK HOUR", Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(16.dp))
-            BasicText("MOST PLAYED", style = display(22.sp, Ox.Bone))
-            Spacer(Modifier.height(6.dp))
-            top.take(10).forEachIndexed { i, s ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BasicText("%02d".format(i + 1), style = display(20.sp, if (i == 0) Ox.Acid else Ox.Dim), modifier = Modifier.width(40.dp))
-                    Column(Modifier.weight(1f)) {
-                        BasicText(s.title, style = mono(11.sp, Ox.Bone, w = 800), maxLines = 1)
-                        Box(Modifier.fillMaxWidth((s.ms / max(1f, (top.firstOrNull()?.ms ?: 1L).toFloat())).coerceIn(0.03f, 1f)).height(6.dp).background(Color(s.pal.getOrElse(0) { 0 })))
-                    }
-                    BasicText("${s.plays}×", style = mono(10.sp, Ox.Dim, w = 800), modifier = Modifier.padding(start = 8.dp))
-                }
-            }
-            Spacer(Modifier.height(60.dp))
-        }
-    }
 }
 
 @Composable

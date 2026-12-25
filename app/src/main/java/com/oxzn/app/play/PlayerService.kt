@@ -128,11 +128,19 @@ class PlayerService : MediaSessionService() {
                 Glyphs.newSong(kotlin.random.Random.nextInt(4))
                 val md = mediaItem?.mediaMetadata ?: return
                 Stats.started(this@PlayerService, md.title?.toString() ?: "", md.artist?.toString() ?: "", md.extras?.getIntArray("pal")?.toList() ?: Track.DEFAULT_PAL)
+                // the diary: the song before this one ended by itself (auto/repeat) or you moved on
+                val fin = reason == androidx.media3.common.Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
+                    reason == androidx.media3.common.Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
+                runCatching { Diary.begin(this@PlayerService, md.title?.toString() ?: "", md.artist?.toString() ?: "", mediaItem.mediaId, player.duration.takeIf { it > 0 } ?: 0L, fin) }
+            }
+            override fun onPlaybackStateChanged(state: Int) {
+                if (state == androidx.media3.common.Player.STATE_ENDED) runCatching { Diary.close(this@PlayerService, true) }
             }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 android.util.Log.e("oxzn", "player error", error)
             }
         })
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { Diary.load(this@PlayerService) }
         scope.launch { stripLoop() }
         scope.launch { deskLoop() }
         scope.launch { beatLoop() }
@@ -207,6 +215,7 @@ class PlayerService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        runCatching { Diary.close(this, false) }
         scope.cancel()
         cancelStrip()
         session?.release()
@@ -323,6 +332,7 @@ class PlayerService : MediaSessionService() {
                 if (player.isPlaying) {
                     val md = player.mediaMetadata
                     Stats.tick(this@PlayerService, md.title?.toString() ?: "", md.artist?.toString() ?: "", (nowMs - lastTick).coerceAtMost(1000))
+                    Diary.add(this@PlayerService, (nowMs - lastTick).coerceAtMost(1000), player.duration.takeIf { it > 0 } ?: 0L)
                 }
                 lastTick = nowMs
                 val a = Fx.loopA.value; val b = Fx.loopB.value

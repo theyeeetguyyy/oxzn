@@ -402,7 +402,7 @@ fun OxRoot(vm: OxVm) {
         AnimatedVisibility(
             visible = vm.statsOpen,
             enter = fadeIn(tween(1)), exit = fadeOut(tween(1, delayMillis = 240)),
-        ) { Entrance(Way.FLIP) { StatsScreen(vm) } }
+        ) { Entrance(Way.FLIP) { HistoryScreen(vm) } }
 
         // first launch: give oxzn its folder
         if (folderCard && vm.folder == null && !grabVisible && !vm.deskOpen && !vm.statsOpen && !vm.queueOpen && !vm.crateOpen && !vm.pickerOpen) {
