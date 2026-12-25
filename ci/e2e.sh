@@ -120,7 +120,7 @@ adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*2/10)) 300; sleep 1
 adb shell input keyevent KEYCODE_BACK; sleep 1
 reveal "STATS"; tap_text "STATS"; sleep 3; shot 30-stats
 # the listening diary: switch to all time, scroll through the chart and history, open a song
-tap_text "ALL TIME"; sleep 2; shot 30a-stats-all
+tap_text "ALL"; sleep 2; shot 30a-stats-all
 for k in 1 2 3; do adb shell input swipe $((SW/2)) $((SH*8/10)) $((SW/2)) $((SH*3/10)) 300; sleep 1; shot "30b-stats-scroll-$k"; done
 tap_text "Flickermood"; sleep 2; shot 30c-stats-song
 adb shell input keyevent KEYCODE_BACK; sleep 1

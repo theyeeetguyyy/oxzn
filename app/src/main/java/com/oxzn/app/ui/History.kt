@@ -63,7 +63,7 @@ import kotlin.math.max
 // ---------------------------------------------------------------- the numbers
 
 /** which stretch of time the stats cover; DAY means one day picked on the calendar */
-enum class Span(val label: String) { TODAY("TODAY"), WEEK("7 DAYS"), MONTH("30 DAYS"), YEAR("YEAR"), ALL("ALL TIME"), DAY("DAY") }
+enum class Span(val label: String) { TODAY("TODAY"), WEEK("7 DAYS"), MONTH("30 DAYS"), YEAR("YEAR"), ALL("ALL"), DAY("DAY") }
 enum class Order(val label: String) { PLAYS("PLAYS"), TIME("TIME"), LOVE("LOVE"), SKIPS("SKIPS"), RECENT("RECENT") }
 
 data class SongRow(
@@ -112,7 +112,7 @@ object Tastes {
         val acc = LinkedHashMap<String, Acc>()
         for (l in inSpan) {
             val a = acc.getOrPut(l.key) { Acc(l) }
-            if (l.counted) { a.plays++; a.days += l.day } else a.skips++
+            if (l.counted) { a.plays++; a.days += l.day } else if (l.skipped) a.skips++
             if (l.end == Diary.DONE) a.done++
             a.ms += l.ms
             if (l.t < a.first) a.first = l.t
@@ -166,7 +166,7 @@ object Tastes {
         for (x in playDays) { run = if (prev >= 0 && dayShift(prev, 1) == x) run + 1 else 1; best = max(best, run); prev = x }
 
         return Taste(
-            plays = scored.sumOf { it.plays }, skips = inSpan.count { !it.counted },
+            plays = scored.sumOf { it.plays }, skips = inSpan.count { it.skipped },
             ms = scored.sumOf { it.ms }, songs = scored,
             artists = artists, listens = inSpan.asReversed(), dayMs = dayMs,
             insights = insights(all, today, hearts), streak = streak, best = best, hours = hours,
@@ -209,7 +209,7 @@ object Tastes {
         val forgot = count.filter { it.value >= 4 && (last[it.key] ?: 0) < cut }.entries.sortedByDescending { it.value }.map { it.key }
         if (forgot.isNotEmpty()) out += Insight("MISS THESE?", t(forgot.first()), "${forgot.size} songs you loved, quiet for 2+ weeks · tap to queue", 0xFFFFB020.toInt(), forgot.take(20))
         // skipped far more than finished
-        val skips = all.groupBy { it.key }.mapValues { (_, l) -> l.count { !it.counted } to l.size }
+        val skips = all.groupBy { it.key }.mapValues { (_, l) -> l.count { it.skipped } to l.size }
         val jail = skips.filter { it.value.first >= 3 && it.value.first >= it.value.second * 0.6f }.entries.sortedByDescending { it.value.first }.map { it.key }
         if (jail.isNotEmpty()) out += Insight("SKIP JAIL", t(jail.first()), "${jail.size} songs you skip more than you hear", 0xFF8A8A8A.toInt(), jail)
         // after midnight
@@ -250,7 +250,10 @@ fun HistoryScreen(vm: OxVm) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Diary.load(ctx); Faves.load(ctx) } }
-    val all by Diary.all.collectAsState()
+    val saved by Diary.all.collectAsState()
+    val live by Diary.live.collectAsState()
+    // the song playing now counts as it goes (a listen under 30 s shows as a skip until it passes)
+    val all = remember(saved, live) { live?.let { saved + it } ?: saved }
     val legacy by Diary.legacy.collectAsState()
     val since by Diary.since.collectAsState()
     val hearts by Faves.hearts.collectAsState()
@@ -418,7 +421,7 @@ fun HistoryScreen(vm: OxVm) {
 
 private fun sorted(rows: List<SongRow>, order: Order, query: String): List<SongRow> {
     val q = query.trim().lowercase()
-    val f = rows.filter { (it.plays > 0 || it.skips > 0) && (q.isEmpty() || it.title.lowercase().contains(q) || it.artist.lowercase().contains(q)) }
+    val f = rows.filter { (it.plays > 0 || it.skips > 0 || it.ms > 0) && (q.isEmpty() || it.title.lowercase().contains(q) || it.artist.lowercase().contains(q)) }
     return when (order) {
         Order.PLAYS -> f.sortedWith(compareByDescending<SongRow> { it.plays }.thenByDescending { it.ms })
         Order.TIME -> f.sortedByDescending { it.ms }
@@ -573,8 +576,8 @@ private fun Spark(v: IntArray, m: Modifier) {
 @Composable
 private fun HistoryLine(l: Diary.Listen, onTap: () -> Unit) {
     val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(l.t))
-    val mark = when (l.end) { Diary.DONE -> "✓"; Diary.PART -> "◐"; else -> "SKIP" }
-    val markCol = when (l.end) { Diary.DONE -> Ox.Acid; Diary.PART -> Ox.Bone; else -> Ox.Flare }
+    val mark = when (l.end) { Diary.DONE -> "✓"; Diary.PART -> "◐"; Diary.LIVE -> "NOW"; else -> "SKIP" }
+    val markCol = when (l.end) { Diary.DONE -> Ox.Acid; Diary.PART -> Ox.Bone; Diary.LIVE -> Ox.Ice; else -> Ox.Flare }
     Row(Modifier.fillMaxWidth().clickable(onClick = onTap).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         BasicText(time, style = mono(9.sp, Ox.Dim, w = 700), modifier = Modifier.width(44.dp))
         Column(Modifier.weight(1f)) {
@@ -594,7 +597,7 @@ private fun SongSheet(
 ) {
     val mine = remember(key, all) { all.filter { it.key == key } }
     val counted = mine.count { it.counted }
-    val skips = mine.size - counted
+    val skips = mine.count { it.skipped }
     val done = mine.count { it.end == Diary.DONE }
     val ms = mine.sumOf { it.ms }
     val today = Diary.dayOf(System.currentTimeMillis())

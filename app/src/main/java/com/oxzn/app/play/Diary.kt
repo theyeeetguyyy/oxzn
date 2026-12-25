@@ -16,6 +16,7 @@ object Diary {
     const val DONE = 0      // played to the end
     const val SKIP = 1      // left before it counted
     const val PART = 2      // counted, but you moved on before the end
+    const val LIVE = 3      // still playing and not yet counted
 
     data class Listen(
         val t: Long,          // when it started
@@ -29,13 +30,16 @@ object Diary {
         val hour: Int,
         val day: Int,         // yyyyDDD in local time
     ) {
-        val counted get() = end != SKIP
+        val counted get() = end == DONE || end == PART
+        val skipped get() = end == SKIP
     }
 
     /** a song's totals from before the diary existed, so all-time numbers don't start at zero */
     data class Old(val title: String, val artist: String, val plays: Int, val ms: Long)
 
     val all = MutableStateFlow<List<Listen>>(emptyList())
+    /** the song playing right now, as it stands, so the stats count it before it ends */
+    val live = MutableStateFlow<Listen?>(null)
     val legacy = MutableStateFlow<Map<String, Old>>(emptyMap())
     /** when the diary started keeping listens */
     val since = MutableStateFlow(0L)
@@ -44,6 +48,7 @@ object Diary {
     private var cur: Open? = null
     private var loaded = false
     private var lastPark = 0L
+    private var lastLive = 0L
 
     fun keyOf(title: String, artist: String) = (title.trim() + "|" + artist.trim()).lowercase()
 
@@ -108,6 +113,7 @@ object Diary {
         close(ctx, prevFinished)
         if (title.isBlank()) return
         cur = Open(System.currentTimeMillis(), keyOf(title, artist), title, artist, uri, dur.coerceAtLeast(0))
+        live.value = liveOf(cur!!)
     }
 
     /** called about once a second while music plays */
@@ -117,11 +123,14 @@ object Diary {
         if (dur > 0) c.dur = dur
         // park the open listen now and then, so a killed app doesn't lose it
         val now = System.currentTimeMillis()
+        if (now - lastLive > 5_000) { lastLive = now; live.value = liveOf(c) }
         if (now - lastPark > 15_000) {
             lastPark = now
             ctx.getSharedPreferences("diary", 0).edit().putString("open", json(snapshot(c, false))).apply()
         }
     }
+
+    private fun liveOf(c: Open): Listen = snapshot(c, false).let { if (it.end == SKIP) it.copy(end = LIVE) else it }
 
     private fun snapshot(c: Open, finished: Boolean): Listen {
         val counted = c.ms >= 30_000 || (c.dur > 0 && c.ms >= c.dur / 2)
@@ -137,6 +146,7 @@ object Diary {
     @Synchronized fun close(ctx: Context, finished: Boolean) {
         val c = cur ?: return
         cur = null
+        live.value = null
         ctx.getSharedPreferences("diary", 0).edit().remove("open").apply()
         if (c.ms < 2_000 && !finished) return
         val l = snapshot(c, finished)
