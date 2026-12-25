@@ -1,0 +1,10 @@
+12-25 10:09:48.579  3463  3531 I oxzn    : engine update DONE -> yt-dlp 2026.12.12
+12-25 10:15:46.329  3463  7606 I oxzn    : yt ladder probe: step 1 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:50.978  3463  7606 I oxzn    : yt ladder probe: step 2 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:53.543  3463  7605 I oxzn    : yt ladder job 1798193340321: step 1 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:55.230  3463  7606 I oxzn    : yt ladder probe: step 3 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:57.599  3463  7605 I oxzn    : yt ladder job 1798193340321: step 2 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:59.007  3463  7606 I oxzn    : yt ladder probe: step 4 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:16:01.429  3463  7605 I oxzn    : yt ladder job 1798193340321: step 3 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:16:04.629  3463  7605 I oxzn    : yt ladder job 1798193340321: step 4 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:16:11.355  3463  7605 W oxzn    : job 1798193340321 failed

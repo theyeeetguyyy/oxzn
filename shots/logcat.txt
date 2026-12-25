@@ -1,0 +1,400 @@
+12-25 10:23:37.475 10266 10266 I AndroidRuntime: Using default boot image
+12-25 10:23:37.479 10266 10266 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:23:37.564 10266 10266 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:23:39.417 10082 10082 I oxzn    : perf wall rebuilds/5s=0
+12-25 10:23:39.550 10266 10266 D AndroidRuntime: Shutting down VM
+12-25 10:23:43.751 10295 10295 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:23:43.753 10295 10295 I AndroidRuntime: Using default boot image
+12-25 10:23:43.753 10295 10295 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:23:43.803 10295 10295 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:23:44.418 10082 10082 I oxzn    : perf wall rebuilds/5s=2
+12-25 10:23:44.840 10295 10295 D AndroidRuntime: Shutting down VM
+12-25 10:23:45.723  1037  1037 V AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app tried to update with no queue
+12-25 10:23:45.726  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.729  1037  1037 V AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app
+12-25 10:23:45.729  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.729  1037  1037 W AudioMediaPlayerWrapper: onMetadataChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.729  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=920632, actions=7339703, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.729  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.730  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=920632, actions=7339703, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.730  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.731  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=920634, actions=7339703, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.731  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.731  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=920634, actions=7339703, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.731  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.733  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=920636, actions=7339703, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.733   527  2034 I MediaFocusControl: requestAudioFocus() from uid/pid 10192/10082 AA=USAGE_MEDIA/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@c19a5bcA1.e@2d30945 callingPack=com.oxzn.app req=1 flags=0x0 sdk=36
+12-25 10:23:45.734   527  2034 I MediaSessionStack: onPlaybackStateChanged - Pushing session to top | record: com.oxzn.app/androidx.media3.session.id. (userId=0)
+12-25 10:23:45.734 10082 10082 I oxzn    : playWhenReady=true reason=1
+12-25 10:23:45.735  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.737  1579  1654 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/oxzn/Flickermood.m4a. Uid: 10192
+12-25 10:23:45.742  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PAUSED(2), position=0, buffered position=0, speed=0.0, updated=920636, actions=7339703, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.742  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.751  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=920637, actions=7339703, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.751  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.751  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=920637, actions=7339703, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.751  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.791   527   605 I ActivityManager: Background started FGS: Allowed [callingPackage: com.oxzn.app; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=androidx.media3.session.MediaSessionService cmp=com.oxzn.app/.play.PlayerService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+12-25 10:23:45.792   527   605 I ActivityManager: Background started FGS: Allowed [callingPackage: com.oxzn.app; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=androidx.media3.session.MediaSessionService cmp=com.oxzn.app/.play.PlayerService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]; startForegroundDelayMs:16429
+12-25 10:23:45.811  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:45.813  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.815  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:45.816  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.830  1037  1037 V AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app
+12-25 10:23:45.831  1037  1037 W AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.831  1037  1037 V AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app
+12-25 10:23:45.831  1037  1037 W AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.835  1037  1037 V AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app
+12-25 10:23:45.835  1037  1037 W AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.838  1037  1037 V AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app
+12-25 10:23:45.838  1037  1037 W AudioMediaPlayerWrapper: onQueueChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.839  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:45.839  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.840  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:45.845  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.852  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=920744, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.852  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.852  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=BUFFERING(6), position=0, buffered position=0, speed=0.0, updated=920744, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.852  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.885  1037  1037 W AudioMediaPlayerWrapper: onMetadataChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.888  1037  1037 W AudioMediaPlayerWrapper: onMetadataChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.888  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=0, buffered position=94876, speed=1.0, updated=920781, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.889  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:45.890  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.898  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=0, buffered position=94876, speed=1.0, updated=920781, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.898  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:45.899  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=0, buffered position=94876, speed=1.0, updated=920781, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.899  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:45.900  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:45.902  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=0, buffered position=94876, speed=1.0, updated=920781, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:45.902  1037  1037 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app tried to update with no new data
+12-25 10:23:48.943  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=2971, buffered position=101192, speed=1.0, updated=923845, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:48.944  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:48.945  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:48.945  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=2971, buffered position=101192, speed=1.0, updated=923845, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:48.946  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:48.946  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:49.440 10082 10082 I oxzn    : perf wall rebuilds/5s=16
+12-25 10:23:52.011  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=6036, buffered position=101192, speed=1.0, updated=926913, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:52.012  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:52.012  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:52.013  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=6036, buffered position=101192, speed=1.0, updated=926913, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:52.015  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:52.015  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:53.790 10330 10330 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:23:53.795 10330 10330 I AndroidRuntime: Using default boot image
+12-25 10:23:53.795 10330 10330 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:23:53.941 10330 10330 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:23:54.448 10082 10082 I oxzn    : perf wall rebuilds/5s=32
+12-25 10:23:55.093  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=9120, buffered position=101192, speed=1.0, updated=929996, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:55.098  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:55.099  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:55.101  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=9120, buffered position=101192, speed=1.0, updated=929996, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:55.103  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:55.104  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:55.238 10330 10330 D AndroidRuntime: Shutting down VM
+12-25 10:23:56.417 10082 10082 I oxzn    : viz PLASMA
+12-25 10:23:58.122  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=12094, buffered position=101192, speed=1.0, updated=933025, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:58.126  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:58.127  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:58.127  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=12094, buffered position=101192, speed=1.0, updated=933025, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:23:58.128  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:23:58.129  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:23:59.464 10082 10082 I oxzn    : perf wall rebuilds/5s=13
+12-25 10:23:59.510 10354 10354 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:23:59.513 10354 10354 I AndroidRuntime: Using default boot image
+12-25 10:23:59.513 10354 10354 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:23:59.615 10354 10354 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:24:00.765 10354 10354 D AndroidRuntime: Shutting down VM
+12-25 10:24:01.161  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=15135, buffered position=101192, speed=1.0, updated=936064, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:01.162  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:01.162  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:01.163  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=15135, buffered position=101192, speed=1.0, updated=936064, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:01.164  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:01.164  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:04.198  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=18172, buffered position=101192, speed=1.0, updated=939101, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:04.200  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:04.201  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:04.241  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=18172, buffered position=101192, speed=1.0, updated=939101, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:04.241  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:04.242  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:04.498 10082 10082 I oxzn    : perf wall rebuilds/5s=22
+12-25 10:24:07.267  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=21153, buffered position=101192, speed=1.0, updated=942169, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:07.267  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:07.268  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:07.270  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=21153, buffered position=101192, speed=1.0, updated=942169, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:07.271  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:07.271  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:09.537 10082 10082 I oxzn    : perf wall rebuilds/5s=32
+12-25 10:24:10.304  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=24198, buffered position=101192, speed=1.0, updated=945206, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:10.305  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:10.306  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:10.306  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=24198, buffered position=101192, speed=1.0, updated=945206, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:10.307  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:10.307  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:13.366  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=27255, buffered position=101192, speed=1.0, updated=948268, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:13.368  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:13.412  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:13.414  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=27255, buffered position=101192, speed=1.0, updated=948268, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:13.415  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:13.416  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:14.574 10082 10082 I oxzn    : perf wall rebuilds/5s=19
+12-25 10:24:16.434  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=30251, buffered position=101192, speed=1.0, updated=951337, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:16.437  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:16.438  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:16.439  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=30251, buffered position=101192, speed=1.0, updated=951337, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:16.440  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:16.441  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:19.472  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=33254, buffered position=101192, speed=1.0, updated=954374, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:19.473  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:19.474  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:19.475  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=33254, buffered position=101192, speed=1.0, updated=954374, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:19.475  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:19.477  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:19.578 10082 10082 I oxzn    : perf wall rebuilds/5s=23
+12-25 10:24:22.546  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=36364, buffered position=101192, speed=1.0, updated=957448, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:22.546  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:22.551  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:22.586  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=36364, buffered position=101192, speed=1.0, updated=957448, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:22.587  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:22.590  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:24.589 10082 10082 I oxzn    : perf wall rebuilds/5s=26
+12-25 10:24:25.649  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=39467, buffered position=101192, speed=1.0, updated=960551, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:25.667  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:25.690  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:25.690  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=39467, buffered position=101192, speed=1.0, updated=960551, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:25.691  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:25.692  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:28.696  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=42502, buffered position=101192, speed=1.0, updated=963599, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:28.697  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:28.697  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:28.697  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=42502, buffered position=101192, speed=1.0, updated=963599, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:28.698  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:28.699  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:29.607 10082 10082 I oxzn    : perf wall rebuilds/5s=9
+12-25 10:24:30.078 10399 10399 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:24:30.085 10399 10399 I AndroidRuntime: Using default boot image
+12-25 10:24:30.086 10399 10399 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:24:30.221 10399 10399 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:24:31.783  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=45589, buffered position=101192, speed=1.0, updated=966686, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:31.784  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:31.786  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:31.787  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=45589, buffered position=101192, speed=1.0, updated=966686, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:31.787  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:31.788  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:33.015 10399 10399 D AndroidRuntime: Shutting down VM
+12-25 10:24:33.972 10418 10418 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:24:33.975 10418 10418 I AndroidRuntime: Using default boot image
+12-25 10:24:33.975 10418 10418 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:24:34.133 10418 10418 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:24:34.633 10082 10082 I oxzn    : perf wall rebuilds/5s=17
+12-25 10:24:34.867  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=48673, buffered position=101192, speed=1.0, updated=969770, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:34.868  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:34.915  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:34.916  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=48673, buffered position=101192, speed=1.0, updated=969770, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:34.916  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:34.920  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:35.529 10418 10418 D AndroidRuntime: Shutting down VM
+12-25 10:24:38.162 10440 10440 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:24:38.181 10440 10440 I AndroidRuntime: Using default boot image
+12-25 10:24:38.182 10440 10440 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:24:38.374 10440 10440 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:24:39.598 10440 10440 D AndroidRuntime: Shutting down VM
+12-25 10:24:39.640 10082 10082 I oxzn    : perf wall rebuilds/5s=19
+12-25 10:24:40.543  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=54348, buffered position=153646, speed=1.0, updated=975446, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:40.551  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:40.609  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:40.632  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=54348, buffered position=153646, speed=1.0, updated=975446, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:40.633  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:40.633  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:40.723 10082 10089 I com.oxzn.app: Background young concurrent copying GC freed 225736(7868KB) AllocSpace objects, 2(104KB) LOS objects, 39% free, 12MB/19MB, paused 17us,15us total 177.063ms
+12-25 10:24:40.761 10456 10456 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:24:40.764 10456 10456 I AndroidRuntime: Using default boot image
+12-25 10:24:40.764 10456 10456 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:24:40.843 10456 10456 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:24:43.601  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=57397, buffered position=153646, speed=1.0, updated=978500, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:43.639  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:43.640  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:43.640  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=57397, buffered position=153646, speed=1.0, updated=978500, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:43.641  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:43.641  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:43.646 10456 10456 D AndroidRuntime: Shutting down VM
+12-25 10:24:44.668 10082 10082 I oxzn    : perf wall rebuilds/5s=23
+12-25 10:24:44.810 10082 10088 I com.oxzn.app: Compiler allocated 5654KB to compile void V3.d.h(g3.F1, K.p, int)
+12-25 10:24:46.597  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=60345, buffered position=153646, speed=1.0, updated=981500, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:46.598  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:46.598  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:46.599  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=60345, buffered position=153646, speed=1.0, updated=981500, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:46.599  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:46.600  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:47.729 10478 10478 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:24:47.731 10478 10478 I AndroidRuntime: Using default boot image
+12-25 10:24:47.731 10478 10478 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:24:47.798 10478 10478 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:24:48.293 10082 10088 I com.oxzn.app: Compiler allocated 6740KB to compile void g3.y0.b(g3.F1, K.p, int)
+12-25 10:24:48.839 10478 10478 D AndroidRuntime: Shutting down VM
+12-25 10:24:49.597  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=63348, buffered position=153646, speed=1.0, updated=984500, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:49.598  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:49.599  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:49.599  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=63348, buffered position=153646, speed=1.0, updated=984500, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:49.600  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:49.600  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:49.672 10082 10082 I oxzn    : perf wall rebuilds/5s=36
+12-25 10:24:52.598  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=66345, buffered position=153646, speed=1.0, updated=987501, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:52.599  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:52.599  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:52.600  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=66345, buffered position=153646, speed=1.0, updated=987501, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:52.600  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:52.601  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:54.672 10082 10082 I oxzn    : perf wall rebuilds/5s=50
+12-25 10:24:55.599  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=69346, buffered position=153646, speed=1.0, updated=990501, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:55.599  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:55.600  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:55.600  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=69346, buffered position=153646, speed=1.0, updated=990501, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:55.600  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:55.601  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:58.600  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=72350, buffered position=153646, speed=1.0, updated=993502, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:58.601  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:58.604  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:58.605  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=72350, buffered position=153646, speed=1.0, updated=993502, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:24:58.606  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:24:58.607  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:24:59.673 10082 10082 I oxzn    : perf wall rebuilds/5s=41
+12-25 10:25:01.601  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=75353, buffered position=153646, speed=1.0, updated=996504, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:01.604  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:01.604  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:01.606  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=75353, buffered position=153646, speed=1.0, updated=996504, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:01.606  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:01.607  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:04.603  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=78351, buffered position=153646, speed=1.0, updated=999504, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:04.604  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:04.605  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:04.605  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=78351, buffered position=153646, speed=1.0, updated=999504, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:04.606  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:04.607  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:04.674 10082 10082 I oxzn    : perf wall rebuilds/5s=64
+12-25 10:25:07.605  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=81354, buffered position=153646, speed=1.0, updated=1002507, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:07.605  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:07.606  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:07.607  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=81354, buffered position=153646, speed=1.0, updated=1002507, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:07.607  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:07.609  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:09.688 10082 10082 I oxzn    : perf wall rebuilds/5s=60
+12-25 10:25:10.659  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=84404, buffered position=153646, speed=1.0, updated=1005561, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:10.660  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:10.661  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:10.662  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=84404, buffered position=153646, speed=1.0, updated=1005561, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:10.662  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:10.663  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:11.310 10521 10521 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:25:11.313 10521 10521 I AndroidRuntime: Using default boot image
+12-25 10:25:11.313 10521 10521 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:25:11.390 10521 10521 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:25:12.788 10521 10521 D AndroidRuntime: Shutting down VM
+12-25 10:25:13.733  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=87488, buffered position=153646, speed=1.0, updated=1008635, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:13.735  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:13.736  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:13.737  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=87488, buffered position=153646, speed=1.0, updated=1008635, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:13.738  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:13.738  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:14.115   527   544 V WindowManager:     info={id=27 t=TO_FRONT f=0x80 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{55c5e1c Task{e8ab4fd #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xb20e31 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{WCT{RemoteToken{e971d19 Task{6adf7a9 #12 type=standard A=10192:com.oxzn.app}}} m=TO_BACK f=NONE leash=Surface(name=Task=12)/@0x2600ec7 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{41e5599 token=android.os.Binder@e93dee0})/@0x93dafb5 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-25 10:25:14.704 10082 10082 I oxzn    : perf wall rebuilds/5s=28
+12-25 10:25:16.739  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=90488, buffered position=153646, speed=1.0, updated=1011640, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:16.739  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:16.740  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:16.740  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=90488, buffered position=153646, speed=1.0, updated=1011640, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:16.741  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:16.741  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:16.988 10549 10549 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 10:25:16.991 10549 10549 I AndroidRuntime: Using default boot image
+12-25 10:25:16.991 10549 10549 I AndroidRuntime: Leaving lock profiling enabled
+12-25 10:25:17.049 10549 10549 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 10:25:18.111 10549 10549 D AndroidRuntime: Shutting down VM
+12-25 10:25:19.705 10082 10082 I oxzn    : perf wall rebuilds/5s=0
+12-25 10:25:19.741  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=93496, buffered position=153646, speed=1.0, updated=1014643, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:19.741  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:19.742  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:19.742  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=93496, buffered position=153646, speed=1.0, updated=1014643, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:19.743  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:19.744  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:22.742  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=96493, buffered position=153646, speed=1.0, updated=1017644, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:22.742  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:22.743  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:22.743  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=96493, buffered position=153646, speed=1.0, updated=1017644, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:22.743  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:22.744  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:24.705 10082 10082 I oxzn    : perf wall rebuilds/5s=0
+12-25 10:25:25.743  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=99490, buffered position=153646, speed=1.0, updated=1020646, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:25.744  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:25.744  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:25.744  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=99490, buffered position=153646, speed=1.0, updated=1020646, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:25.745  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:25.745  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:28.743  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=102499, buffered position=153646, speed=1.0, updated=1023646, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:28.744  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:28.745  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:28.745  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=102499, buffered position=153646, speed=1.0, updated=1023646, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:28.746  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:28.746  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:29.705 10082 10082 I oxzn    : perf wall rebuilds/5s=0
+12-25 10:25:32.910  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=106658, buffered position=206100, speed=1.0, updated=1027813, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:32.911  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:32.912  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:32.912  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=106658, buffered position=206100, speed=1.0, updated=1027813, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:32.915  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:32.916  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:34.706 10082 10082 I oxzn    : perf wall rebuilds/5s=0
+12-25 10:25:35.910  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=109664, buffered position=206100, speed=1.0, updated=1030813, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:35.911  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:35.912  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:35.912  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=109664, buffered position=206100, speed=1.0, updated=1030813, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:35.913  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:35.913  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:38.972  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=112726, buffered position=206100, speed=1.0, updated=1033875, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:38.975  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:38.976  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:38.979  1037  1037 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.oxzn.app : PlaybackState {state=PLAYING(3), position=112726, buffered position=206100, speed=1.0, updated=1033875, actions=7340031, custom actions=[], active item id=0, error=null}
+12-25 10:25:38.981  1037  1037 D AudioMediaPlayerWrapper: com.oxzn.app Only Title and Artist info sync for metadata
+12-25 10:25:38.983  1037  1037 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.oxzn.app
+12-25 10:25:39.752 10082 10082 I oxzn    : perf wall rebuilds/5s=8
+12-25 10:25:41.349   527   555 I ActivityManager: Force stopping com.oxzn.app appid=10192 user=-1: installPackageLI
+12-25 10:25:41.351   527   555 I ActivityManager: Killing 10082:com.oxzn.app/u0a192 (adj 0): stop com.oxzn.app due to installPackageLI
+12-25 10:25:41.352   527   555 W ActivityTaskManager: Force removing ActivityRecord{8937f30 u0 com.oxzn.app/.MainActivity t12 f}}: app died, no saved state
+12-25 10:25:41.362   842   877 V WindowManagerShell: Transition requested: android.os.BinderProxy@769ee85 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { act=com.oxzn.app.PLAYER flg=0x10000000 cmp=com.oxzn.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.oxzn.app/com.oxzn.app.MainActivity} numActivities=0 lastActiveTime=903050 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ea544da} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 10:25:41.391   527   579 I PackageManager: Update package com.oxzn.app code path from /data/app/~~dPxNzgS5ZrO7T6RVCxIhQA==/com.oxzn.app-A-GWU082Bchzqd2AIN3pzQ== to /data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==; Retain data and using new
+12-25 10:25:41.406   527  2572 I ImeTracker: com.oxzn.app:e39ea56: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-25 10:25:41.406   527  2572 I ImeTracker: com.oxzn.app:e39ea56: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 10:25:41.406   527  2572 I WindowManager: WIN DEATH: Window{c8c7e89 u0 com.oxzn.app/com.oxzn.app.MainActivity}
+12-25 10:25:41.406   527  2572 W InputManager-JNI: Input channel object 'c8c7e89 com.oxzn.app/com.oxzn.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 10:25:41.407   527  2569 I MediaSessionStack: removeSession | record: com.oxzn.app/androidx.media3.session.id. (userId=0)
+12-25 10:25:41.410  1037  1037 W AudioMediaPlayerWrapper: The session was destroyed com.oxzn.app
+12-25 10:25:41.411  1037  1037 D MediaPlayerList: sessionUpdatedCallback(): packageName: com.oxzn.app
+12-25 10:25:41.464   527  2549 V ActivityManager: Got obituary of 10082:com.oxzn.app
+12-25 10:25:41.486   527   548 W WindowManager: Failed to deliver inset control state change to w=Window{c8c7e89 u0 com.oxzn.app/com.oxzn.app.MainActivity EXITING}
+12-25 10:25:41.519   527   544 V WindowManager: Sent Transition #28 createdAt=12-25 10:25:41.353 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { act=com.oxzn.app.PLAYER flg=0x10000000 cmp=com.oxzn.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.oxzn.app/com.oxzn.app.MainActivity} numActivities=0 lastActiveTime=903050 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{e971d19 Task{6adf7a9 #12 type=standard A=10192:com.oxzn.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 10:25:41.523   527   544 V WindowManager:     info={id=28 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e971d19 Task{6adf7a9 #12 type=standard A=10192:com.oxzn.app}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0x2600ec7 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{WCT{RemoteToken{55c5e1c Task{e8ab4fd #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xb20e31 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{41e5599 token=android.os.Binder@e93dee0})/@0x93dafb5 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-25 10:25:41.530  1037  1037 W AudioMediaPlayerWrapper: The session was destroyed com.oxzn.app
+12-25 10:25:41.530  1037  1037 D MediaPlayerList: sessionUpdatedCallback(): packageName: com.oxzn.app
+12-25 10:25:41.539 10599 10599 W ziparchive: Unable to open '/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/base.dm': No such file or directory
+12-25 10:25:41.539 10599 10599 W ziparchive: Unable to open '/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/base.dm': No such file or directory
+12-25 10:25:41.548 10599 10599 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:2.0.71,app-version-code:71,art-version:340818082
+12-25 10:25:41.548 10599 10599 I artd    : Opened FDs: 7:/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/base.apk 8:/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/oat/x86_64/base.odex.C1slZS.tmp 9:/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/oat/x86_64/base.vdex.xD01iU.tmp 10:/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/oat/x86_64/base.odex.swap.stpFl0.tmp 
+12-25 10:25:41.560   527   548 W WindowManager: Failed to deliver inset control state change to w=Window{c8c7e89 u0 com.oxzn.app/com.oxzn.app.MainActivity EXITING}
+12-25 10:25:41.595 10604 10604 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:2.0.71,app-version-code:71,art-version:340818082
+12-25 10:25:41.596 10604 10604 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:2.0.71,app-version-code:71,art-version:340818082
+12-25 10:25:41.753   527  2156 W WindowManager: Exception thrown during dispatchAppVisibility Window{c8c7e89 u0 com.oxzn.app/com.oxzn.app.MainActivity EXITING}
+12-25 10:25:41.852   527   579 I ArtService: Dexopt result: [packageName = com.oxzn.app] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~s9VGMyPBEnzzHMXMflsN-w==/com.oxzn.app-bKPjXWij0_X3o33zKbEpzQ==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=305, dex2oatCpuTimeMillis=340, sizeBytes=187884, sizeBeforeBytes=0}
+12-25 10:25:41.860   527   579 I ActivityManager: Force stopping com.oxzn.app appid=10192 user=0: pkg removed
+12-25 10:25:41.906  1061  1061 D CarrierSvcBindHelper: onPackageUpdateFinished: com.oxzn.app
+12-25 10:25:41.906  1061  1061 D CarrierSvcBindHelper: onPackageModified: com.oxzn.app
+12-25 10:25:41.907   527   638 W PackageConfigPersister: App-specific configuration not found for packageName: com.oxzn.app and userId: 0
+12-25 10:25:41.910  1061  1294 D ImsResolver: maybeAddedImsService, packageName: com.oxzn.app
+12-25 10:25:41.912   527   813 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.oxzn.app, mAppProcessToken='null'}
+12-25 10:25:41.915   527   527 I Telecom : CarModeTracker: Package com.oxzn.app is not tracked.: SSH.oR@BCA🔒
+12-25 10:25:41.923   527   527 W AlarmManager: Package com.oxzn.app, uid 10192 lost permission to set exact alarms!
+12-25 10:25:41.950   527   813 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.oxzn.app, mAppProcessToken='null'}
+12-25 10:25:41.974   843   843 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.oxzn.app, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-25 10:25:42.118   527   554 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.oxzn.app/com.oxzn.app.play.OxWidget} won't be persisted.
+12-25 10:25:42.129  1578  1578 I AiAiEcho: AppFetcherImpl onPackageChanged com.oxzn.app.
+12-25 10:25:42.134  1578 10615 I AiAiEcho: AppIndexer Package:[com.oxzn.app] UserProfile:[0] Enabled:[true].
+12-25 10:25:42.139  1578 10615 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.oxzn.app], userId:[0], reason:[package is updated.].

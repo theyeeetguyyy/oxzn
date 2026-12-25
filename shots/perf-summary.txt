@@ -1,0 +1,6 @@
+new-crate    frames=  902 janky= 0.00% p50=20ms p90=21ms p99=23ms ui-work med=0.27ms p90=0.44ms (of which rebuild/animate 0.16ms) cpu=24.0,23.0,25.5
+new-desk     frames=  902 janky= 0.00% p50=21ms p90=23ms p99=24ms ui-work med=0.97ms p90=2.62ms (of which rebuild/animate 0.38ms) cpu=24.0,26.5,24.5
+new-wall     frames=  427 janky=98.36% p50=93ms p90=105ms p99=150ms ui-work med=1.05ms p90=2.94ms (of which rebuild/animate 0.45ms) cpu=85.7,80.5,87.0
+old-crate    frames=  902 janky= 0.00% p50=20ms p90=21ms p99=23ms ui-work med=0.18ms p90=0.28ms (of which rebuild/animate 0.11ms) cpu=20.0,20.5,22.0
+old-desk     frames=  900 janky= 0.11% p50=22ms p90=23ms p99=25ms ui-work med=1.08ms p90=2.49ms (of which rebuild/animate 0.45ms) cpu=36.0,33.5,33.0
+old-wall     frames=  437 janky=99.31% p50=89ms p90=105ms p99=150ms ui-work med=1.13ms p90=3.47ms (of which rebuild/animate 0.46ms) cpu=76.0,83.5,83.0

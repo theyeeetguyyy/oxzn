@@ -1,0 +1,1625 @@
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:08:58 host used=5621MB free=10361MB qemu rss=4670MB'
+10:08:58 host used=5621MB free=10361MB qemu rss=4670MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:03 host used=5692MB free=10290MB qemu rss=4735MB'
+10:09:03 host used=5692MB free=10290MB qemu rss=4735MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:08 host used=5724MB free=10258MB qemu rss=4753MB'
+10:09:08 host used=5724MB free=10258MB qemu rss=4753MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:13 host used=5712MB free=10270MB qemu rss=4761MB'
+10:09:13 host used=5712MB free=10270MB qemu rss=4761MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:18 host used=5721MB free=10261MB qemu rss=4761MB'
+10:09:18 host used=5721MB free=10261MB qemu rss=4761MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:09:24 host used=5722MB free=10260MB qemu rss=4761MB'
+10:09:24 host used=5722MB free=10260MB qemu rss=4761MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:29 host used=5724MB free=10258MB qemu rss=4761MB'
+10:09:29 host used=5724MB free=10258MB qemu rss=4761MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:34 host used=5723MB free=10259MB qemu rss=4762MB'
+10:09:34 host used=5723MB free=10259MB qemu rss=4762MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:09:39 host used=5720MB free=10263MB qemu rss=4762MB'
+10:09:39 host used=5720MB free=10263MB qemu rss=4762MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:44 host used=5727MB free=10255MB qemu rss=4762MB'
+10:09:44 host used=5727MB free=10255MB qemu rss=4762MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:09:49 host used=5720MB free=10262MB qemu rss=4762MB'
+10:09:49 host used=5720MB free=10262MB qemu rss=4762MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:54 host used=5720MB free=10262MB qemu rss=4762MB'
+10:09:54 host used=5720MB free=10262MB qemu rss=4762MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:09:59 host used=5722MB free=10260MB qemu rss=4762MB'
+10:09:59 host used=5722MB free=10260MB qemu rss=4762MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:04 host used=5722MB free=10260MB qemu rss=4762MB'
+10:10:04 host used=5722MB free=10260MB qemu rss=4762MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:09 host used=5722MB free=10260MB qemu rss=4762MB'
+10:10:09 host used=5722MB free=10260MB qemu rss=4762MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:14 host used=5728MB free=10254MB qemu rss=4767MB'
+10:10:14 host used=5728MB free=10254MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:10:19 host used=5729MB free=10253MB qemu rss=4767MB'
+10:10:19 host used=5729MB free=10253MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:10:24 host used=5731MB free=10251MB qemu rss=4767MB'
+10:10:24 host used=5731MB free=10251MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:29 host used=5731MB free=10251MB qemu rss=4767MB'
+10:10:29 host used=5731MB free=10251MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:34 host used=5733MB free=10249MB qemu rss=4767MB'
+10:10:34 host used=5733MB free=10249MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:10:39 host used=5734MB free=10248MB qemu rss=4767MB'
+10:10:39 host used=5734MB free=10248MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:44 host used=5734MB free=10248MB qemu rss=4767MB'
+10:10:44 host used=5734MB free=10248MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:49 host used=5733MB free=10249MB qemu rss=4767MB'
+10:10:49 host used=5733MB free=10249MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:54 host used=5737MB free=10245MB qemu rss=4767MB'
+10:10:54 host used=5737MB free=10245MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:10:59 host used=5739MB free=10243MB qemu rss=4767MB'
+10:10:59 host used=5739MB free=10243MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:11:04 host used=5742MB free=10240MB qemu rss=4767MB'
+10:11:04 host used=5742MB free=10240MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:11:09 host used=5741MB free=10241MB qemu rss=4767MB'
+10:11:09 host used=5741MB free=10241MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:11:14 host used=5741MB free=10241MB qemu rss=4767MB'
+10:11:14 host used=5741MB free=10241MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:11:19 host used=5741MB free=10241MB qemu rss=4767MB'
+10:11:19 host used=5741MB free=10241MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:11:24 host used=5743MB free=10239MB qemu rss=4767MB'
+10:11:24 host used=5743MB free=10239MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:11:30 host used=5744MB free=10238MB qemu rss=4767MB'
+10:11:30 host used=5744MB free=10238MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:11:35 host used=5743MB free=10239MB qemu rss=4767MB'
+10:11:35 host used=5743MB free=10239MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:11:40 host used=5744MB free=10238MB qemu rss=4767MB'
+10:11:40 host used=5744MB free=10238MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:11:45 host used=5741MB free=10241MB qemu rss=4767MB'
+10:11:45 host used=5741MB free=10241MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:11:50 host used=5741MB free=10241MB qemu rss=4767MB'
+10:11:50 host used=5741MB free=10241MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:11:55 host used=5741MB free=10241MB qemu rss=4767MB'
+10:11:55 host used=5741MB free=10241MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:00 host used=5742MB free=10240MB qemu rss=4767MB'
+10:12:00 host used=5742MB free=10240MB qemu rss=4767MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:05 host used=5742MB free=10240MB qemu rss=4768MB'
+10:12:05 host used=5742MB free=10240MB qemu rss=4768MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:10 host used=5741MB free=10241MB qemu rss=4768MB'
+10:12:10 host used=5741MB free=10241MB qemu rss=4768MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:15 host used=5741MB free=10241MB qemu rss=4768MB'
+10:12:15 host used=5741MB free=10241MB qemu rss=4768MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:12:20 host used=5740MB free=10242MB qemu rss=4768MB'
+10:12:20 host used=5740MB free=10242MB qemu rss=4768MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:12:25 host used=5739MB free=10243MB qemu rss=4768MB'
+10:12:25 host used=5739MB free=10243MB qemu rss=4768MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:30 host used=5744MB free=10238MB qemu rss=4778MB'
+10:12:30 host used=5744MB free=10238MB qemu rss=4778MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:35 host used=5744MB free=10238MB qemu rss=4783MB'
+10:12:35 host used=5744MB free=10238MB qemu rss=4783MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:40 host used=5745MB free=10237MB qemu rss=4789MB'
+10:12:40 host used=5745MB free=10237MB qemu rss=4789MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:45 host used=5761MB free=10221MB qemu rss=4804MB'
+10:12:45 host used=5761MB free=10221MB qemu rss=4804MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:50 host used=5763MB free=10219MB qemu rss=4808MB'
+10:12:50 host used=5763MB free=10219MB qemu rss=4808MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:12:55 host used=5771MB free=10211MB qemu rss=4811MB'
+10:12:55 host used=5771MB free=10211MB qemu rss=4811MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:00 host used=5774MB free=10208MB qemu rss=4815MB'
+10:13:00 host used=5774MB free=10208MB qemu rss=4815MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:05 host used=5774MB free=10208MB qemu rss=4815MB'
+10:13:05 host used=5774MB free=10208MB qemu rss=4815MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:10 host used=5774MB free=10208MB qemu rss=4815MB'
+10:13:10 host used=5774MB free=10208MB qemu rss=4815MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:15 host used=5775MB free=10207MB qemu rss=4815MB'
+10:13:15 host used=5775MB free=10207MB qemu rss=4815MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:20 host used=5781MB free=10201MB qemu rss=4817MB'
+10:13:20 host used=5781MB free=10201MB qemu rss=4817MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:25 host used=5784MB free=10198MB qemu rss=4819MB'
+10:13:25 host used=5784MB free=10198MB qemu rss=4819MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:30 host used=5787MB free=10195MB qemu rss=4819MB'
+10:13:30 host used=5787MB free=10195MB qemu rss=4819MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:35 host used=5789MB free=10193MB qemu rss=4820MB'
+10:13:35 host used=5789MB free=10193MB qemu rss=4820MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:40 host used=5789MB free=10193MB qemu rss=4820MB'
+10:13:40 host used=5789MB free=10193MB qemu rss=4820MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:45 host used=5789MB free=10193MB qemu rss=4820MB'
+10:13:45 host used=5789MB free=10193MB qemu rss=4820MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:50 host used=5788MB free=10194MB qemu rss=4820MB'
+10:13:50 host used=5788MB free=10194MB qemu rss=4820MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:13:55 host used=5817MB free=10165MB qemu rss=4848MB'
+10:13:55 host used=5817MB free=10165MB qemu rss=4848MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:00 host used=5818MB free=10164MB qemu rss=4848MB'
+10:14:00 host used=5818MB free=10164MB qemu rss=4848MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:05 host used=5816MB free=10166MB qemu rss=4849MB'
+10:14:05 host used=5816MB free=10166MB qemu rss=4849MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:10 host used=5815MB free=10167MB qemu rss=4850MB'
+10:14:10 host used=5815MB free=10167MB qemu rss=4850MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:15 host used=5816MB free=10166MB qemu rss=4850MB'
+10:14:15 host used=5816MB free=10166MB qemu rss=4850MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:14:21 host used=5817MB free=10165MB qemu rss=4850MB'
+10:14:21 host used=5817MB free=10165MB qemu rss=4850MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:26 host used=5822MB free=10160MB qemu rss=4850MB'
+10:14:26 host used=5822MB free=10160MB qemu rss=4850MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:31 host used=5822MB free=10160MB qemu rss=4850MB'
+10:14:31 host used=5822MB free=10160MB qemu rss=4850MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:36 host used=5853MB free=10129MB qemu rss=4882MB'
+10:14:36 host used=5853MB free=10129MB qemu rss=4882MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:41 host used=5852MB free=10130MB qemu rss=4882MB'
+10:14:41 host used=5852MB free=10130MB qemu rss=4882MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:46 host used=5855MB free=10127MB qemu rss=4882MB'
+10:14:46 host used=5855MB free=10127MB qemu rss=4882MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:14:51 host used=5854MB free=10128MB qemu rss=4882MB'
+10:14:51 host used=5854MB free=10128MB qemu rss=4882MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:14:56 host used=5856MB free=10126MB qemu rss=4886MB'
+10:14:56 host used=5856MB free=10126MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:01 host used=5856MB free=10126MB qemu rss=4886MB'
+10:15:01 host used=5856MB free=10126MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:06 host used=5855MB free=10127MB qemu rss=4886MB'
+10:15:06 host used=5855MB free=10127MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:11 host used=5855MB free=10127MB qemu rss=4886MB'
+10:15:11 host used=5855MB free=10127MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:16 host used=5857MB free=10125MB qemu rss=4886MB'
+10:15:16 host used=5857MB free=10125MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:21 host used=5857MB free=10125MB qemu rss=4886MB'
+10:15:21 host used=5857MB free=10125MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:26 host used=5856MB free=10126MB qemu rss=4886MB'
+10:15:26 host used=5856MB free=10126MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:31 host used=5855MB free=10127MB qemu rss=4886MB'
+10:15:31 host used=5855MB free=10127MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:36 host used=5856MB free=10126MB qemu rss=4886MB'
+10:15:36 host used=5856MB free=10126MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:41 host used=5855MB free=10127MB qemu rss=4886MB'
+10:15:41 host used=5855MB free=10127MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:46 host used=5855MB free=10127MB qemu rss=4886MB'
+10:15:46 host used=5855MB free=10127MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:51 host used=5852MB free=10130MB qemu rss=4886MB'
+10:15:51 host used=5852MB free=10130MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:15:56 host used=5852MB free=10130MB qemu rss=4886MB'
+10:15:56 host used=5852MB free=10130MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:01 host used=5852MB free=10130MB qemu rss=4886MB'
+10:16:01 host used=5852MB free=10130MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:06 host used=5853MB free=10129MB qemu rss=4886MB'
+10:16:06 host used=5853MB free=10129MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:11 host used=5854MB free=10128MB qemu rss=4886MB'
+10:16:11 host used=5854MB free=10128MB qemu rss=4886MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:16 host used=5855MB free=10127MB qemu rss=4887MB'
+10:16:16 host used=5855MB free=10127MB qemu rss=4887MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:16:21 host used=5855MB free=10127MB qemu rss=4888MB'
+10:16:21 host used=5855MB free=10127MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:26 host used=5855MB free=10127MB qemu rss=4888MB'
+10:16:26 host used=5855MB free=10127MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:31 host used=5856MB free=10126MB qemu rss=4888MB'
+10:16:31 host used=5856MB free=10126MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:36 host used=5856MB free=10126MB qemu rss=4888MB'
+10:16:36 host used=5856MB free=10126MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:16:41 host used=5856MB free=10126MB qemu rss=4888MB'
+10:16:41 host used=5856MB free=10126MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:46 host used=5856MB free=10126MB qemu rss=4888MB'
+10:16:46 host used=5856MB free=10126MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:51 host used=5856MB free=10126MB qemu rss=4888MB'
+10:16:51 host used=5856MB free=10126MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:16:56 host used=5857MB free=10125MB qemu rss=4888MB'
+10:16:56 host used=5857MB free=10125MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:01 host used=5858MB free=10124MB qemu rss=4888MB'
+10:17:01 host used=5858MB free=10124MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:06 host used=5860MB free=10122MB qemu rss=4888MB'
+10:17:06 host used=5860MB free=10122MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:11 host used=5860MB free=10122MB qemu rss=4888MB'
+10:17:11 host used=5860MB free=10122MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:16 host used=5861MB free=10121MB qemu rss=4888MB'
+10:17:16 host used=5861MB free=10121MB qemu rss=4888MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:21 host used=5861MB free=10121MB qemu rss=4889MB'
+10:17:21 host used=5861MB free=10121MB qemu rss=4889MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:26 host used=5862MB free=10120MB qemu rss=4889MB'
+10:17:26 host used=5862MB free=10120MB qemu rss=4889MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:31 host used=5862MB free=10120MB qemu rss=4890MB'
+10:17:31 host used=5862MB free=10120MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:36 host used=5862MB free=10120MB qemu rss=4890MB'
+10:17:36 host used=5862MB free=10120MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:41 host used=5860MB free=10122MB qemu rss=4889MB'
+10:17:41 host used=5860MB free=10122MB qemu rss=4889MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:46 host used=5862MB free=10120MB qemu rss=4889MB'
+10:17:46 host used=5862MB free=10120MB qemu rss=4889MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:51 host used=5862MB free=10120MB qemu rss=4890MB'
+10:17:51 host used=5862MB free=10120MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:17:57 host used=5862MB free=10120MB qemu rss=4890MB'
+10:17:57 host used=5862MB free=10120MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:02 host used=5863MB free=10119MB qemu rss=4890MB'
+10:18:02 host used=5863MB free=10119MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:07 host used=5866MB free=10116MB qemu rss=4890MB'
+10:18:07 host used=5866MB free=10116MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:12 host used=5867MB free=10115MB qemu rss=4890MB'
+10:18:12 host used=5867MB free=10115MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:17 host used=5867MB free=10115MB qemu rss=4890MB'
+10:18:17 host used=5867MB free=10115MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:22 host used=5869MB free=10113MB qemu rss=4890MB'
+10:18:22 host used=5869MB free=10113MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:27 host used=5869MB free=10113MB qemu rss=4890MB'
+10:18:27 host used=5869MB free=10113MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:32 host used=5871MB free=10111MB qemu rss=4890MB'
+10:18:32 host used=5871MB free=10111MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:37 host used=5870MB free=10112MB qemu rss=4890MB'
+10:18:37 host used=5870MB free=10112MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:42 host used=5871MB free=10111MB qemu rss=4890MB'
+10:18:42 host used=5871MB free=10111MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:47 host used=5871MB free=10111MB qemu rss=4890MB'
+10:18:47 host used=5871MB free=10111MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:52 host used=5870MB free=10112MB qemu rss=4890MB'
+10:18:52 host used=5870MB free=10112MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:18:57 host used=5871MB free=10111MB qemu rss=4890MB'
+10:18:57 host used=5871MB free=10111MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:02 host used=5870MB free=10112MB qemu rss=4890MB'
+10:19:02 host used=5870MB free=10112MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:07 host used=5869MB free=10113MB qemu rss=4890MB'
+10:19:07 host used=5869MB free=10113MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:12 host used=5871MB free=10111MB qemu rss=4890MB'
+10:19:12 host used=5871MB free=10111MB qemu rss=4890MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:17 host used=5870MB free=10112MB qemu rss=4891MB'
+10:19:17 host used=5870MB free=10112MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:22 host used=5870MB free=10112MB qemu rss=4891MB'
+10:19:22 host used=5870MB free=10112MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:27 host used=5870MB free=10112MB qemu rss=4891MB'
+10:19:27 host used=5870MB free=10112MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:32 host used=5869MB free=10113MB qemu rss=4891MB'
+10:19:32 host used=5869MB free=10113MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:37 host used=5869MB free=10113MB qemu rss=4891MB'
+10:19:37 host used=5869MB free=10113MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:42 host used=5869MB free=10113MB qemu rss=4891MB'
+10:19:42 host used=5869MB free=10113MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:47 host used=5869MB free=10113MB qemu rss=4891MB'
+10:19:47 host used=5869MB free=10113MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:52 host used=5868MB free=10114MB qemu rss=4891MB'
+10:19:52 host used=5868MB free=10114MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:19:57 host used=5868MB free=10114MB qemu rss=4891MB'
+10:19:57 host used=5868MB free=10114MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:02 host used=5867MB free=10115MB qemu rss=4891MB'
+10:20:02 host used=5867MB free=10115MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:07 host used=5867MB free=10115MB qemu rss=4891MB'
+10:20:07 host used=5867MB free=10115MB qemu rss=4891MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:12 host used=5866MB free=10116MB qemu rss=4894MB'
+10:20:12 host used=5866MB free=10116MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:17 host used=5866MB free=10116MB qemu rss=4894MB'
+10:20:17 host used=5866MB free=10116MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:22 host used=5866MB free=10116MB qemu rss=4894MB'
+10:20:22 host used=5866MB free=10116MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:27 host used=5865MB free=10117MB qemu rss=4894MB'
+10:20:27 host used=5865MB free=10117MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:32 host used=5866MB free=10116MB qemu rss=4894MB'
+10:20:32 host used=5866MB free=10116MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:37 host used=5865MB free=10117MB qemu rss=4894MB'
+10:20:37 host used=5865MB free=10117MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:42 host used=5867MB free=10115MB qemu rss=4894MB'
+10:20:42 host used=5867MB free=10115MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:47 host used=5867MB free=10115MB qemu rss=4894MB'
+10:20:47 host used=5867MB free=10115MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:52 host used=5868MB free=10114MB qemu rss=4894MB'
+10:20:52 host used=5868MB free=10114MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:20:57 host used=5867MB free=10115MB qemu rss=4894MB'
+10:20:57 host used=5867MB free=10115MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:02 host used=5869MB free=10113MB qemu rss=4894MB'
+10:21:02 host used=5869MB free=10113MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:07 host used=5868MB free=10114MB qemu rss=4894MB'
+10:21:07 host used=5868MB free=10114MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:12 host used=5868MB free=10114MB qemu rss=4894MB'
+10:21:12 host used=5868MB free=10114MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:17 host used=5867MB free=10115MB qemu rss=4894MB'
+10:21:17 host used=5867MB free=10115MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:22 host used=5867MB free=10115MB qemu rss=4894MB'
+10:21:22 host used=5867MB free=10115MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:27 host used=5866MB free=10116MB qemu rss=4894MB'
+10:21:27 host used=5866MB free=10116MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:32 host used=5866MB free=10116MB qemu rss=4894MB'
+10:21:32 host used=5866MB free=10116MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:37 host used=5866MB free=10116MB qemu rss=4894MB'
+10:21:37 host used=5866MB free=10116MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:42 host used=5866MB free=10116MB qemu rss=4893MB'
+10:21:42 host used=5866MB free=10116MB qemu rss=4893MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:47 host used=5866MB free=10116MB qemu rss=4894MB'
+10:21:47 host used=5866MB free=10116MB qemu rss=4894MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:21:52 host used=5867MB free=10115MB qemu rss=4899MB'
+10:21:52 host used=5867MB free=10115MB qemu rss=4899MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:21:57 host used=5869MB free=10113MB qemu rss=4901MB'
+10:21:57 host used=5869MB free=10113MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:03 host used=5869MB free=10113MB qemu rss=4901MB'
+10:22:03 host used=5869MB free=10113MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:08 host used=5870MB free=10112MB qemu rss=4901MB'
+10:22:08 host used=5870MB free=10112MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:13 host used=5871MB free=10111MB qemu rss=4901MB'
+10:22:13 host used=5871MB free=10111MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:18 host used=5871MB free=10111MB qemu rss=4901MB'
+10:22:18 host used=5871MB free=10111MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:23 host used=5874MB free=10108MB qemu rss=4901MB'
+10:22:23 host used=5874MB free=10108MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:28 host used=5875MB free=10107MB qemu rss=4901MB'
+10:22:28 host used=5875MB free=10107MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:33 host used=5875MB free=10107MB qemu rss=4901MB'
+10:22:33 host used=5875MB free=10107MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:38 host used=5875MB free=10108MB qemu rss=4902MB'
+10:22:38 host used=5875MB free=10108MB qemu rss=4902MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:43 host used=5875MB free=10107MB qemu rss=4902MB'
+10:22:43 host used=5875MB free=10107MB qemu rss=4902MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:48 host used=5875MB free=10107MB qemu rss=4901MB'
+10:22:48 host used=5875MB free=10107MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:53 host used=5875MB free=10107MB qemu rss=4901MB'
+10:22:53 host used=5875MB free=10107MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:22:58 host used=5874MB free=10108MB qemu rss=4901MB'
+10:22:58 host used=5874MB free=10108MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:03 host used=5874MB free=10108MB qemu rss=4901MB'
+10:23:03 host used=5874MB free=10108MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:08 host used=5874MB free=10108MB qemu rss=4901MB'
+10:23:08 host used=5874MB free=10108MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:13 host used=5874MB free=10108MB qemu rss=4901MB'
+10:23:13 host used=5874MB free=10108MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:18 host used=5875MB free=10107MB qemu rss=4901MB'
+10:23:18 host used=5875MB free=10107MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:23 host used=5875MB free=10107MB qemu rss=4901MB'
+10:23:23 host used=5875MB free=10107MB qemu rss=4901MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:28 host used=5923MB free=10059MB qemu rss=4942MB'
+10:23:28 host used=5923MB free=10059MB qemu rss=4942MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:33 host used=5921MB free=10061MB qemu rss=4942MB'
+10:23:33 host used=5921MB free=10061MB qemu rss=4942MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:38 host used=5925MB free=10057MB qemu rss=4942MB'
+10:23:38 host used=5925MB free=10057MB qemu rss=4942MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:43 host used=5923MB free=10059MB qemu rss=4942MB'
+10:23:43 host used=5923MB free=10059MB qemu rss=4942MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:48 host used=5924MB free=10058MB qemu rss=4943MB'
+10:23:48 host used=5924MB free=10058MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:53 host used=5923MB free=10059MB qemu rss=4943MB'
+10:23:53 host used=5923MB free=10059MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:23:58 host used=5926MB free=10056MB qemu rss=4943MB'
+10:23:58 host used=5926MB free=10056MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:03 host used=5925MB free=10057MB qemu rss=4943MB'
+10:24:03 host used=5925MB free=10057MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:08 host used=5923MB free=10059MB qemu rss=4943MB'
+10:24:08 host used=5923MB free=10059MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:13 host used=5923MB free=10059MB qemu rss=4943MB'
+10:24:13 host used=5923MB free=10059MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:18 host used=5923MB free=10059MB qemu rss=4943MB'
+10:24:18 host used=5923MB free=10059MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:23 host used=5924MB free=10058MB qemu rss=4943MB'
+10:24:23 host used=5924MB free=10058MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:24:28 host used=5923MB free=10059MB qemu rss=4943MB'
+10:24:28 host used=5923MB free=10059MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:33 host used=5921MB free=10061MB qemu rss=4943MB'
+10:24:33 host used=5921MB free=10061MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:38 host used=5921MB free=10061MB qemu rss=4943MB'
+10:24:38 host used=5921MB free=10061MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:43 host used=5921MB free=10061MB qemu rss=4943MB'
+10:24:43 host used=5921MB free=10061MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:48 host used=5922MB free=10060MB qemu rss=4943MB'
+10:24:48 host used=5922MB free=10060MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:54 host used=5921MB free=10061MB qemu rss=4943MB'
+10:24:54 host used=5921MB free=10061MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:24:59 host used=5921MB free=10061MB qemu rss=4943MB'
+10:24:59 host used=5921MB free=10061MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:04 host used=5920MB free=10062MB qemu rss=4943MB'
+10:25:04 host used=5920MB free=10062MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:09 host used=5922MB free=10060MB qemu rss=4943MB'
+10:25:09 host used=5922MB free=10060MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:14 host used=5922MB free=10060MB qemu rss=4943MB'
+10:25:14 host used=5922MB free=10060MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:19 host used=5922MB free=10060MB qemu rss=4943MB'
+10:25:19 host used=5922MB free=10060MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:24 host used=5921MB free=10061MB qemu rss=4943MB'
+10:25:24 host used=5921MB free=10061MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:29 host used=5919MB free=10063MB qemu rss=4943MB'
+10:25:29 host used=5919MB free=10063MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:34 host used=5920MB free=10062MB qemu rss=4943MB'
+10:25:34 host used=5920MB free=10062MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ free -m
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
+++ ps -eo rss,comm
++ echo '10:25:39 host used=5921MB free=10061MB qemu rss=4943MB'
+10:25:39 host used=5921MB free=10061MB qemu rss=4943MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:44 host used=5870MB free=10112MB qemu rss=4687MB'
+10:25:44 host used=5870MB free=10112MB qemu rss=4687MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:49 host used=5869MB free=10113MB qemu rss=4688MB'
+10:25:49 host used=5869MB free=10113MB qemu rss=4688MB
++ sleep 5
+++ date +%T
+++ free -m
+++ awk '/Mem:/{print "host used="$3"MB free="$7"MB"}'
+++ ps -eo rss,comm
+++ awk '/qemu/{print "qemu rss="int($1/1024)"MB"}'
++ echo '10:25:54 host used=5820MB free=10162MB qemu rss=4688MB'
+10:25:54 host used=5820MB free=10162MB qemu rss=4688MB
++ sleep 5

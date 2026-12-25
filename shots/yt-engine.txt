@@ -1,0 +1,60 @@
+12-25 10:09:50.554  4784  5154 I BugleRcsEngine: [74] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[a77b0ab6-2a38]>Handler: RCS engine STOP RCS stack
+12-25 10:09:50.605  4784  5154 I BugleRcsEngine: [74] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[a77b0ab6-2a38]>Handler: RCS engine STOP RCS stack
+12-25 10:09:50.655  4784  4784 W BugleRcsEngine: [2] RcsEngineProxyImpl.f: RcsEngineProxyImpl:[d3085cdd-3a80]: setting active RCS engine to null
+12-25 10:09:55.666  1621  1621 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-25 10:09:55.666  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-25 10:09:55.666  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-25 10:09:56.723  4784  4784 I BugleRcsEngine: [2] JibeService.onBind: JibeService: onBind in state STARTED, intent action = com.google.android.ims.rcs.engine.IRcsEngineTemporaryController
+12-25 10:09:56.728  4784  5193 I BugleRcsEngine: [80] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[2911049f-c2c2]>Handler: RCS engine STOP RCS stack
+12-25 10:09:58.829  4784  4831 I BugleRcsEngine: [48] ProvisioningEventReceiver.d: JibeService is running, passing event to provisioning engine.
+12-25 10:09:58.862  4784  4831 I BugleRcsEngine: [48] ProvisioningEventReceiver.d: JibeService is running, passing event to provisioning engine.
+12-25 10:09:58.863  4784  5266 I BugleRcsEngine: [84] ProvisioningEventReceiver.d: JibeService is running, passing event to provisioning engine.
+12-25 10:10:01.164  4996  5025 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.appactions.serviceengine.api#com.google.android.googlequicksearchbox
+12-25 10:10:01.925  4784  5193 I BugleRcsEngine: [80] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[2911049f-c2c2]>Handler: RCS engine STOP RCS stack
+12-25 10:10:11.410  4784  5266 I BugleRcsEngine: [84] ProvisioningEventReceiver.d: JibeService is running, passing event to provisioning engine.
+12-25 10:10:12.882  4784  5193 I BugleRcsEngine: [80] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[2911049f-c2c2]>Handler: RCS engine STOP RCS stack
+12-25 10:10:13.827  4364  5611 I BugleRcsEngine: [118] bsgz.b: EngineBroadcaster: Broadcasting provisioning intent com.google.android.ims.provisioning.engine.provisioningEventAction to Bugle with extras redacted-pii:[chars:255] from source PROVISIONING_EVENT
+12-25 10:10:13.893  4364  5611 I BugleRcsEngine: [118] bsgz.b: EngineBroadcaster: Broadcasting provisioning intent com.google.android.ims.provisioning.engine.provisioningEventAction to Bugle with extras redacted-pii:[chars:303] from source PROVISIONING_EVENT
+12-25 10:10:13.910  4364  5611 I BugleRcsEngine: [118] bsgz.b: EngineBroadcaster: Broadcasting provisioning intent com.google.android.ims.provisioning.engine.provisioningEventAction to Bugle with extras redacted-pii:[chars:243] from source PROVISIONING_EVENT
+12-25 10:10:14.150  4784  5193 I BugleRcsEngine: [80] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[2911049f-c2c2]>Handler: RCS engine STOP RCS stack
+12-25 10:10:23.127  4784  5193 I BugleRcsEngine: [80] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[2911049f-c2c2]>Handler: RCS engine STOP RCS stack
+12-25 10:10:26.133  4784  5193 I BugleRcsEngine: [80] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[2911049f-c2c2]>Handler: RCS engine STOP RCS stack
+12-25 10:10:35.560  4784  5193 I BugleRcsEngine: [80] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[2911049f-c2c2]>Handler: RCS engine STOP RCS stack
+12-25 10:10:42.432  5904  5966 I NetworkScheduler: Using standalone scheduling engine [CONTEXT service_id=218 ]
+12-25 10:10:55.722  1621  1621 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-25 10:10:55.722  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-25 10:10:55.722  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-25 10:12:05.733   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:13:10.863  1621  1621 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-25 10:13:10.863  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-25 10:13:10.863  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-25 10:13:54.321   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:14:38.272   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:14:53.397   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:15:08.377   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:15:22.462   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:15:46.329  3463  7606 I oxzn    : yt ladder probe: step 1 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:50.978  3463  7606 I oxzn    : yt ladder probe: step 2 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:53.543  3463  7605 I oxzn    : yt ladder job 1798193340321: step 1 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:55.230  3463  7606 I oxzn    : yt ladder probe: step 3 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:57.599  3463  7605 I oxzn    : yt ladder job 1798193340321: step 2 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:15:59.007  3463  7606 I oxzn    : yt ladder probe: step 4 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:16:01.429  3463  7605 I oxzn    : yt ladder job 1798193340321: step 3 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:16:04.051  3463  3463 W oxzn    : com.yausername.youtubedl_android.YoutubeDLException: ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+12-25 10:16:04.629  3463  7605 I oxzn    : yt ladder job 1798193340321: step 4 after ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies
+12-25 10:16:11.355  3463  7605 W oxzn    : com.yausername.youtubedl_android.YoutubeDLException: ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+12-25 10:17:27.777  1621  1621 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-25 10:17:27.777  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-25 10:17:27.777  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-25 10:18:58.728   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:18:59.914  8770  8787 I oxzn    : gpu engines ok=true broken=[]
+12-25 10:21:18.449   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:21:19.666  9482  9499 I oxzn    : gpu engines ok=true broken=[]
+12-25 10:22:58.927   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:23:26.595   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:23:28.294 10082 10105 I oxzn    : gpu engines ok=true broken=[]
+12-25 10:25:14.025   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:25:41.382   527  1563 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-25 10:25:41.578  1621  1621 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-25 10:25:41.578  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-25 10:25:41.578  1621  1621 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
